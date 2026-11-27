@@ -8,11 +8,11 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use App\UI\Web\WebPresenter;
 use Contributte\Mailing\IMailBuilderFactory;
 use Doctrine\DBAL\Exception as DbalException;
 use Exception;
 use Nette\Application\UI\Form;
-use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use Nette\Utils\Random;
 use stdClass;
@@ -20,7 +20,7 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Throwable;
 use Tracy\ILogger;
 
-class RequestPresenter extends Presenter
+class RequestPresenter extends WebPresenter
 {
     public function __construct(
         private readonly EntityManagerDecorator                 $em,

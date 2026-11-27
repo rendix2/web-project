@@ -4,14 +4,14 @@ namespace App\UI\Web\User\ConfirmEmail;
 
 use App\Service\EmailChangeException;
 use App\Service\UserEmailChangeService;
-use Nette\Application\UI\Presenter;
+use App\UI\Web\WebPresenter;
 use Nette\Localization\Translator;
 use stdClass;
 
 /**
  * The link of the confirmation mail sent to the NEW address of an account (see UserEmailChangeService).
  */
-class ConfirmEmailPresenter extends Presenter
+class ConfirmEmailPresenter extends WebPresenter
 {
     public function __construct(
         private readonly UserEmailChangeService $emailChangeService,

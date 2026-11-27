@@ -47,6 +47,40 @@ class UserFacade
         $this->em->wrapInTransaction($registerFunction);
     }
 
+    /**
+     * A new activation link for an account that still waits for its activation: a new key, valid for another day, the old one
+     * stops working. Nothing happens for an unknown e-mail, an active account, or one without a waiting activation (an
+     * administrator deactivated it - he must not be able to activate himself again).
+     */
+    public function resendActivation(string $email) : void
+    {
+        $this->em->wrapInTransaction(
+            function () use ($email) : void {
+                $userEntity = $this->em->getRepository(UserEntity::class)->findOneByEmail($email);
+
+                if ($userEntity === null || $userEntity->isActive) {
+                    return;
+                }
+
+                $activation = $this->em->getRepository(UserActivationEntity::class)->findOneBy(['user' => $userEntity]);
+
+                if ($activation === null) {
+                    return;
+                }
+
+                $activation->activationKey = Random::generate(256);
+                $activation->validUntil = new DateTimeImmutable('+1 day');
+                $activation->updatedAt = new DateTimeImmutable();
+
+                $this->em->flush();
+                // the collection of the user may have been loaded before: the mail reads the key from it
+                $this->em->refresh($userEntity);
+
+                $this->sendRegistrationMail($userEntity);
+            }
+        );
+    }
+
     public function update(string $uuid, EditUserValues $values) : UserEntity
     {
         return $this->em->wrapInTransaction(
@@ -66,7 +100,11 @@ class UserFacade
             // known BEFORE the mapper overwrites the e-mail: a changed e-mail is remembered in the e-mail history
                 $emailChanged = $userEntity->email !== $values->email;
 
+                $wasActive = $userEntity->isActive;
+
                 $this->userFormMapper->apply($values, $userEntity);
+
+                $userEntity->forgetActivationDecidedByAdmin($wasActive);
 
                 if ($emailChanged) {
                     $userEmailEntity = new UserEmailEntity();

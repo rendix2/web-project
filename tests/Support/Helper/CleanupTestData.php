@@ -3,6 +3,7 @@
 namespace Tests\Support\Helper;
 
 use App\Database\EntityManagerDecorator;
+use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserAutoLoginEntity;
@@ -129,6 +130,7 @@ class CleanupTestData extends Module
 
             if ($emails !== []) {
                 $this->deleteWhere(MailEntity::class, 'e.emailTo IN (:ids)', $emails);
+                $this->deleteWhere(FormAttemptEntity::class, 'e.email IN (:ids)', array_map(mb_strtolower(...), $emails));
             }
 
             if ($usernames !== []) {

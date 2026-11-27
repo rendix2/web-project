@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="{$currentLocale}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width">
@@ -9,6 +9,36 @@
     </head>
 
     <body>
+        <nav id="web-navigation" class="navbar navbar-light bg-light mb-2">
+            <div class="container-fluid d-flex flex-wrap align-items-center gap-2">
+                <a class="navbar-brand" n:href=":Web:Home:default"><i class="fas fa-house"></i> {_web-menu.home}</a>
+
+                <ul class="nav me-auto">
+                    {if $signedInUser !== null}
+                        <li class="nav-item"><a class="nav-link" n:href=":Web:User:View:default, $signedInUser->uuid->toString()"><i class="fas fa-user"></i> {_web-menu.profile} ({$signedInUser->username})</a></li>
+                        <li class="nav-item"><a class="nav-link" n:href=":Web:User:Edit:default"><i class="fas fa-user-pen"></i> {_web-menu.edit}</a></li>
+                        <li class="nav-item"><a class="nav-link" n:href=":Web:User:ChangePassword:default"><i class="fas fa-key"></i> {_web-menu.changePassword}</a></li>
+                        <li class="nav-item"><a class="nav-link" n:href=":Web:User:ChangeEmail:default"><i class="fas fa-envelope"></i> {_web-menu.changeEmail}</a></li>
+                        {if $user->isInRole('Admin')}
+                            <li class="nav-item"><a class="nav-link" n:href=":Admin:User:List:default"><i class="fas fa-screwdriver-wrench"></i> {_web-menu.admin}</a></li>
+                        {/if}
+                        <li class="nav-item"><a class="nav-link" n:href=":Web:User:Logout:default"><i class="fas fa-sign-out-alt"></i> {_web-menu.logout}</a></li>
+                    {else}
+                        <li class="nav-item"><a class="nav-link" n:href=":Web:User:Login:default"><i class="fas fa-sign-in-alt"></i> {_web-menu.login}</a></li>
+                        <li class="nav-item"><a class="nav-link" n:href=":Web:User:Registration:default"><i class="fas fa-user-plus"></i> {_web-menu.registration}</a></li>
+                    {/if}
+                </ul>
+
+                <div class="btn-group btn-group-sm" role="group" aria-label="{_web-menu.language}">
+                    <a n:foreach="['cs' => 'Čeština', 'en' => 'English', 'sk' => 'Slovenčina'] as $code => $language"
+                       n:href="this, locale: $code"
+                       n:class="btn, $code === $currentLocale ? 'btn-secondary' : 'btn-outline-secondary'"
+                       n:attr="aria-current: $code === $currentLocale ? 'true'"
+                       hreflang="{$code}" lang="{$code}" title="{$language}">{$code|upper}</a>
+                </div>
+            </div>
+        </nav>
+
         {snippet flashes}
         <div class="container-fluid">
             {foreach $flashes as $flash}

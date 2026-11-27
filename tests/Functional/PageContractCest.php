@@ -64,6 +64,7 @@ class PageContractCest
             '/' => FunctionalTester::ROLE_ANONYMOUS,
             '/web.user.login/' => FunctionalTester::ROLE_ANONYMOUS,
             '/web.user.registration/' => FunctionalTester::ROLE_ANONYMOUS,
+            '/web.user.resend-activation/' => FunctionalTester::ROLE_ANONYMOUS,
             '/web.user.forget-password.request/' => FunctionalTester::ROLE_ANONYMOUS,
             '/web.user.view/default/{user}' => FunctionalTester::ROLE_ADMIN,
             '/web.user.edit/' => FunctionalTester::ROLE_ADMIN,

@@ -1,0 +1,12 @@
+{
+  "home": "Úvod",
+  "profile": "Profil",
+  "edit": "Upraviť údaje",
+  "changePassword": "Zmeniť heslo",
+  "changeEmail": "Zmeniť e-mail",
+  "admin": "Administrácia",
+  "logout": "Odhlásiť sa",
+  "login": "Prihlásenie",
+  "registration": "Registrácia",
+  "language": "Jazyk"
+}

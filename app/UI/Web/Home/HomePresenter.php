@@ -2,8 +2,8 @@
 
 namespace App\UI\Web\Home;
 
-use Nette\Application\UI\Presenter;
+use App\UI\Web\WebPresenter;
 
-class HomePresenter extends Presenter
+class HomePresenter extends WebPresenter
 {
 }

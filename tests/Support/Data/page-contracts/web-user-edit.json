@@ -4,7 +4,18 @@
         "Editace"
     ],
     "breadcrumb": [],
-    "navigation": [],
+    "navigation": [
+        "Úvod",
+        "Profil (TestUsername)",
+        "Upravit údaje",
+        "Změnit heslo",
+        "Změnit e-mail",
+        "Administrace",
+        "Odhlásit se",
+        "CS",
+        "EN",
+        "SK"
+    ],
     "forms": [
         {
             "id": "frm-editForm",
@@ -32,6 +43,9 @@
         }
     ],
     "buttons": [
+        "CS",
+        "EN",
+        "SK",
         "Uložit",
         "Zpět bez uložení"
     ],

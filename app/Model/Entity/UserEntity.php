@@ -68,7 +68,7 @@ class UserEntity
     public Collection $passwordRequests;
 
     /** @var Collection<int, UserActivationEntity> $activationKeys */
-    #[OneToMany(targetEntity: UserActivationEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
+    #[OneToMany(targetEntity: UserActivationEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'], orphanRemoval: true)]
     public Collection $activationKeys;
 
     /** @var Collection<int, UserAutoLoginEntity> $autoLogins */
@@ -127,6 +127,17 @@ class UserEntity
     public function addUserActivationEntity(UserActivationEntity $userActivationEntity) : void
     {
         $this->activationKeys->add($userActivationEntity);
+    }
+
+    /**
+     * Call after an administrator saved the account: one he activated, or deactivated, has no waiting activation any more
+     * (neither the old link nor a new one may activate it again). A registration he left inactive keeps it.
+     */
+    public function forgetActivationDecidedByAdmin(bool $wasActive) : void
+    {
+        if ($wasActive || $this->isActive) {
+            $this->activationKeys->clear();
+        }
     }
 
     public function addAutoLoginEntity(UserAutoLoginEntity $autoLoginEntity) : void

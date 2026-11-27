@@ -1,0 +1,14 @@
+{block content}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card border-0" style="max-width: 450px; width: 100%;">
+        <div class="card-header bg-primary text-white text-center py-3 rounded-top-4">
+            <h1 class="h4 mb-0 fw-bold"><i class="fas fa-paper-plane"></i> {_web-user-resendActivation.header}</h1>
+        </div>
+        <div class="card-body p-4">
+            <p class="text-muted">{_web-user-resendActivation.description}</p>
+
+            {control resendForm}
+        </div>
+    </div>
+</div>
+{/block}

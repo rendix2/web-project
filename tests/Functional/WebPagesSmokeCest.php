@@ -26,6 +26,7 @@ class WebPagesSmokeCest
         '/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.login/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.registration/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.resend-activation/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.forget-password.request/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
         // the public profile of a user
         '/web.user.view/default/{user}' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],

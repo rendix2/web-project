@@ -8,9 +8,19 @@
         "Components"
     ],
     "breadcrumb": [],
-    "navigation": [],
+    "navigation": [
+        "Úvod",
+        "Přihlášení",
+        "Registrace",
+        "CS",
+        "EN",
+        "SK"
+    ],
     "forms": [],
     "buttons": [
+        "CS",
+        "EN",
+        "SK",
         "Quick Start",
         "Documentation",
         "Forum",

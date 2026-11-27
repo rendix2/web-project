@@ -1,0 +1,8 @@
+{
+  "header": "Nový aktivační e-mail",
+  "description": "Zadejte e-mail, se kterým jste se registrovali. Pošleme nový odkaz platný jeden den.",
+  "form.email.label": "E-mail",
+  "form.email.required": "E-mail je povinný.",
+  "form.submit.label": "Poslat znovu",
+  "form.submit.success": "Pokud účet s touto adresou čeká na aktivaci, poslali jsme na ni nový odkaz."
+}

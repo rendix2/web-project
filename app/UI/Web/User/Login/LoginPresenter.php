@@ -9,15 +9,15 @@ use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use App\Service\GeoIpService;
+use App\UI\Web\WebPresenter;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
-use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use Nette\Security\AuthenticationException;
 use stdClass;
 use Tracy\ILogger;
 
-class LoginPresenter extends Presenter
+class LoginPresenter extends WebPresenter
 {
     public function __construct(
         private readonly Translator                       $translator,

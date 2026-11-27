@@ -1,0 +1,8 @@
+{
+  "header": "New activation e-mail",
+  "description": "Enter the e-mail you signed up with. We will send a new link valid for one day.",
+  "form.email.label": "E-mail",
+  "form.email.required": "E-mail is required.",
+  "form.submit.label": "Send again",
+  "form.submit.success": "If an account with this address waits for its activation, we have sent a new link to it."
+}

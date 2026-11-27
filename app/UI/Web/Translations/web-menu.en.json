@@ -1,0 +1,12 @@
+{
+  "home": "Home",
+  "profile": "Profile",
+  "edit": "Edit details",
+  "changePassword": "Change password",
+  "changeEmail": "Change e-mail",
+  "admin": "Administration",
+  "logout": "Log out",
+  "login": "Log in",
+  "registration": "Sign up",
+  "language": "Language"
+}

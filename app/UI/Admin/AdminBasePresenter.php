@@ -3,7 +3,7 @@
 namespace App\UI\Admin;
 
 use App\Core\AutoLoginService;
-use Nette\Application\UI\Presenter;
+use App\UI\LocalizedPresenter;
 use Nette\DI\Attributes\Inject;
 use Nette\Http\IResponse;
 
@@ -12,7 +12,7 @@ use Nette\Http\IResponse;
  *
  * @package App\UI\Admin
  */
-abstract class AdminBasePresenter extends Presenter
+abstract class AdminBasePresenter extends LocalizedPresenter
 {
     #[Inject]
     public AutoLoginService $autoLoginService;

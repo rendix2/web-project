@@ -4,5 +4,9 @@
   "form.submit.label": "Register",
   "form.submit.success": "User successfully created",
 
-  "mail.subject": "Registration"
+  "mail.subject": "Registration",
+
+  "form.homepage.label": "Leave empty",
+  "form.submit.tooMany": "Too many registrations from this address. Try again later.",
+  "resend": "No activation e-mail?"
 }

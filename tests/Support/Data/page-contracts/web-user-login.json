@@ -4,7 +4,14 @@
         "Přihlášení"
     ],
     "breadcrumb": [],
-    "navigation": [],
+    "navigation": [
+        "Úvod",
+        "Přihlášení",
+        "Registrace",
+        "CS",
+        "EN",
+        "SK"
+    ],
     "forms": [
         {
             "id": "frm-loginForm",
@@ -40,6 +47,9 @@
         }
     ],
     "buttons": [
+        "CS",
+        "EN",
+        "SK",
         "Přihlásit se"
     ],
     "grids": []

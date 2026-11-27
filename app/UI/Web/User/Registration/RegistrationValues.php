@@ -18,4 +18,7 @@ final class RegistrationValues
     public string $email;
 
     public string $password;
+
+    /** the honeypot: empty for a person */
+    public string $homepage;
 }

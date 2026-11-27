@@ -264,7 +264,9 @@ class UserDataGrid
             $userEntity->surname = $surname;
             $userEntity->username = $values->username;
             $userEntity->email = $values->email;
+            $wasActive = $userEntity->isActive;
             $userEntity->isActive = (bool) $values->isActive;
+            $userEntity->forgetActivationDecidedByAdmin($wasActive);
 
             if (!$userEntity->isActive) {
                 // a deactivated user keeps nothing that logs him in (his session ends at the next request, AutoLoginService)

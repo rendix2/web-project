@@ -7,15 +7,17 @@ use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
+use App\Model\Enum\FormAttemptType;
 use App\Model\Facade\UserFacade;
+use App\Service\FormAttemptService;
+use App\UI\Web\WebPresenter;
 use Contributte\Translation\Translator;
 use Nette\Application\UI\Form;
-use Nette\Application\UI\Presenter;
 use stdClass;
 use Throwable;
 use Tracy\ILogger;
 
-class RegistrationPresenter extends Presenter
+class RegistrationPresenter extends WebPresenter
 {
     public function __construct(
         private readonly Translator                 $translator,
@@ -23,6 +25,7 @@ class RegistrationPresenter extends Presenter
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
         private readonly UserFacade                 $userFacade,
+        private readonly FormAttemptService         $formAttempts,
         private readonly ILogger                    $logger,
     )
     {
@@ -68,6 +71,12 @@ class RegistrationPresenter extends Presenter
             ->addRule(Form::Equal, 'admin-user-edit.form.password2.ruleEqual', $passwordControl)
             ->endCondition();
 
+        // honeypot: hidden from a person (d-none), a robot that fills every field gives itself away
+        $form->addText('homepage', 'web-user-registration.form.homepage.label')
+            ->setOption(IconBootstrapRenderer::HONEYPOT, true)
+            ->setHtmlAttribute('tabindex', '-1')
+            ->setHtmlAttribute('autocomplete', 'off');
+
         $form->addSubmit('send', 'web-user-registration.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-user-plus');
 
@@ -80,8 +89,27 @@ class RegistrationPresenter extends Presenter
     {
         $values = $form->getValues(RegistrationValues::class);
 
+        $ip = $this->getHttpRequest()->getRemoteAddress() ?? '0.0.0.0';
+
+        if ($this->formAttempts->isIpBlocked(FormAttemptType::Registration, $ip)) {
+            $flash = new stdClass();
+            $flash->place = 'general';
+            $flash->type = 'danger';
+            $flash->message = $this->translator->translate('web-user-registration.form.submit.tooMany');
+
+            $this->flashMessage($flash);
+            $this->redrawControl('flashes');
+
+            return;
+        }
+
         try {
-            $this->userFacade->register($values);
+            $this->formAttempts->log(FormAttemptType::Registration, $values->email, $ip);
+
+            // a filled honeypot: nothing is created, the robot is told the same as a person
+            if ($values->homepage === '') {
+                $this->userFacade->register($values);
+            }
 
             $flash = new stdClass();
             $flash->place = 'general';

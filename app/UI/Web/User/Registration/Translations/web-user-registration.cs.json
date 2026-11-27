@@ -4,5 +4,9 @@
   "form.submit.label": "Registrovat",
   "form.submit.success": "Uživatel %username% byl vytvořen",
 
-  "mail.subject": "Registrace"
+  "mail.subject": "Registrace",
+
+  "form.homepage.label": "Nevyplňujte",
+  "form.submit.tooMany": "Příliš mnoho registrací z této adresy. Zkuste to později.",
+  "resend": "Nepřišel vám aktivační e-mail?"
 }

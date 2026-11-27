@@ -1,0 +1,41 @@
+{
+    "title": "",
+    "headings": [
+        "Nový aktivační e-mail"
+    ],
+    "breadcrumb": [],
+    "navigation": [
+        "Úvod",
+        "Přihlášení",
+        "Registrace",
+        "CS",
+        "EN",
+        "SK"
+    ],
+    "forms": [
+        {
+            "id": "frm-resendForm",
+            "fields": [
+                {
+                    "name": "email",
+                    "tag": "input",
+                    "type": "email",
+                    "required": true
+                }
+            ],
+            "labels": [
+                "E-mail"
+            ],
+            "submit": [
+                "Poslat znovu"
+            ]
+        }
+    ],
+    "buttons": [
+        "CS",
+        "EN",
+        "SK",
+        "Poslat znovu"
+    ],
+    "grids": []
+}

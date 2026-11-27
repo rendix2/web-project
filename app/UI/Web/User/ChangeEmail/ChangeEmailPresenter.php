@@ -9,9 +9,9 @@ use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use App\Service\UserEmailChangeService;
+use App\UI\Web\WebPresenter;
 use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
-use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
@@ -25,7 +25,7 @@ use Tracy\ILogger;
  *
  * @package App\UI\Web\User\ChangeEmail
  */
-class ChangeEmailPresenter extends Presenter
+class ChangeEmailPresenter extends WebPresenter
 {
     public function __construct(
         private readonly EntityManagerDecorator     $em,

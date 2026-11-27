@@ -4,7 +4,18 @@
         "Změna emailu"
     ],
     "breadcrumb": [],
-    "navigation": [],
+    "navigation": [
+        "Úvod",
+        "Profil (TestUsername)",
+        "Upravit údaje",
+        "Změnit heslo",
+        "Změnit e-mail",
+        "Administrace",
+        "Odhlásit se",
+        "CS",
+        "EN",
+        "SK"
+    ],
     "forms": [
         {
             "id": "frm-changeEmailForm",
@@ -32,6 +43,9 @@
         }
     ],
     "buttons": [
+        "CS",
+        "EN",
+        "SK",
         "Změnit email"
     ],
     "grids": []

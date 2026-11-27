@@ -13,10 +13,25 @@ use Nette\Utils\Html;
  * A control with the `icon` option (`$control->setOption(IconBootstrapRenderer::ICON, 'fas fa-user')`) shows the icon:
  * - an input (text, number, date, password, text area, select) is rendered as a Bootstrap 5 input group, the icon addon in front of it,
  * - a button (submit or plain) is rendered as `<button>` with the icon in front of the caption.
+ *
+ * The whole row of a control with the `honeypot` option is hidden (a trap for robots, a person never sees it).
  */
 class IconBootstrapRenderer extends BootstrapRenderer
 {
     public const ICON = 'icon';
+
+    public const HONEYPOT = 'honeypot';
+
+    public function renderPair(BaseControl $control) : string
+    {
+        $pair = parent::renderPair($control);
+
+        if ($control->getOption(self::HONEYPOT) !== true) {
+            return $pair;
+        }
+
+        return (string) Html::el('div', ['class' => 'd-none', 'aria-hidden' => 'true'])->addHtml($pair);
+    }
 
     public function renderControl(BaseControl $control) : string
     {

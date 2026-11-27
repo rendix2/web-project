@@ -132,7 +132,33 @@ test: test-build
 	php vendor/bin/codecept run --steps -v Functional
 	php vendor/bin/codecept run --steps -v Acceptance
 
+# Integration and Functional split into SHARDS processes side by side (Codeception --shard), each with its own temp dir of
+# NetteDIModule (it deletes it between tests). The tests of the group `serial` share data with the others (a limit per IP, every
+# row of a grid, the schema) and run alone afterwards. Fails when any shard or the serial run fails.
+SHARDS ?= 4
+
+test-parallel: test-build
+	php vendor/bin/codecept run Unit
+	$(MAKE) shards SUITE=Integration
+	$(MAKE) shards SUITE=Functional
+	php vendor/bin/codecept run Acceptance
+
+shards:
+	@pids=""; for i in $$(seq 1 $(SHARDS)); do \
+		php vendor/bin/codecept run $(SUITE) --shard $$i/$(SHARDS) --skip-group serial \
+			-o "modules: config: Contributte\Codeception\Module\NetteDIModule: tempDir: ../../temp/codeception/$(SUITE)-shard-$$i" \
+			> temp/shard-$(SUITE)-$$i.log 2>&1 & pids="$$pids $$!"; \
+	done; \
+	failed=0; i=0; for pid in $$pids; do i=$$((i+1)); \
+		if wait $$pid; then tail -n 2 temp/shard-$(SUITE)-$$i.log; else cat temp/shard-$(SUITE)-$$i.log; failed=1; fi; \
+	done; exit $$failed
+	php vendor/bin/codecept run $(SUITE) --group serial
+
 # line coverage of app/ (codeception.yml `coverage:`) over all suites: pcov is in the dev image only and off by default
 # (pcov.enabled=0, normal runs stay fast), this run switches it on; HTML report in tests/_output/coverage/
 coverage: test-build
 	php -d pcov.enabled=1 vendor/bin/codecept run --coverage --coverage-html --coverage-text
+
+# the report CI uploads: only the suites that are measured, after `make test` ran all of them
+coverage-ci:
+	php -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration --coverage --coverage-html --coverage-text

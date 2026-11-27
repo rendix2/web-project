@@ -5,6 +5,7 @@ namespace Tests\Acceptance;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Tests\Support\AcceptanceTester;
 
@@ -61,7 +62,7 @@ class FrontendSmokeCest
         $I->amOnPage('/web.user.login/');
         $I->fillField('username', 'TestUsername');
         $I->fillField('password', 'secret');
-        $I->click('#frm-loginForm [type=submit]');
+        $I->click(Locator::find('button', ['name' => 'login']));
         $I->wait(1);
 
         $adminPages = [

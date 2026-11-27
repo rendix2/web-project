@@ -21,6 +21,8 @@ use Tests\Support\Grid\DatagridPage;
  *
  * It exists as the safety net for the Bootstrap 5 + datagrid update: the markup knowledge is in Tests\Support\Grid\DatagridPage.
  */
+// serial (`make test-parallel`): pages through every row of the grids, other shards add and remove rows
+#[Group('serial')]
 #[Group('grid')]
 class GridExerciserCest
 {

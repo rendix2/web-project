@@ -1,0 +1,17 @@
+# Composer is not listed: composer.lock is never committed here, every install takes the newest versions the constraints allow.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /.docker/web
+    schedule:
+      interval: weekly

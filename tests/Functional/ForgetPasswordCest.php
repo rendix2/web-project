@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use Codeception\Attribute\Group;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
@@ -21,6 +22,8 @@ use Tests\Support\FunctionalTester;
  * and its attempts are deleted in _after() AND _failed(): a test that failed half way used to leave
  * them behind, and as all Functional tests come from one IP, the next run was blocked for 15 minutes.
  */
+// serial (`make test-parallel`): the limit of requests is per IP, every shard comes from the same one
+#[Group('serial')]
 class ForgetPasswordCest
 {
     private const NEW_PASSWORD = 'Abcdefgh1234!x';

@@ -9,8 +9,6 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
-use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
@@ -55,7 +53,6 @@ class ChangePasswordPresenter extends Presenter
     public function createComponentChangePasswordForm() : IconBootstrapForm
     {
         $form = new IconBootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
 

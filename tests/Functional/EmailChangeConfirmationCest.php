@@ -7,6 +7,7 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Attribute\Group;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
@@ -16,6 +17,8 @@ use Tests\Support\FunctionalTester;
  * in the database), the old address gets a warning, and the e-mail changes when the link of the NEW address is opened. Without that
  * anybody who holds a session (or a stolen password) could redirect the password reset of the account to his own mailbox.
  */
+// serial (`make test-parallel`): reads rows another shard writes meanwhile
+#[Group('serial')]
 class EmailChangeConfirmationCest
 {
     private const PASSWORD = 'Abcdefgh1234!x';

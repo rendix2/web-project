@@ -46,10 +46,10 @@ class InlineEditKeepsRowsCest
             $I->amOnPage('/web.user.login/');
             $I->fillField('username', 'TestUsername');
             $I->fillField('password', 'secret');
-            $I->click('#frm-loginForm [type=submit]');
+            $I->click(Locator::find('button', ['name' => 'login']));
             $I->wait(1);
             $I->amOnPage($example[0]);
-            $I->waitForElement('table tbody tr[data-id]', 10);
+            $I->waitForElement(Locator::firstElement('table tbody tr[data-id]'), 10);
 
             $before = $this->rowCount($I, $rows);
             Assert::assertGreaterThan(1, $before, 'The grid needs at least two rows for this check.');
@@ -63,7 +63,7 @@ class InlineEditKeepsRowsCest
             $I->click(Locator::find('*', ['name' => 'inline_edit[submit]']));
             $I->waitForJS('return ' . $editing . ' === 0;', 10);
             Assert::assertSame($before, $this->rowCount($I, $rows), 'Saving the row removed the other rows from the grid.');
-            $I->dontSeeElement('#tracy-bs');
+            $I->dontSeeElement(Locator::find('*', ['id' => 'tracy-bs']));
         } finally {
             foreach ($created as $role) {
                 $em->remove($em->getRepository(RoleEntity::class)->find($role->id) ?? $role);

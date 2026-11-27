@@ -68,6 +68,10 @@ RUN a2enmod rewrite \
 
 COPY .docker/web/config/php.ini /usr/local/etc/php/
 
+# no version of Apache in the headers and on its error pages
+COPY ./.docker/web/config/apache-hide-version.conf /etc/apache2/conf-available/zz-hide-version.conf
+RUN a2enconf zz-hide-version
+
 WORKDIR /var/www/html
 
 # config/env/prod.neon is overwritten by CI from the PRODUCTION_NEON secret right before this

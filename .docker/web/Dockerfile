@@ -54,6 +54,10 @@ RUN service apache2 restart
 # set ServerName and prevent some warning
 RUN echo "ServerName web-project-web" >> /etc/apache2/apache2.conf
 
+# no version of Apache in the headers and on its error pages
+COPY ./.docker/web/config/apache-hide-version.conf /etc/apache2/conf-available/zz-hide-version.conf
+RUN a2enconf zz-hide-version
+
 # Installation of Composer
 RUN apt install git zip libzip-dev -y --fix-missing
 COPY --from=composer /usr/bin/composer /usr/bin/composer

@@ -8,8 +8,6 @@ use App\Forms\Mapper\RoleFormMapper;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\RoleEntity;
 use App\UI\Admin\AdminBasePresenter;
-use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
@@ -63,7 +61,6 @@ class EditPresenter extends AdminBasePresenter
     public function createComponentEditForm() : IconBootstrapForm
     {
         $form = new IconBootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
         $form->setAjax(true);

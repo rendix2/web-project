@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Attribute\DataProvider;
+use Codeception\Attribute\Group;
 use Codeception\Example;
 use Tests\Support\FunctionalTester;
 use Tests\Support\Grid\PageContract;
@@ -17,6 +18,8 @@ use Tests\Support\Grid\PageContract;
  * `UPDATE_PAGE_CONTRACTS=1 php vendor/bin/codecept run Functional PageContractCest` (after `make db`: the contracts read the
  * fixtures). A page without a golden file writes it on the first run. The pages are read as the role that sees the most of them.
  */
+// serial (`make test-parallel`): the golden pages show the rows of the fixtures only
+#[Group('serial')]
 class PageContractCest
 {
     /**

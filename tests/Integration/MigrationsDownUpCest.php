@@ -21,6 +21,8 @@ use Tests\Support\IntegrationTester;
  *
  * The migrations themselves are the input, nothing is read beyond them (which ones call throwIrreversibleMigrationException()).
  */
+// serial (`make test-parallel`): changes the schema under the feet of the other shards
+#[Group('serial')]
 #[Group('migrations')]
 class MigrationsDownUpCest
 {

@@ -33,6 +33,8 @@
   "form.surname.label": "Surname",
   "form.surname.required": "Surname is required.",
 
+  "form.isActive.label": "Active",
+
   "form.submit.label": "Save",
   "form.submit.success": "User %username% successfully saved",
 

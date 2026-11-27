@@ -1,63 +1,53 @@
-Nette Web Project
-=================
+Web Project
+===========
 
-Welcome to the Nette Web Project! This is a basic skeleton application built using
-[Nette](https://nette.org), ideal for kick-starting your new web projects.
+Nette 3.2 application with user management: registration, activation, login ("stay logged in"), password reset, change of
+e-mail and password, administration of users and roles. A fork of `nette/web-project`.
 
-Nette is a renowned PHP web development framework, celebrated for its user-friendliness,
-robust security, and outstanding performance. It's among the safest choices
-for PHP frameworks out there.
-
-If Nette helps you, consider supporting it by [making a donation](https://nette.org/donate).
-Thank you for your generosity!
+PHP 8.4+, PostgreSQL 17, Redis, Doctrine ORM, Latte, Bootstrap 5, Vite. Everything runs in Docker.
 
 
-Requirements
-------------
+Start
+-----
 
-This Web Project is compatible with Nette 3.2 and requires PHP 8.3.
+	docker compose up -d --build
 
+The first time (the lock files are not in the repository):
 
-Installation
-------------
+	docker compose exec web-project-web composer install
+	docker compose exec web-project-web sh -c 'npm install && npm run build'
+	docker compose exec web-project-web make db
 
-To install the Web Project, Composer is the recommended tool. If you're new to Composer,
-follow [these instructions](https://doc.nette.org/composer). Then, run:
+`make db` drops the whole schema, runs the migrations and loads the fixtures.
 
-	composer create-project rendix2/web-project path/to/install
-	cd path/to/install
+| Service | Address |
+|---|---|
+| Web | http://localhost:9180 |
+| Adminer | http://localhost:9182 |
+| PostgreSQL | localhost:5532 |
 
-Ensure the `temp/` and `log/` directories are writable.
-
-Asset Building with Vite
-------------------------
-
-This project supports Vite for asset building, which is recommended but optional. To activate Vite:
-
-1. Uncomment the `type: vite` line in the `common.neon` configuration file under the assets mapping section.
-2. Then set up and build the assets:
-
-   	npm install
-   	npm run build
+The administrator of the development fixtures is in `app/Database/Fixtures/UserFixture.php`.
 
 
-Web Server Setup
-----------------
+Development
+-----------
 
-To quickly dive in, use PHP's built-in server:
+Run the commands in the web container (`docker compose exec web-project-web <command>`):
 
-	php -S localhost:8000 -t www
+| Command | What it does |
+|---|---|
+| `make test` | all Codeception suites, one after another (Unit, Integration, Functional, Acceptance) |
+| `make phpstan` | static analysis of `app/` and `tests/` |
+| `make qa` / `make cs-fix` | coding standard |
+| `make lint` | Latte, NEON, PHP syntax, `composer validate` |
+| `make coverage` | line coverage, report in `tests/_output/coverage/` |
+| `make cached` | clears the caches |
 
-Then, open `http://localhost:8000` in your browser to view the welcome page.
-
-For Apache or Nginx users, configure a virtual host pointing to your project's `www/` directory.
-
-**Important Note:** Ensure `app/`, `config/`, `log/`, and `temp/` directories are not web-accessible.
-Refer to [security warning](https://nette.org/security-warning) for more details.
+Architecture and conventions: [AGENTS.md](AGENTS.md).
 
 
-Minimal Skeleton
-----------------
+Production
+----------
 
-For demonstrating issues or similar tasks, rather than starting a new project, use
-this [minimal skeleton](https://github.com/nette/web-project/tree/minimal).
+`.docker/web/prod.Dockerfile` builds the image; its configuration is `config/env/prod.neon` (shape:
+`config/env/prod.neon.dist`). Debug mode is off only inside that image. The image never migrates the database by itself.

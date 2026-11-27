@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
 use App\UI\Web\User\Login\UserLoginAttemptCheckService;
+use Codeception\Attribute\Group;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -12,6 +13,8 @@ use Tests\Support\FunctionalTester;
  * only: clearing the IP too lets an attacker who owns any account reset the IP limit between his guesses (password spraying).
  * Usernames are compared without regard to case: `Admin` and `admin` are one account, so they are one counter.
  */
+// serial (`make test-parallel`): the limit of failed logins is per IP, every shard comes from the same one
+#[Group('serial')]
 class LoginThrottlingCest
 {
     private const IP = '10.77.77.77';

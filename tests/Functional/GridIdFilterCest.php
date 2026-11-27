@@ -15,6 +15,8 @@ use Tests\Support\Grid\DatagridPage;
  * (PostgreSQL has no lower(bigint): an exception in the log, swallowed by the grid). With App\UI\Grid\IdFilterCondition a value
  * that is not a whole number matches nothing, a real id still finds its row.
  */
+// serial (`make test-parallel`): watches the exception log, which every shard writes to
+#[Group('serial')]
 #[Group('grid')]
 class GridIdFilterCest
 {

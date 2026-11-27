@@ -43,6 +43,16 @@ class SecurityHeadersCest
         $I->dontSeeElement('script:not([src]):not([nonce])');
     }
 
+    public function theServerDoesNotTellItsVersion(FunctionalTester $I) : void
+    {
+        // a static file: Apache answers it alone, no header of Nette
+        $response = $I->executeInGuzzle(static fn (Client $client) : ResponseInterface => $client->get('/robots.txt'));
+        $I->assertInstanceOf(ResponseInterface::class, $response);
+
+        $I->assertSame('Apache', $response->getHeaderLine('Server'));
+        $I->assertSame('', $response->getHeaderLine('X-Powered-By'));
+    }
+
     /**
      * @return list<list<string>>
      */

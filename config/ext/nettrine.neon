@@ -12,9 +12,6 @@ extensions:
     #Orm
     nettrine.orm: Nettrine\ORM\DI\OrmExtension
 
-services:
-    - Doctrine\ORM\Configuration
-
 nettrine.dbal:
     debug:
         panel: %debugMode%

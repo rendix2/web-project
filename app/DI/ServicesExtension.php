@@ -4,8 +4,12 @@ namespace App\DI;
 
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\UI\Web\User\Login\UserLoginAttemptCheckService;
+use Contributte\FormsBootstrap\BootstrapForm;
+use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\ServiceDefinition;
+use Nette\PhpGenerator\ClassType;
+use Nette\PhpGenerator\Literal;
 
 class ServicesExtension extends CompilerExtension
 {
@@ -14,6 +18,16 @@ class ServicesExtension extends CompilerExtension
         $this->registerCommands();
 
         $this->registerServices();
+    }
+
+    /**
+     * The forms render Bootstrap 5 markup (the library renders Bootstrap 4 otherwise). A global setting of the library, set once
+     * when a container starts - of the web, the console and the tests alike.
+     */
+    public function afterCompile(ClassType $class) : void
+    {
+        $class->getMethod('initialize')
+            ->addBody('?::switchBootstrapVersion(?);', [new Literal('\\' . BootstrapForm::class), BootstrapVersion::V5]);
     }
 
     private function registerCommands() : void

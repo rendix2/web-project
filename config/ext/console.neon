@@ -8,9 +8,3 @@ contributte.console:
 	catchExceptions: true
 	autoExit: true
 	url: http://example.com
-
-decorator:
-	Symfony\Component\Console\Command\Command:
-		tags: [kdyby.console.command]
-	Symfony\Component\Console\Helper\Helper:
-		tags: [kdyby.console.helper]

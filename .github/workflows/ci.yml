@@ -10,7 +10,7 @@ jobs:
     name: Lint, PHPStan, front-end build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: PHP
         uses: shivammathur/setup-php@v2
@@ -45,7 +45,7 @@ jobs:
       - name: PHPStan
         run: php vendor/bin/phpstan analyse --no-progress
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -62,15 +62,15 @@ jobs:
     name: Codeception tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       # the layers of .docker/web/Dockerfile (apt + PHP extensions) come from the GitHub Actions cache; docker compose alone
       # would rebuild them from scratch on every run
       - name: Build the web image (cached layers)
-        uses: docker/bake-action@v6
+        uses: docker/bake-action@v7
         with:
           source: .
           files: |
@@ -84,7 +84,7 @@ jobs:
 
       # Composer and npm downloads (mounted into the container as /var/cache/ci, see .github/docker-compose.codeception.yml)
       - name: Composer and npm download cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/web-project-ci
           # the lock files are not in the repository: the manifests are the key
@@ -104,6 +104,17 @@ jobs:
       # Acceptance (the order lives in the Makefile)
       - name: Run Codeception tests
         run: docker compose exec -T web-project-web make test
+
+      # line coverage of app/ is measured in the test process only (Unit + Integration, pcov of the dev image)
+      - name: Coverage
+        run: docker compose exec -T web-project-web make coverage-ci
+
+      - name: Upload the coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: tests/_output/coverage/
+          retention-days: 14
 
       - name: Log of the containers (on failure)
         if: failure()

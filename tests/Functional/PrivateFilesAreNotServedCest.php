@@ -3,6 +3,7 @@
 namespace Tests\Functional;
 
 use Codeception\Attribute\DataProvider;
+use Codeception\Attribute\Group;
 use Codeception\Example;
 use Tests\Support\FunctionalTester;
 
@@ -13,6 +14,8 @@ use Tests\Support\FunctionalTester;
  * Lesson of the alfred leak of 2026-11-11 (config/*.neon could be downloaded from the root of the web). Same test in alfred
  * and family-tree.
  */
+// serial (`make test-parallel`): watches the exception log, which every shard writes to
+#[Group('serial')]
 class PrivateFilesAreNotServedCest
 {
     /**

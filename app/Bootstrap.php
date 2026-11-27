@@ -9,6 +9,16 @@ use Nette\Bootstrap\Configurator;
 
 final class Bootstrap
 {
+    /** Written at build time by .docker/web/prod.Dockerfile, exists only inside the production image. */
+    public const string PRODUCTION_MARKER = '/.docker-production-build';
+
+    private readonly string $productionMarker;
+
+    public function __construct(string $productionMarker = self::PRODUCTION_MARKER)
+    {
+        $this->productionMarker = $productionMarker;
+    }
+
     /**
      * True only inside the ghcr.io production image (.docker/web/prod.Dockerfile writes this
      * marker file at build time). Deliberately not based on IP/hostname: REMOTE_ADDR as seen
@@ -18,7 +28,7 @@ final class Bootstrap
      */
     public function isProduction() : bool
     {
-        return file_exists('/.docker-production-build');
+        return file_exists($this->productionMarker);
     }
 
     public function boot(string $context) : Configurator

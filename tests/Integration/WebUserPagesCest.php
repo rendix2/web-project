@@ -82,6 +82,30 @@ class WebUserPagesCest
         $I->assertSame(0, $I->em()->getRepository(UserActivationEntity::class)->count(['user' => $user->id]));
     }
 
+    public function theRegistrationOffersWhatToDoWithTakenEmail(IntegrationTester $I) : void
+    {
+        $other = $I->createUser('inoffer');
+
+        $I->amOnPage('/web.user.registration/');
+        $I->dontSeeElement('#email-taken');
+        $I->submitForm('#frm-registrationForm', [
+            'name' => 'Reg',
+            'surname' => 'Offer',
+            'username' => 'free' . random_int(100000, 999999),
+            'email' => $other->email,
+            'password' => IntegrationTester::PASSWORD,
+            'password2' => IntegrationTester::PASSWORD,
+        ]);
+
+        $I->see('Účet s tímto e-mailem už existuje', '#email-taken');
+
+        foreach (['Přihlásit se' => '/web.user.login/', 'Obnovit zapomenuté heslo' => '/web.user.forget-password.request/', 'Poslat nový aktivační e-mail' => '/web.user.resend-activation/'] as $link => $url) {
+            $href = $I->grabAttributeFrom('#email-taken a:contains("' . $link . '")', 'href');
+            $I->assertIsString($href);
+            $I->assertStringContainsString($url, $href);
+        }
+    }
+
     public function theRegistrationRefusesTakenUsernameAndEmail(IntegrationTester $I) : void
     {
         $other = $I->createUser('intaken');

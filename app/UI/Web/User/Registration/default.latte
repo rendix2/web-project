@@ -5,6 +5,15 @@
             <h1 class="h4 mb-0 fw-bold"><i class="fas fa-user-plus"></i> {_web-user-registration.form.header}</h1>
         </div>
         <div class="card-body p-4">
+            <div id="email-taken" class="alert alert-info" role="alert" n:if="$emailTaken">
+                <p class="mb-2"><i class="fas fa-circle-info"></i> {_web-user-registration.emailTaken.text}</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a class="alert-link" n:href=":Web:User:Login:default">{_web-user-registration.emailTaken.login}</a>
+                    <a class="alert-link" n:href=":Web:User:ForgetPassword:Request:default">{_web-user-registration.emailTaken.password}</a>
+                    <a class="alert-link" n:href=":Web:User:ResendActivation:default">{_web-user-registration.emailTaken.activation}</a>
+                </div>
+            </div>
+
             {control registrationForm}
 
             <div class="text-center mt-3">

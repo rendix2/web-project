@@ -8,5 +8,10 @@
 
   "form.homepage.label": "Leave empty",
   "form.submit.tooMany": "Too many registrations from this address. Try again later.",
-  "resend": "No activation e-mail?"
+  "resend": "No activation e-mail?",
+
+  "emailTaken.text": "An account with this e-mail already exists. What you can do:",
+  "emailTaken.login": "Log in",
+  "emailTaken.password": "Reset a forgotten password",
+  "emailTaken.activation": "Send a new activation e-mail"
 }

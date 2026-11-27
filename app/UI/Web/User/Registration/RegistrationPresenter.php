@@ -2,6 +2,7 @@
 
 namespace App\UI\Web\User\Registration;
 
+use App\Forms\EmailFormControl;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
@@ -128,5 +129,16 @@ class RegistrationPresenter extends WebPresenter
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
         }
+    }
+
+    protected function beforeRender() : void
+    {
+        parent::beforeRender();
+
+        $form = $this->getComponent('registrationForm');
+        $email = $form->getComponent('email');
+
+        // known after the validation of a submitted form
+        $this->getTemplate()->emailTaken = $email instanceof EmailFormControl && $email->isTaken();
     }
 }

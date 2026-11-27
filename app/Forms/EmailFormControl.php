@@ -19,6 +19,8 @@ class EmailFormControl extends TextInput
 {
     private string|int|null $excludeUserId = null;
 
+    private bool $taken;
+
     public function __construct(
         string                                  $label,
         private readonly Translator             $translator,
@@ -26,6 +28,8 @@ class EmailFormControl extends TextInput
     )
     {
         parent::__construct($label);
+
+        $this->taken = false;
 
         $this->setOption(IconBootstrapRenderer::ICON, 'fas fa-at');
 
@@ -47,6 +51,7 @@ class EmailFormControl extends TextInput
                     }
 
                     if ($this->checkEmailExists($email)) {
+                        $this->taken = true;
                         $this->addError($this->translator->translate('admin-user-edit.form.email.exists', ['email' => $email]));
 
                         return true;
@@ -62,6 +67,14 @@ class EmailFormControl extends TextInput
         $this->excludeUserId = $userId;
 
         return $this;
+    }
+
+    /**
+     * Whether the validation refused the address because it belongs to an account: the page can offer what to do then.
+     */
+    public function isTaken() : bool
+    {
+        return $this->taken;
     }
 
     private function checkEmailExists(string $email) : bool

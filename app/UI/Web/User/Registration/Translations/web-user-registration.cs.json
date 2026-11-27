@@ -8,5 +8,10 @@
 
   "form.homepage.label": "Nevyplňujte",
   "form.submit.tooMany": "Příliš mnoho registrací z této adresy. Zkuste to později.",
-  "resend": "Nepřišel vám aktivační e-mail?"
+  "resend": "Nepřišel vám aktivační e-mail?",
+
+  "emailTaken.text": "Účet s tímto e-mailem už existuje. Co s tím:",
+  "emailTaken.login": "Přihlásit se",
+  "emailTaken.password": "Obnovit zapomenuté heslo",
+  "emailTaken.activation": "Poslat nový aktivační e-mail"
 }

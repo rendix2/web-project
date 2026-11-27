@@ -5,7 +5,6 @@ namespace App\Core;
 use Nette\Security\AuthenticationException;
 use Nette\Security\Authenticator;
 use Nette\Security\IIdentity;
-use Nette\Security\SimpleIdentity;
 
 /**
  * Logs in by the token of the "stay logged in" cookie (the "username" argument is the token, there is no password).
@@ -17,6 +16,7 @@ class AutoLoginAuthenticator implements Authenticator
 
     public function __construct(
         private readonly AutoLoginTokenService $tokens,
+        private readonly IdentityFactory       $identities,
     )
     {
     }
@@ -38,18 +38,6 @@ class AutoLoginAuthenticator implements Authenticator
             throw new AuthenticationException('User is not active.');
         }
 
-        $roles = [];
-
-        foreach ($user->roles as $role) {
-            $roles[] = $role->name;
-        }
-
-        return new SimpleIdentity(
-            $user->id,
-            $roles,
-            [
-                'username' => $user->username,
-            ],
-        );
+        return $this->identities->create($user);
     }
 }

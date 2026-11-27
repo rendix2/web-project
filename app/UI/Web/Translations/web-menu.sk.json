@@ -8,5 +8,6 @@
   "logout": "Odhlásiť sa",
   "login": "Prihlásenie",
   "registration": "Registrácia",
-  "language": "Jazyk"
+  "language": "Jazyk",
+  "signedOutPasswordChanged": "Boli ste odhlásení, pretože sa zmenilo heslo k účtu. Prihláste sa prosím novým heslom."
 }

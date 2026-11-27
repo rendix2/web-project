@@ -10,7 +10,6 @@ use Nette\Security\AuthenticationException;
 use Nette\Security\Authenticator;
 use Nette\Security\IIdentity;
 use Nette\Security\Passwords;
-use Nette\Security\SimpleIdentity;
 
 /**
  * The login by username and password. It does not reveal which accounts exist (account enumeration): an unknown username and
@@ -28,6 +27,7 @@ class UsernameAndPasswordAuthenticator implements Authenticator
         private readonly Passwords                    $passwords,
         private readonly UserLoginAttemptCheckService $userLoginAttemptCheckService,
         private readonly IRequest                     $request,
+        private readonly IdentityFactory              $identities,
     )
     {
     }
@@ -65,20 +65,8 @@ class UsernameAndPasswordAuthenticator implements Authenticator
             throw new AuthenticationException(self::NOT_ACTIVE);
         }
 
-        $roles = [];
-
-        foreach ($userEntity->roles as $role) {
-            $roles[] = $role->name;
-        }
-
         $this->userLoginAttemptCheckService->clearAttempts($username);
 
-        return new SimpleIdentity(
-            $userEntity->id,
-            $roles,
-            [
-                'username' => $userEntity->username,
-            ],
-        );
+        return $this->identities->create($userEntity);
     }
 }

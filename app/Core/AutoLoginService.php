@@ -26,17 +26,26 @@ use Tracy\ILogger;
  * 2) A visitor that is not logged in and has the "stay logged in" cookie: login() - the cookie is checked (AutoLoginAuthenticator) and
  *    REPLACED by a new one. The public side is always silent: a missing or invalid cookie means "not logged in", the page goes on.
  *    The admin has to be logged in, AdminBasePresenter::startup() calls login() itself and answers 401.
- * 3) remember() (the login form with "stay logged in") and forget() (the logout) - the only other places that touch the cookie.
+ * 3) A session whose password has changed since the sign in is ended too, and the next presenter tells why (NOTICE_SECTION,
+ *    UI\LocalizedPresenter). The device that changed the password calls keepSignedIn().
+ * 4) remember() (the login form with "stay logged in"), keepSignedIn() and forget() (the logout) - the only other places that
+ *    touch the cookie.
  *
  * @package App\Core
  */
 class AutoLoginService
 {
+    /** the session section that carries "you were signed out because the password changed" to the next presenter */
+    public const string NOTICE_SECTION = 'signedOutNotice';
+
+    public const string PASSWORD_CHANGED = 'passwordChanged';
+
     public function __construct(
         private readonly AutoLoginAuthenticator $autoLoginAuthenticator,
         private readonly AutoLoginTokenService  $tokens,
         private readonly EntityManagerDecorator $em,
         private readonly BrowserNameService     $browserName,
+        private readonly IdentityFactory        $identities,
     )
     {
     }
@@ -73,6 +82,39 @@ class AutoLoginService
         $presenter->getHttpResponse()->deleteCookie(AutoLoginAuthenticator::COOKIE_NAME);
     }
 
+    /**
+     * The "stay logged in" token of this device; ask BEFORE a password change deletes the tokens.
+     */
+    public function remembered(Presenter $presenter) : ?UserAutoLoginEntity
+    {
+        $cookie = $presenter->getHttpRequest()->getCookie(AutoLoginAuthenticator::COOKIE_NAME);
+
+        return is_string($cookie) ? $this->tokens->find($cookie) : null;
+    }
+
+    /**
+     * Call after the password of a user was changed and saved. When it is the signed in user, this device stays signed in (with
+     * a new session id) and stays remembered with a new token; every other session of the user ends at its next request.
+     *
+     * @throws DbalException the new token could not be saved
+     */
+    public function keepSignedIn(Presenter $presenter, UserEntity $user, ?UserAutoLoginEntity $remembered) : void
+    {
+        $signedIn = $presenter->getUser();
+        $identity = $signedIn->getIdentity();
+
+        if (!$signedIn->isLoggedIn() || $identity === null || $signedIn->getId() !== $user->id) {
+            return;
+        }
+
+        $this->identities->refresh($identity, $user);
+        $presenter->getSession()->regenerateId();
+
+        if ($remembered !== null && $remembered->user->id === $user->id) {
+            $this->remember($presenter, $user, $remembered->ipAddress, $remembered->countryCode);
+        }
+    }
+
     public function tryLogin(Application $application, IPresenter $presenter) : void
     {
         if (!$presenter instanceof Presenter) {
@@ -80,7 +122,7 @@ class AutoLoginService
         }
 
         if ($presenter->getUser()->isLoggedIn()) {
-            $this->logoutInactiveUser($presenter);
+            $this->endOutdatedSession($presenter);
 
             return;
         }
@@ -123,18 +165,26 @@ class AutoLoginService
         return true;
     }
 
-    private function logoutInactiveUser(Presenter $presenter) : void
+    /**
+     * Signs the visitor out when the account was deactivated or deleted, or its password changed since the sign in.
+     */
+    private function endOutdatedSession(Presenter $presenter) : void
     {
         $user = $presenter->getUser();
         $id = $user->getId();
 
         $userEntity = is_scalar($id) ? $this->em->getRepository(UserEntity::class)->findOneBy(['id' => $id]) : null;
 
-        if ($userEntity !== null && $userEntity->isActive) {
-            return;
-        }
+        $identity = $user->getIdentity();
 
-        if ($userEntity !== null) {
+        if ($userEntity !== null && $userEntity->isActive) {
+            if ($identity === null || $this->identities->isCurrent($identity, $userEntity)) {
+                return;
+            }
+
+            $presenter->getSession(self::NOTICE_SECTION)->set(self::PASSWORD_CHANGED, true);
+        } elseif ($userEntity !== null) {
+            // the tokens of a changed password are deleted by the change itself, a new one of that device must survive
             $this->tokens->revokeAll($userEntity);
         }
 

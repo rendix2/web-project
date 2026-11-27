@@ -2,6 +2,7 @@
 
 namespace App\UI\Web\User\ChangePassword;
 
+use App\Core\AutoLoginService;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
@@ -27,6 +28,7 @@ class ChangePasswordPresenter extends WebPresenter
         private readonly Passwords                  $passwords,
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly ILogger                    $logger,
+        private readonly AutoLoginService           $autoLoginService,
     )
     {
         parent::__construct();
@@ -140,6 +142,8 @@ class ChangePasswordPresenter extends WebPresenter
                 ]
             );
 
+        $remembered = $this->autoLoginService->remembered($this);
+
         $password = $this->passwords->hash($values->password);
 
         $userEntity->password = $password;
@@ -158,6 +162,8 @@ class ChangePasswordPresenter extends WebPresenter
 
             $this->em->persist($userEntity);
             $this->em->flush();
+
+            $this->autoLoginService->keepSignedIn($this, $userEntity, $remembered);
 
             $flash = new stdClass();
             $flash->place = 'general';

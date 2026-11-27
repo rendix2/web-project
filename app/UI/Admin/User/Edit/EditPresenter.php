@@ -129,7 +129,14 @@ class EditPresenter extends AdminBasePresenter
         }
 
         try {
-            $this->userFacade->update($uuid, $values);
+            $remembered = $this->autoLoginService->remembered($this);
+
+            $userEntity = $this->userFacade->update($uuid, $values);
+
+            if ($values->password !== '') {
+                // the administrator's own password: this device stays signed in
+                $this->autoLoginService->keepSignedIn($this, $userEntity, $remembered);
+            }
 
             $flash = new stdClass();
             $flash->place = 'general';

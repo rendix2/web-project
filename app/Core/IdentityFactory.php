@@ -1,0 +1,61 @@
+<?php declare(strict_types=1);
+
+namespace App\Core;
+
+use App\Model\Entity\UserEntity;
+use Nette\Security\IIdentity;
+use Nette\Security\SimpleIdentity;
+
+/**
+ * The identity of a signed in user, kept in the session. It remembers a fingerprint of the password: when the password changes
+ * (by the user on another device, by the password reset or by an administrator), the fingerprint no longer fits and the session
+ * ends at its next request (AutoLoginService). Derived from the stored hash, so no way of changing a password can forget it.
+ */
+class IdentityFactory
+{
+    public const string FINGERPRINT = 'passwordFingerprint';
+
+    public function create(UserEntity $user) : SimpleIdentity
+    {
+        $roles = [];
+
+        foreach ($user->roles as $role) {
+            $roles[] = $role->name;
+        }
+
+        return new SimpleIdentity(
+            $user->id,
+            $roles,
+            [
+                'username' => $user->username,
+                self::FINGERPRINT => $this->fingerprint($user),
+            ],
+        );
+    }
+
+    /**
+     * Whether the password is still the one the user signed in with.
+     */
+    public function isCurrent(IIdentity $identity, UserEntity $user) : bool
+    {
+        $fingerprint = $identity->getData()[self::FINGERPRINT] ?? null;
+
+        return is_string($fingerprint) && hash_equals($this->fingerprint($user), $fingerprint);
+    }
+
+    /**
+     * The signed in user changed their own password here: this session goes on with the new one.
+     */
+    public function refresh(IIdentity $identity, UserEntity $user) : void
+    {
+        if ($identity instanceof SimpleIdentity) {
+            // the documented way to change the data of an identity (the same object is kept in the session)
+            $identity->passwordFingerprint = $this->fingerprint($user);
+        }
+    }
+
+    private function fingerprint(UserEntity $user) : string
+    {
+        return hash('sha256', $user->password);
+    }
+}

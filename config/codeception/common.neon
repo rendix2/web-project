@@ -12,6 +12,26 @@ extensions:
 contributte.console:
     url: null
 
+# No Tracy panels that hold the container: initialize() of every container adds its panels to the ONE static Tracy bar of the
+# process, and a suite builds a container per test in one process - none was ever freed (2026-12-02,
+# Integration/ContainerIsReleasedCest).
+translation:
+    debugger: false
+
+di:
+    debugger: false
+
+# The Integration suite runs NetteDIModule with debugMode: false (a stable container class). What the tests need from the
+# debug mode stays on: a 403 / 404 is thrown to the test, not turned into the error page, and %debugMode% stays true.
+services:
+    # without the debug mode Nette sets the error presenters and the option `application: catchExceptions` cannot undo that
+    application.application:
+        setup:
+            - $catchExceptions = false
+
+parameters:
+    debugMode: true
+
 includes:
     - ../common.neon
     - ../services.neon

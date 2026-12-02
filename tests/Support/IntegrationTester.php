@@ -77,7 +77,7 @@ class IntegrationTester extends Actor
     }
 
     /**
-     * The page is refused with the code: in the test process (debug mode, so no catchExceptions) the BadRequestException of
+     * The page is refused with the code: in the test process (catchExceptions off, config/codeception/common.neon) the BadRequestException of
      * `$presenter->error()` comes out of the application itself.
      */
     public function seePageIsRefused(string $url, int $code) : void

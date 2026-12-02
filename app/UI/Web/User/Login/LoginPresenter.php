@@ -11,6 +11,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
 use App\Service\GeoIpService;
 use Doctrine\DBAL\Exception as DbalException;
+use Nette\Application\Attributes\Persistent;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
@@ -20,6 +21,10 @@ use Tracy\ILogger;
 
 class LoginPresenter extends Presenter
 {
+    /** the page that asked for the login (Presenter::storeRequest()); the default keeps it out of the links */
+    #[Persistent]
+    public string $backlink = '';
+
     public function __construct(
         private readonly Translator                       $translator,
         private readonly EntityManagerDecorator           $em,
@@ -30,22 +35,6 @@ class LoginPresenter extends Presenter
     )
     {
         parent::__construct();
-    }
-
-    public function startup() : void
-    {
-        parent::startup();
-
-        // a session that ended because its password changed lands here (AutoLoginService::tryLogin()): the reason is told once
-        if ($this->autoLoginService->pullPasswordChangedNotice()) {
-            $flash = new stdClass();
-            $flash->place = 'general';
-            $flash->type = FlashType::Warning;
-            $flash->message = $this->translator->translate('web-menu.signedOutPasswordChanged');
-
-            $this->flashMessage($flash);
-            $this->redirect('default');
-        }
     }
 
     public function renderDefault() : void
@@ -154,6 +143,7 @@ class LoginPresenter extends Presenter
             $flash->message = $this->translator->translate('web-user-login.form.submit.success');
 
             $this->flashMessage($flash);
+            $this->restoreRequest($this->backlink);
             $this->redirect(':Web:Home:default');
         } catch (AuthenticationException $exception) {
             $flash = new stdClass();

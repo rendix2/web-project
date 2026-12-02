@@ -2,6 +2,7 @@
 
 namespace App\UI\Web\User\ChangePassword;
 
+use App\Core\Attribute\RequiresLogin;
 use App\Core\AutoLoginService;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
@@ -13,11 +14,11 @@ use App\Model\Facade\PasswordChangeFacade;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
-use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use stdClass;
 use Tracy\ILogger;
 
+#[RequiresLogin]
 class ChangePasswordPresenter extends Presenter
 {
     public function __construct(
@@ -30,13 +31,6 @@ class ChangePasswordPresenter extends Presenter
     )
     {
         parent::__construct();
-    }
-
-    public function actionDefault() : void
-    {
-        if (!$this->getUser()->isLoggedIn()) {
-            $this->error('user not logged in', IResponse::S403_Forbidden);
-        }
     }
 
     public function renderDefault() : void

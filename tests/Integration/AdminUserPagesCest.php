@@ -23,7 +23,7 @@ class AdminUserPagesCest
 
     public function theAdministrationNeedsAnAdmin(IntegrationTester $I) : void
     {
-        $I->seePageIsRefused(self::LIST, 401);
+        $I->seeLoginIsRequired(self::LIST);
 
         $user = $I->createUser('inplain', true, 'Normal');
         $I->login($user->username, IntegrationTester::PASSWORD);

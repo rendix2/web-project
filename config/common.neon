@@ -24,8 +24,9 @@ latte:
 di:
     debugger: true
     export:
-        parameters: true
-        tags: true
+        # nothing reads them at run time, the compiled container stays smaller
+        parameters: false
+        tags: false
 
 http:
     cookieSecure: auto
@@ -89,8 +90,8 @@ assets:
 
 services:
     -
+        # the default authenticator of Nette\Security\User: as an IdentityHandler it checks the session at every request
         create: App\Core\UsernameAndPasswordAuthenticator
-        autowired: self
 
     -
         create: App\Core\AutoLoginAuthenticator

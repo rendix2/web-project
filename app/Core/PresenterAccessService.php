@@ -2,45 +2,81 @@
 
 namespace App\Core;
 
+use App\Core\Attribute\RequiresLogin;
 use App\Core\Attribute\RequiresRole;
+use App\Model\Enum\FlashType;
 use Nette\Application\Application;
-use Nette\Application\BadRequestException;
 use Nette\Application\IPresenter;
+use Nette\Application\Request;
+use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
-use Nette\Security\User;
-use ReflectionClass;
+use Nette\Localization\Translator;
+use stdClass;
 
 /**
- * Wired in `config/services.neon` on Application::onPresenter (after AutoLoginService::tryLogin() on onRequest, so the "stay
- * logged in" cookie has already had its chance): reads `#[RequiresRole]` of the presenter class.
+ * Wired in `config/services.neon` on Application::onPresenter: hooks into Presenter::$onStartup of every presenter (it runs inside
+ * the presenter, before startup(), actions and signals, so it can redirect). It tells why a session ended and reads
+ * `#[RequiresLogin]` / `#[RequiresRole]` of the presenter class.
  *
  * @package App\Core
  */
 class PresenterAccessService
 {
+    private const string LOGIN = ':Web:User:Login:default';
+
     public function __construct(
-        private readonly User $user,
+        private readonly AutoLoginService $autoLoginService,
+        private readonly Translator       $translator,
     )
     {
     }
 
-    /**
-     * @throws BadRequestException 401 not signed in, 403 without the role
-     */
     public function check(Application $application, IPresenter $presenter) : void
     {
-        $attributes = new ReflectionClass($presenter)->getAttributes(RequiresRole::class);
+        if ($presenter instanceof Presenter) {
+            $presenter->onStartup[] = [$this, 'guard'];
+        }
+    }
 
-        foreach ($attributes as $attribute) {
-            $requirement = $attribute->newInstance();
+    public function guard(Presenter $presenter) : void
+    {
+        // the error presenter is reached by a forward: nothing to guard and no redirect from an error page
+        if ($presenter->getRequest()->isMethod(Request::Forward)) {
+            return;
+        }
 
-            if (!$this->user->isLoggedIn()) {
-                throw new BadRequestException('Not logged in', IResponse::S401_Unauthorized);
-            }
+        if ($this->autoLoginService->pullPasswordChangedNotice()) {
+            $this->flash($presenter, 'web-menu.signedOutPasswordChanged');
+            $presenter->redirect(self::LOGIN);
+        }
 
-            if (!$this->user->isInRole($requirement->role)) {
-                throw new BadRequestException('Forbidden', IResponse::S403_Forbidden);
+        $reflection = $presenter::getReflection();
+        $roles = $reflection->getAttributes(RequiresRole::class);
+
+        if ($roles === [] && $reflection->getAttributes(RequiresLogin::class) === []) {
+            return;
+        }
+
+        if (!$presenter->getUser()->isLoggedIn()) {
+            $this->flash($presenter, 'web-user-login.loginRequired');
+            // LoginPresenter returns here by restoreRequest()
+            $presenter->redirect(self::LOGIN, ['backlink' => $presenter->storeRequest()]);
+        }
+
+        foreach ($roles as $role) {
+            if (!$presenter->getUser()->isInRole($role->newInstance()->role)) {
+                $presenter->error('Forbidden', IResponse::S403_Forbidden);
             }
         }
+    }
+
+    private function flash(Presenter $presenter, string $key) : void
+    {
+        $flash = new stdClass();
+        $flash->place = 'general';
+        $flash->type = FlashType::Warning;
+        $flash->message = $this->translator->translate($key);
+
+        $presenter->flashMessage($flash);
     }
 }

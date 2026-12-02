@@ -17,20 +17,28 @@ class IdentityFactory
 
     public function create(UserEntity $user) : SimpleIdentity
     {
+        return new SimpleIdentity(
+            $user->id,
+            $this->roles($user),
+            [
+                'username' => $user->username,
+                self::FINGERPRINT => $this->fingerprint($user),
+            ],
+        );
+    }
+
+    /**
+     * @return list<string> the names of the current roles of the user
+     */
+    public function roles(UserEntity $user) : array
+    {
         $roles = [];
 
         foreach ($user->roles as $role) {
             $roles[] = $role->name;
         }
 
-        return new SimpleIdentity(
-            $user->id,
-            $roles,
-            [
-                'username' => $user->username,
-                self::FINGERPRINT => $this->fingerprint($user),
-            ],
-        );
+        return $roles;
     }
 
     /**

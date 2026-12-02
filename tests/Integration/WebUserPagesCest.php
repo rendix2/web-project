@@ -188,7 +188,7 @@ class WebUserPagesCest
         $I->seeElement('#frm-loginForm');
 
         $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]), 'The logout left the token.');
-        $I->seePageIsRefused('/web.user.change-password/', 403);
+        $I->seeLoginIsRequired('/web.user.change-password/');
     }
 
     public function theLogoutOfAnAnonymousVisitorShowsTheLogin(IntegrationTester $I) : void
@@ -200,9 +200,9 @@ class WebUserPagesCest
 
     public function theAccountPagesNeedLogin(IntegrationTester $I) : void
     {
-        $I->seePageIsRefused('/web.user.edit/', 403);
-        $I->seePageIsRefused('/web.user.change-password/', 403);
-        $I->seePageIsRefused('/web.user.change-email/', 403);
+        $I->seeLoginIsRequired('/web.user.edit/');
+        $I->seeLoginIsRequired('/web.user.change-password/');
+        $I->seeLoginIsRequired('/web.user.change-email/');
     }
 
     public function theProfileShowsAndSavesTheName(IntegrationTester $I) : void

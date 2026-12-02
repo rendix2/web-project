@@ -4,19 +4,21 @@ namespace App\Core;
 
 use Nette\Security\AuthenticationException;
 use Nette\Security\Authenticator;
+use Nette\Security\IdentityHandler;
 use Nette\Security\IIdentity;
 
 /**
  * Logs in by the token of the "stay logged in" cookie (the "username" argument is the token, there is no password).
  * Only an active user with a valid (existing, not expired) token gets in.
  */
-class AutoLoginAuthenticator implements Authenticator
+class AutoLoginAuthenticator implements Authenticator, IdentityHandler
 {
     public const COOKIE_NAME = 'autoLogin';
 
     public function __construct(
         private readonly AutoLoginTokenService $tokens,
         private readonly IdentityFactory       $identities,
+        private readonly SessionIdentityService       $sessionIdentities,
     )
     {
     }
@@ -39,5 +41,15 @@ class AutoLoginAuthenticator implements Authenticator
         }
 
         return $this->identities->create($user);
+    }
+
+    public function sleepIdentity(IIdentity $identity) : IIdentity
+    {
+        return $identity;
+    }
+
+    public function wakeupIdentity(IIdentity $identity) : ?IIdentity
+    {
+        return $this->sessionIdentities->wakeup($identity);
     }
 }

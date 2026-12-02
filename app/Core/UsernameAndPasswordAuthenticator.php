@@ -8,6 +8,7 @@ use App\UI\Web\User\Login\UserLoginAttemptCheckService;
 use Nette\Http\IRequest;
 use Nette\Security\AuthenticationException;
 use Nette\Security\Authenticator;
+use Nette\Security\IdentityHandler;
 use Nette\Security\IIdentity;
 use Nette\Security\Passwords;
 
@@ -16,7 +17,7 @@ use Nette\Security\Passwords;
  * a wrong password get the same message (INVALID_CREDENTIALS), and an unknown username costs a password hash too, so it does
  * not answer faster. "The account is not active" is said only after the right password of that account.
  */
-class UsernameAndPasswordAuthenticator implements Authenticator
+class UsernameAndPasswordAuthenticator implements Authenticator, IdentityHandler
 {
     public const string INVALID_CREDENTIALS = 'web-user-login.error.invalidCredentials';
 
@@ -28,6 +29,7 @@ class UsernameAndPasswordAuthenticator implements Authenticator
         private readonly UserLoginAttemptCheckService $userLoginAttemptCheckService,
         private readonly IRequest                     $request,
         private readonly IdentityFactory              $identities,
+        private readonly SessionIdentityService       $sessionIdentities,
     )
     {
     }
@@ -68,5 +70,15 @@ class UsernameAndPasswordAuthenticator implements Authenticator
         $this->userLoginAttemptCheckService->clearAttempts($username);
 
         return $this->identities->create($userEntity);
+    }
+
+    public function sleepIdentity(IIdentity $identity) : IIdentity
+    {
+        return $identity;
+    }
+
+    public function wakeupIdentity(IIdentity $identity) : ?IIdentity
+    {
+        return $this->sessionIdentities->wakeup($identity);
     }
 }

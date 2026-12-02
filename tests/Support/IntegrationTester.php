@@ -95,6 +95,14 @@ class IntegrationTester extends Actor
         $this->fail($url . ' was not refused with ' . $code . '.');
     }
 
+    /** a visitor is sent to the login page (Core/PresenterAccessService) */
+    public function seeLoginIsRequired(string $url) : void
+    {
+        $this->amOnPage($url);
+        $this->seeInCurrentUrl('/web.user.login/');
+        $this->seeElement('#frm-loginForm');
+    }
+
     /**
      * The entity again from the database: the EntityManager is shared with the application of the test, clear() forgets what the
      * requests left in it.

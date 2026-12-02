@@ -2,6 +2,7 @@
 
 namespace App\UI\Web\User\Edit;
 
+use App\Core\Attribute\RequiresLogin;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
@@ -11,7 +12,6 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
-use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use stdClass;
 use Tracy\ILogger;
@@ -21,6 +21,7 @@ use Tracy\ILogger;
  *
  * @package App\UI\Web\User\Edit
  */
+#[RequiresLogin]
 class EditPresenter extends Presenter
 {
     public function __construct(
@@ -34,10 +35,6 @@ class EditPresenter extends Presenter
 
     public function actionDefault() : void
     {
-        if (!$this->getUser()->isLoggedIn()) {
-            $this->error('user not logged in', IResponse::S403_Forbidden);
-        }
-
         $userEntity = $this->em
             ->getRepository(UserEntity::class)
             ->findOneBy(

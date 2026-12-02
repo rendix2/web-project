@@ -1,4 +1,5 @@
 {
+  "loginRequired": "Please sign in to see this page.",
   "form.username.label": "Username",
   "form.username.required": "Username is required",
 

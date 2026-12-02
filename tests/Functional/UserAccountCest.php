@@ -20,23 +20,16 @@ class UserAccountCest
 {
     private const string PASSWORD = 'Abcdefgh1234!x';
 
-    /**
-     * Debug mode is always on in this project (see AGENTS.md "Known caveats"), so Tracy's
-     * bluescreen reports every BadRequestException as HTTP 500 regardless of the code passed
-     * to $this->error() - the intended 403 only shows up in the page title.
-     */
-    public function changingPasswordWithoutBeingLoggedInIsRejected(FunctionalTester $I) : void
+    public function changingPasswordWithoutBeingLoggedInAsksForTheLogin(FunctionalTester $I) : void
     {
         $I->amOnPage('/web.user.change-password/');
-        $I->seeResponseCodeIs(500);
-        $I->see('403');
+        $I->seeInCurrentUrl('/web.user.login/');
     }
 
-    public function changingEmailWithoutBeingLoggedInIsRejected(FunctionalTester $I) : void
+    public function changingEmailWithoutBeingLoggedInAsksForTheLogin(FunctionalTester $I) : void
     {
         $I->amOnPage('/web.user.change-email/');
-        $I->seeResponseCodeIs(500);
-        $I->see('403');
+        $I->seeInCurrentUrl('/web.user.login/');
     }
 
     public function activatingWithValidKeyActivatesTheAccountAndShowsTheTranslatedMessage(FunctionalTester $I) : void

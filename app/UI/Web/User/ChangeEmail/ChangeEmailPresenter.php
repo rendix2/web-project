@@ -2,6 +2,7 @@
 
 namespace App\UI\Web\User\ChangeEmail;
 
+use App\Core\Attribute\RequiresLogin;
 use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
@@ -13,7 +14,6 @@ use App\Service\UserEmailChangeService;
 use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
-use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
 use stdClass;
@@ -26,6 +26,7 @@ use Tracy\ILogger;
  *
  * @package App\UI\Web\User\ChangeEmail
  */
+#[RequiresLogin]
 class ChangeEmailPresenter extends Presenter
 {
     public function __construct(
@@ -39,13 +40,6 @@ class ChangeEmailPresenter extends Presenter
     )
     {
         parent::__construct();
-    }
-
-    public function actionDefault() : void
-    {
-        if (!$this->getUser()->isLoggedIn()) {
-            $this->error('Pro změnu e-mailu musíte být přihlášeni.', IResponse::S403_Forbidden);
-        }
     }
 
     public function createComponentChangeEmailForm() : IconBootstrapForm

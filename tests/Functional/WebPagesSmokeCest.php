@@ -19,8 +19,11 @@ class WebPagesSmokeCest
 {
     private const int OK = 200;
 
+    /** redirected to the login page */
+    private const int LOGIN = 302;
+
     /**
-     * url => expected answer per role (200 = rendered, otherwise the code it is refused with)
+     * url => expected answer per role (200 = rendered, LOGIN = sent to the login, otherwise the code it is refused with)
      */
     private const array PAGES = [
         '/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
@@ -31,17 +34,17 @@ class WebPagesSmokeCest
         // the public profile of a user
         '/web.user.view/default/{user}' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
 
-        '/web.user.edit/' => ['anonymous' => 403, 'User' => self::OK, 'Admin' => self::OK],
-        '/web.user.change-password/' => ['anonymous' => 403, 'User' => self::OK, 'Admin' => self::OK],
-        '/web.user.change-email/' => ['anonymous' => 403, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.edit/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.change-password/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.change-email/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
 
-        // #[RequiresRole('Admin')] (PresenterAccessService): 401 without a login, 403 without the role Admin
-        '/admin.user.list/' => ['anonymous' => 401, 'User' => 403, 'Admin' => self::OK],
-        '/admin.user.create/' => ['anonymous' => 401, 'User' => 403, 'Admin' => self::OK],
-        '/admin.user.edit/default/{user}' => ['anonymous' => 401, 'User' => 403, 'Admin' => self::OK],
-        '/admin.role.list/' => ['anonymous' => 401, 'User' => 403, 'Admin' => self::OK],
-        '/admin.role.create/' => ['anonymous' => 401, 'User' => 403, 'Admin' => self::OK],
-        '/admin.role.edit/default/{role}' => ['anonymous' => 401, 'User' => 403, 'Admin' => self::OK],
+        // #[RequiresRole('Admin')] (PresenterAccessService): the login page without a login, 403 without the role Admin
+        '/admin.user.list/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
+        '/admin.user.create/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
+        '/admin.user.edit/default/{user}' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
+        '/admin.role.list/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
+        '/admin.role.create/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
+        '/admin.role.edit/default/{role}' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
     ];
 
     /**
@@ -59,6 +62,9 @@ class WebPagesSmokeCest
         $I->amOnPage($this->resolve($I, $page));
 
         if ($answer === self::OK) {
+            $I->seePageIsOk($role . ' ' . $page);
+        } elseif ($answer === self::LOGIN) {
+            $I->seeInCurrentUrl('/web.user.login/');
             $I->seePageIsOk($role . ' ' . $page);
         } else {
             $I->seeRefused($answer, $role . ' ' . $page);

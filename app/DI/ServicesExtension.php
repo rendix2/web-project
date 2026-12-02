@@ -4,6 +4,7 @@ namespace App\DI;
 
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\Core\PresenterAccessService;
+use App\Core\SessionIdentityService;
 use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
 use App\Service\UserPasswordService;
@@ -48,15 +49,12 @@ class ServicesExtension extends CompilerExtension
 
         $builder->addDefinition($this->prefix('LoginAttemptCheckService'), new ServiceDefinition()->setType(UserLoginAttemptCheckService::class));
 
-        // registered by hand, not found by `search:` (which is being phased out): every new service is listed here
-        foreach ([
-            PresenterAccessService::class,
-            TemplateVariablesService::class,
-            UserPasswordService::class,
-            PasswordChangeFacade::class,
-            PasswordResetFacade::class,
-        ] as $class) {
-            $builder->addDefinition($this->prefix(str_replace('\\', '_', $class)), new ServiceDefinition()->setType($class));
-        }
+        // registered by hand, not found by `search:` (which is being phased out): every new service gets its own line here
+        $builder->addDefinition($this->prefix('PresenterAccessService'), new ServiceDefinition()->setType(PresenterAccessService::class));
+        $builder->addDefinition($this->prefix('SessionIdentityService'), new ServiceDefinition()->setType(SessionIdentityService::class));
+        $builder->addDefinition($this->prefix('TemplateVariablesService'), new ServiceDefinition()->setType(TemplateVariablesService::class));
+        $builder->addDefinition($this->prefix('UserPasswordService'), new ServiceDefinition()->setType(UserPasswordService::class));
+        $builder->addDefinition($this->prefix('PasswordChangeFacade'), new ServiceDefinition()->setType(PasswordChangeFacade::class));
+        $builder->addDefinition($this->prefix('PasswordResetFacade'), new ServiceDefinition()->setType(PasswordResetFacade::class));
     }
 }

@@ -1,4 +1,5 @@
 {
+  "loginRequired": "Pro tuto stránku se přihlaste.",
   "form.username.label": "Uživatelské jméno",
   "form.username.required": "Uživatelské jméno je povinné.",
 

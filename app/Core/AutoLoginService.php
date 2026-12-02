@@ -2,7 +2,6 @@
 
 namespace App\Core;
 
-use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Service\BrowserNameService;
@@ -24,13 +23,11 @@ use Tracy\ILogger;
  * Wired in `config/services.neon` on Application::onRequest - that runs for EVERY request, before its presenter is created, so
  * `$presenter->getUser()->isLoggedIn()` is already true inside the presenter when the cookie worked (and in the test container too).
  *
- * 1) A visitor that is logged in: a user that was deactivated (or deleted) since the session started is logged out now, his tokens
- *    are deleted. Deactivating a user therefore ends his sessions at the very next request.
+ * 1) A visitor that is logged in is checked by SessionIdentityService (Nette\Security\IdentityHandler of the authenticators); a
+ *    session it refuses (deactivated or deleted account, changed password) is forgotten here.
  * 2) A visitor that is not logged in and has the "stay logged in" cookie: login() - the cookie is checked (AutoLoginAuthenticator) and
  *    REPLACED by a new one. The public side is always silent: a missing or invalid cookie means "not logged in", the page goes on.
- *    A page that needs a role is guarded by PresenterAccessService (401 when this did not log the visitor in).
- * 3) A session whose password has changed since the sign in is ended too, and the request becomes the login page, which tells why
- *    (NOTICE_SECTION, LoginPresenter). The device that changed the password calls keepSignedIn().
+ * 3) After a password change the next presenter says why and shows the login (PresenterAccessService).
  * 4) remember() (the login form with "stay logged in"), keepSignedIn() and forget() (the logout) - the only other places that
  *    touch the cookie.
  *
@@ -43,13 +40,9 @@ class AutoLoginService
 
     public const string PASSWORD_CHANGED = 'passwordChanged';
 
-    /** the page a visitor with an outdated session lands on */
-    private const string LOGIN_PRESENTER = 'Web:User:Login';
-
     public function __construct(
         private readonly AutoLoginAuthenticator $autoLoginAuthenticator,
         private readonly AutoLoginTokenService  $tokens,
-        private readonly EntityManagerDecorator $em,
         private readonly BrowserNameService     $browserName,
         private readonly IdentityFactory        $identities,
         private readonly User                   $user,
@@ -111,7 +104,8 @@ class AutoLoginService
     public function keepSignedIn(Presenter $presenter, UserEntity $user, ?UserAutoLoginEntity $remembered) : void
     {
         $signedIn = $presenter->getUser();
-        $identity = $signedIn->getIdentity();
+        // the identity the session keeps (getIdentity() is the fresh copy of SessionIdentityService)
+        $identity = $signedIn->getStorage()->getState()[1];
 
         if (!$signedIn->isLoggedIn() || $identity === null || $signedIn->getId() !== $user->id) {
             return;
@@ -135,16 +129,22 @@ class AutoLoginService
             return;
         }
 
-        if (!$this->user->isLoggedIn()) {
-            $this->login();
+        // the identity is checked again (SessionIdentityService) for every request, also in a test process with one container
+        $this->user->refreshStorage();
+
+        if ($this->user->isLoggedIn()) {
+            return;
+        }
+
+        if ($this->user->getStorage()->getState()[0]) {
+            // the session was refused by the identity handler: forget it and the cookie of this device
+            $this->user->logout(true);
+            $this->httpResponse->deleteCookie(AutoLoginAuthenticator::COOKIE_NAME);
 
             return;
         }
 
-        if ($this->endOutdatedSession()) {
-            // the visitor is told why on the login page instead of the page he asked for
-            $request->setPresenterName(self::LOGIN_PRESENTER)->setParameters(['action' => 'default'])->setMethod('GET')->setPost([]);
-        }
+        $this->login();
     }
 
     /**
@@ -191,37 +191,6 @@ class AutoLoginService
         $notice->remove(self::PASSWORD_CHANGED);
 
         return true;
-    }
-
-    /**
-     * Signs the visitor out when the account was deactivated or deleted, or its password changed since the sign in. Returns whether
-     * it was the password change (the visitor is told).
-     */
-    private function endOutdatedSession() : bool
-    {
-        $id = $this->user->getId();
-
-        $userEntity = is_scalar($id) ? $this->em->getRepository(UserEntity::class)->findOneBy(['id' => $id]) : null;
-
-        $identity = $this->user->getIdentity();
-        $passwordChanged = false;
-
-        if ($userEntity !== null && $userEntity->isActive) {
-            if ($identity === null || $this->identities->isCurrent($identity, $userEntity)) {
-                return false;
-            }
-
-            $this->session->getSection(self::NOTICE_SECTION)->set(self::PASSWORD_CHANGED, true);
-            $passwordChanged = true;
-        } elseif ($userEntity !== null) {
-            // the tokens of a changed password are deleted by the change itself, a new one of that device must survive
-            $this->tokens->revokeAll($userEntity);
-        }
-
-        $this->user->logout(true);
-        $this->httpResponse->deleteCookie(AutoLoginAuthenticator::COOKIE_NAME);
-
-        return $passwordChanged;
     }
 
     private function lifetime() : string

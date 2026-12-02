@@ -8,6 +8,7 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Enum\FlashType;
 use Contributte\Mailing\IMailBuilderFactory;
 use Doctrine\DBAL\Exception as DbalException;
 use Exception;
@@ -84,7 +85,7 @@ class RequestPresenter extends Presenter
         if ($succeeded) {
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'info';
+            $flash->type = FlashType::Info;
             $flash->message = $this->translator->translate('web-user-forgetPassword-request.form.submit.success');
 
             $this->flashMessage($flash);
@@ -125,7 +126,7 @@ class RequestPresenter extends Presenter
             $this->logger->log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'danger';
+            $flash->type = FlashType::Danger;
             $flash->message = $this->translator->translate('web-user-forgetPassword-request.form.submit.error');
 
             $this->flashMessage($flash);
@@ -157,7 +158,7 @@ class RequestPresenter extends Presenter
             $this->logger->log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'danger';
+            $flash->type = FlashType::Danger;
             $flash->message = $this->translator->translate('web-user-forgetPassword-request.form.submit.error');
 
             $this->flashMessage($flash);

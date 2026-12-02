@@ -8,6 +8,7 @@ use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\FlashType;
 use App\Service\GeoIpService;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
@@ -39,7 +40,7 @@ class LoginPresenter extends Presenter
         if ($this->autoLoginService->pullPasswordChangedNotice()) {
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'warning';
+            $flash->type = FlashType::Warning;
             $flash->message = $this->translator->translate('web-menu.signedOutPasswordChanged');
 
             $this->flashMessage($flash);
@@ -52,7 +53,7 @@ class LoginPresenter extends Presenter
         if ($this->getUser()->isLoggedIn()) {
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'danger';
+            $flash->type = FlashType::Danger;
             $flash->message = $this->translator->translate('web-user-login.alreadyLoggedIn');
 
             $this->flashMessage($flash);
@@ -139,7 +140,7 @@ class LoginPresenter extends Presenter
                     $this->logger->log($exception, ILogger::EXCEPTION);
                     $flash = new stdClass();
                     $flash->place = 'general';
-                    $flash->type = 'danger';
+                    $flash->type = FlashType::Danger;
                     $flash->message = $this->translator->translate('web-user-login.form.submit.autoLoginError');
 
                     $this->flashMessage($flash);
@@ -149,7 +150,7 @@ class LoginPresenter extends Presenter
 
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'success';
+            $flash->type = FlashType::Success;
             $flash->message = $this->translator->translate('web-user-login.form.submit.success');
 
             $this->flashMessage($flash);
@@ -157,7 +158,7 @@ class LoginPresenter extends Presenter
         } catch (AuthenticationException $exception) {
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'danger';
+            $flash->type = FlashType::Danger;
             // the message of the exception is a translation key (the authenticators throw keys)
             $flash->message = $this->translator->translate($exception->getMessage());
 

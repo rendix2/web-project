@@ -10,6 +10,7 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Enum\FlashType;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
@@ -167,7 +168,7 @@ class ChangePasswordPresenter extends Presenter
 
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'success';
+            $flash->type = FlashType::Success;
             $flash->message = $this->translator->translate('web-user-changePassword.form.submit.success');
 
             $this->flashMessage($flash);
@@ -178,7 +179,7 @@ class ChangePasswordPresenter extends Presenter
             $this->logger->log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'danger';
+            $flash->type = FlashType::Danger;
             $flash->message = $this->translator->translate('messages.operationFailed');
 
             $this->flashMessage($flash);

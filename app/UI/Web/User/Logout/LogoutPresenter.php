@@ -3,6 +3,7 @@
 namespace App\UI\Web\User\Logout;
 
 use App\Core\AutoLoginService;
+use App\Model\Enum\FlashType;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use stdClass;
@@ -31,7 +32,7 @@ class LogoutPresenter extends Presenter
         $this->getUser()->logout(true);
         $flash = new stdClass();
         $flash->place = 'general';
-        $flash->type = 'success';
+        $flash->type = FlashType::Success;
         $flash->message = $this->translator->translate('web-user-logout.success');
 
         $this->flashMessage($flash);

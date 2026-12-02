@@ -8,6 +8,7 @@ use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
+use App\Model\Enum\FlashType;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Facade\UserFacade;
 use App\Service\FormAttemptService;
@@ -95,7 +96,7 @@ class RegistrationPresenter extends Presenter
         if ($this->formAttempts->isIpBlocked(FormAttemptType::Registration, $ip)) {
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'danger';
+            $flash->type = FlashType::Danger;
             $flash->message = $this->translator->translate('web-user-registration.form.submit.tooMany');
 
             $this->flashMessage($flash);
@@ -114,7 +115,7 @@ class RegistrationPresenter extends Presenter
 
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'success';
+            $flash->type = FlashType::Success;
             $flash->message = $this->translator->translate('web-user-registration.form.submit.success', ['username' => $values->username]);
 
             $this->flashMessage($flash);
@@ -123,7 +124,7 @@ class RegistrationPresenter extends Presenter
             $this->logger->log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'danger';
+            $flash->type = FlashType::Danger;
             $flash->message = $this->translator->translate('messages.operationFailed');
 
             $this->flashMessage($flash);

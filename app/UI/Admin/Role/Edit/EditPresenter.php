@@ -8,6 +8,7 @@ use App\Forms\IconBootstrapForm;
 use App\Forms\Mapper\RoleFormMapper;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\RoleEntity;
+use App\Model\Enum\FlashType;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
@@ -104,7 +105,7 @@ class EditPresenter extends Presenter
 
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'success';
+            $flash->type = FlashType::Success;
             $flash->message = $this->translator->translate('admin-role-edit.form.submit.success', ['name' => $values->name]);
 
             $this->flashMessage($flash);
@@ -116,7 +117,7 @@ class EditPresenter extends Presenter
 
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'danger';
+            $flash->type = FlashType::Danger;
             $flash->message = $this->translator->translate('messages.operationFailed');
 
             $this->flashMessage($flash);

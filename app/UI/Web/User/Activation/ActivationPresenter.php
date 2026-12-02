@@ -5,6 +5,7 @@ namespace App\UI\Web\User\Activation;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\FlashType;
 use DateTimeImmutable;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
@@ -59,7 +60,7 @@ class ActivationPresenter extends Presenter
 
         $flash = new stdClass();
         $flash->place = 'general';
-        $flash->type = 'success';
+        $flash->type = FlashType::Success;
         $flash->message = $this->translator->translate('web-user-activation.success');
 
         $this->flashMessage($flash);

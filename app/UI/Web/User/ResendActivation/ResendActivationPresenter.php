@@ -4,6 +4,7 @@ namespace App\UI\Web\User\ResendActivation;
 
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
+use App\Model\Enum\FlashType;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Facade\UserFacade;
 use App\Service\FormAttemptService;
@@ -68,7 +69,7 @@ class ResendActivationPresenter extends Presenter
 
         $flash = new stdClass();
         $flash->place = 'general';
-        $flash->type = 'info';
+        $flash->type = FlashType::Info;
         $flash->message = $this->translator->translate('web-user-resendActivation.form.submit.success');
 
         $this->flashMessage($flash);

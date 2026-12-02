@@ -6,11 +6,11 @@ use Tests\Support\UnitTester;
 
 /**
  * A flash message is never a bare string: `flashMessage()` gets a \stdClass that has `place` (where on the page the message belongs,
- * `general` = the page), `type` (success / danger / info / warning) and `message`, all set by hand:
+ * `general` = the page), `type` (a `FlashType` case: success / danger / info / warning) and `message`, all set by hand:
  *
  *     $flash = new stdClass();
  *     $flash->place = 'general';
- *     $flash->type = 'success';
+ *     $flash->type = FlashType::Success;
  *     $flash->message = $this->translator->translate('...');
  *
  *     $this->flashMessage($flash);
@@ -19,6 +19,21 @@ use Tests\Support\UnitTester;
  */
 class FlashMessageIsAnObjectCest
 {
+    public function theTypeIsAnEnumCaseNeverText(UnitTester $I) : void
+    {
+        $root = dirname(__DIR__, 2) . '/app';
+        $violations = [];
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file instanceof \SplFileInfo && $file->getExtension() === 'php'
+                && preg_match("~->type = '~", (string) file_get_contents($file->getPathname())) === 1) {
+                $violations[] = $file->getPathname();
+            }
+        }
+
+        $I->assertSame([], $violations, "A flash type is App\\Model\\Enum\\FlashType::X:\n" . implode("\n", $violations));
+    }
+
     public function flashMessageGetsAnObjectWithPlaceTypeAndMessage(UnitTester $I) : void
     {
         $root = dirname(__DIR__, 2) . '/app';

@@ -8,6 +8,7 @@ use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\FlashType;
 use App\Service\UserEmailChangeService;
 use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
@@ -112,7 +113,7 @@ class ChangeEmailPresenter extends Presenter
         if (mb_strtolower($values->email) === mb_strtolower($userEntity->email)) {
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'info';
+            $flash->type = FlashType::Info;
             $flash->message = $this->translator->translate('web-user-changeEmail.form.same');
 
             $this->flashMessage($flash);
@@ -127,7 +128,7 @@ class ChangeEmailPresenter extends Presenter
 
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'success';
+            $flash->type = FlashType::Success;
             $flash->message = $this->translator->translate('web-user-changeEmail.form.submit.success');
 
             $this->flashMessage($flash);
@@ -141,7 +142,7 @@ class ChangeEmailPresenter extends Presenter
 
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'danger';
+            $flash->type = FlashType::Danger;
             $flash->message = $this->translator->translate('web-user-changeEmail.form.submit.error');
 
             $this->flashMessage($flash);

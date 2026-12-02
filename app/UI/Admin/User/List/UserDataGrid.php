@@ -9,6 +9,7 @@ use App\Forms\UsernameFormControl;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\FlashType;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
@@ -161,7 +162,7 @@ class UserDataGrid
 
                 $flash = new stdClass();
                 $flash->place = 'general';
-                $flash->type = 'success';
+                $flash->type = FlashType::Success;
                 $flash->message = $this->translator->translate('admin-user-list.delete.success', ['username' => $userEntity->username]);
 
                 $this->grid->getPresenter()->flashMessage($flash);
@@ -172,7 +173,7 @@ class UserDataGrid
                 $this->logger->log($exception, ILogger::EXCEPTION);
                 $flash = new stdClass();
                 $flash->place = 'general';
-                $flash->type = 'danger';
+                $flash->type = FlashType::Danger;
                 $flash->message = $this->translator->translate('messages.operationFailed');
 
                 $this->grid->getPresenter()->flashMessage($flash);
@@ -226,7 +227,7 @@ class UserDataGrid
             if (substr_count($values->fullName, ' ') === 0) {
                 $flash = new stdClass();
                 $flash->place = 'general';
-                $flash->type = 'danger';
+                $flash->type = FlashType::Danger;
                 $flash->message = $this->translator->translate('admin-user-list.form.fullName.noSpace');
 
                 $this->grid->getPresenter()->flashMessage($flash);
@@ -281,7 +282,7 @@ class UserDataGrid
 
                 $flash = new stdClass();
                 $flash->place = 'general';
-                $flash->type = 'success';
+                $flash->type = FlashType::Success;
                 $flash->message = $this->translator->translate('admin-user-list.edit.success', ['username' => $userEntity->username]);
 
                 $this->grid->getPresenter()->flashMessage($flash);
@@ -291,7 +292,7 @@ class UserDataGrid
                 $this->logger->log($exception, ILogger::EXCEPTION);
                 $flash = new stdClass();
                 $flash->place = 'general';
-                $flash->type = 'danger';
+                $flash->type = FlashType::Danger;
                 $flash->message = $this->translator->translate('messages.operationFailed');
 
                 $this->grid->getPresenter()->flashMessage($flash);

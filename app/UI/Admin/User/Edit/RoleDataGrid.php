@@ -5,6 +5,7 @@ namespace App\UI\Admin\User\Edit;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\FlashType;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
@@ -119,7 +120,7 @@ class RoleDataGrid
 
                 $flash = new stdClass();
                 $flash->place = 'general';
-                $flash->type = 'success';
+                $flash->type = FlashType::Success;
                 $flash->message = $this->translator->translate('admin-user-edit.roleGrid.role.added');
 
                 $this->grid->getPresenter()->flashMessage($flash);
@@ -129,7 +130,7 @@ class RoleDataGrid
                 $this->logger->log($exception, ILogger::EXCEPTION);
                 $flash = new stdClass();
                 $flash->place = 'general';
-                $flash->type = 'danger';
+                $flash->type = FlashType::Danger;
                 $flash->message = $this->translator->translate('messages.operationFailed');
 
                 $this->grid->getPresenter()->flashMessage($flash);
@@ -172,7 +173,7 @@ class RoleDataGrid
 
                 $flash = new stdClass();
                 $flash->place = 'general';
-                $flash->type = 'success';
+                $flash->type = FlashType::Success;
                 $flash->message = $this->translator->translate('admin-user-edit.roleGrid.role.removed');
 
                 $this->grid->getPresenter()->flashMessage($flash);
@@ -182,7 +183,7 @@ class RoleDataGrid
                 $this->logger->log($exception, ILogger::EXCEPTION);
                 $flash = new stdClass();
                 $flash->place = 'general';
-                $flash->type = 'danger';
+                $flash->type = FlashType::Danger;
                 $flash->message = $this->translator->translate('messages.operationFailed');
 
                 $this->grid->getPresenter()->flashMessage($flash);

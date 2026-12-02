@@ -12,6 +12,7 @@ use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\FlashType;
 use App\Model\Facade\UserFacade;
 use Contributte\Datagrid\Datagrid;
 use Nette\Application\UI\Form;
@@ -144,7 +145,7 @@ class EditPresenter extends Presenter
 
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'success';
+            $flash->type = FlashType::Success;
             $flash->message = $this->translator->translate('admin-user-edit.form.submit.success', ['username' => $values->username]);
 
             $this->flashMessage($flash);
@@ -159,7 +160,7 @@ class EditPresenter extends Presenter
 
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'danger';
+            $flash->type = FlashType::Danger;
             $flash->message = $this->translator->translate('messages.operationFailed');
 
             $this->flashMessage($flash);

@@ -10,6 +10,7 @@ use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Enum\FlashType;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
@@ -209,7 +210,7 @@ class ChangePresenter extends Presenter
 
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'success';
+            $flash->type = FlashType::Success;
             $flash->message = $this->translator->translate('web-user-changePassword.form.submit.success');
 
             $this->flashMessage($flash);
@@ -222,7 +223,7 @@ class ChangePresenter extends Presenter
             $this->logger->log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
             $flash->place = 'general';
-            $flash->type = 'danger';
+            $flash->type = FlashType::Danger;
             $flash->message = $this->translator->translate('web-user-forgetPassword-set.form.submit.error');
 
             $this->flashMessage($flash);

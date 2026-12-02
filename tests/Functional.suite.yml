@@ -18,6 +18,8 @@ modules:
               newContainerForEachTest: true
               removeDefaultExtensions: false
               debugMode: true
+        # the paths of App\Bootstrap for the container of NetteDIModule, before its first container
+        - Tests\Support\Helper\BootstrapParameters
         # after NetteDIModule: they need the container created for the test (order matters for _before/_after)
         - Tests\Support\Helper\CleanupTestData
 step_decorators: ~

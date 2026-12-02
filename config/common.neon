@@ -67,7 +67,7 @@ tracy:
     showBar: true
 
 assets:
-    basePath: /var/www/html/www
+    basePath: %wwwDir%
     mapping:
         default:
             type: vite

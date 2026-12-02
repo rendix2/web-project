@@ -2,6 +2,7 @@
 
 namespace App\UI\Web\User\ForgetPassword\Request;
 
+use App\Core\MailTemplateDirectories;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
@@ -29,6 +30,7 @@ class RequestPresenter extends Presenter
         private readonly IMailBuilderFactory                    $mailBuilderFactory,
         private readonly UserPasswordRequestAttemptCheckService $attemptCheckService,
         private readonly ILogger                                $logger,
+        private readonly MailTemplateDirectories $mailTemplates,
     )
     {
         parent::__construct();
@@ -141,7 +143,7 @@ class RequestPresenter extends Presenter
         $mail->setSubject((string) $this->translator->translate('web-user-forgetPassword-request.subject'));
 
         if ($this->translator instanceof LocaleAwareInterface) {
-            $mail->setTemplateFile(__DIR__ . '/Mailing/request.' . $this->translator->getLocale() . '.latte');
+            $mail->setTemplateFile($this->mailTemplates->forgetPassword . '/request.' . $this->translator->getLocale() . '.latte');
         } else {
             throw new Exception('Unknown translator without locale');
         }

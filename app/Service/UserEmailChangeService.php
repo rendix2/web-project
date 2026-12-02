@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Core\MailTemplateDirectories;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
@@ -28,6 +29,7 @@ class UserEmailChangeService
         private readonly EntityManagerDecorator $em,
         private readonly IMailBuilderFactory    $mailBuilderFactory,
         private readonly Translator             $translator,
+        private readonly MailTemplateDirectories $mailTemplates,
     )
     {
     }
@@ -157,7 +159,7 @@ class UserEmailChangeService
         $mail = $this->mailBuilderFactory->create();
         $mail->addTo($to, $user->name . ' ' . $user->surname);
         $mail->setSubject($subject);
-        $mail->setTemplateFile(__DIR__ . '/../UI/Web/User/ChangeEmail/Mailing/' . $template . '.' . $this->translator->getLocale() . '.latte');
+        $mail->setTemplateFile($this->mailTemplates->changeEmail . '/' . $template . '.' . $this->translator->getLocale() . '.latte');
         $mail->setParameters($parameters);
         $mail->send();
 

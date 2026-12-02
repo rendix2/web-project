@@ -5,6 +5,7 @@ namespace App;
 use Contributte\Console\Application as ConsoleApplication;
 use Nette\Application\Application as WebApplication;
 use Nette\Bootstrap\Configurator;
+use Nette\Utils\FileSystem;
 
 final readonly class Bootstrap
 {
@@ -27,74 +28,76 @@ final readonly class Bootstrap
         return file_exists($this->productionMarker);
     }
 
+    /**
+     * EVERY path of the application is set here, configs and classes only name the parameter. The test container takes the same
+     * ones (tests/Support/Helper/BootstrapParameters), with the temp directory of its suite.
+     *
+     * @param string $tempDir the temp directory of the context, `%tempDir%` of the container
+     * @return array<string, string>
+     */
+    public function parameters(string $tempDir) : array
+    {
+        $rootDir = dirname(__DIR__);
+        $appDir = $rootDir . '/app';
+        $wwwDir = $rootDir . '/www';
+        $cacheDir = $tempDir . '/cache';
+        $webUserDir = $appDir . '/UI/Web/User';
+
+        return [
+            'rootDir' => $rootDir,
+            'appDir' => $appDir,
+            'binDir' => $rootDir . '/bin',
+            'configDir' => $rootDir . '/config',
+            'wwwDir' => $wwwDir,
+            'assetsDir' => $wwwDir . '/assets',
+            'cacheDir' => $cacheDir,
+            'nettrineCacheDir' => $cacheDir . '/nettrine',
+            // dev: FileMailer writes the mails here instead of sending them
+            'mailDir' => $tempDir . '/mails',
+            'migrationsDir' => $appDir . '/Database/Migrations',
+            'fixturesDir' => $appDir . '/Database/Fixtures',
+            'entityDir' => $appDir . '/Model/Entity',
+            'registrationMailDir' => $webUserDir . '/Registration/Mailing',
+            'changeEmailMailDir' => $webUserDir . '/ChangeEmail/Mailing',
+            'forgetPasswordMailDir' => $webUserDir . '/ForgetPassword/Request/Mailing',
+        ];
+    }
+
     public function boot(string $context) : Configurator
     {
-        $sep = DIRECTORY_SEPARATOR;
-        $dir = __DIR__;
+        $rootDir = dirname(__DIR__);
+        $configDir = $rootDir . '/config';
+        $logDir = $rootDir . '/log/' . $context;
+        $tempDir = $rootDir . '/temp/' . $context;
 
-        $projectDir = dirname($dir);
-        $rootDir = $projectDir . $sep;
-
-        $appDir = $rootDir . 'app';
-        $binDir = $rootDir . 'bin';
-        $configDir = $rootDir . 'config';
-        $logDir = $rootDir . 'log';
-        $logContextDir = $logDir . $sep . $context;
-        $tempDir = $rootDir . 'temp';
-        $wwwDir = $rootDir . 'www';
-
-        $assetsDir = $wwwDir . $sep . 'assets';
-
-        $databaseDir = $appDir . $sep . 'Database';
-        $migrationsDir = $databaseDir . $sep . 'Migrations';
-        $fixturesDir = $databaseDir . $sep . 'Fixtures';
-
-        $modelDir = $appDir . $sep . 'Model';
-        $entityDir = $modelDir . $sep . 'Entity';
-
-        $tempContextDir = $tempDir . $sep . $context;
-        $cacheDir = $tempContextDir . $sep . 'cache';
-        $nettrineCacheDir = $cacheDir . $sep . 'nettrine';
-        $mailDir = $tempContextDir . $sep . 'mails';
+        // a context creates its directories itself (latte-lint, PHPStan: neither make nor CI knows them)
+        FileSystem::createDir($logDir);
+        FileSystem::createDir($tempDir);
 
         $configurator = new Configurator();
 
-        $configurator->addStaticParameters(
-            [
-                'binDir' => $binDir,
-                'cacheDir' => $cacheDir,
-                'configDir' => $configDir,
-                'nettrineCacheDir' => $nettrineCacheDir,
-                'migrationsDir' => $migrationsDir,
-                'fixturesDir' => $fixturesDir,
-                'rootDir' => $rootDir,
-                'mailDir' => $mailDir,
-                'logDir' => $logContextDir,
-                'assetsDir' => $assetsDir,
-                'entityDir' => $entityDir,
-            ]
-        );
+        $configurator->addStaticParameters($this->parameters($tempDir) + ['logDir' => $logDir]);
 
         $configurator->setDebugMode(!$this->isProduction());
 
-        $configurator->enableTracy($logContextDir);
-        $configurator->setTempDirectory($tempContextDir);
+        $configurator->enableTracy($logDir);
+        $configurator->setTempDirectory($tempDir);
 
         $configurator->createRobotLoader()
-            ->addDirectory($dir)
+            ->addDirectory(__DIR__)
             ->register();
 
-        $configurator->addConfig($configDir . $sep . 'common.neon');
-        $configurator->addConfig($configDir . $sep . 'services.neon');
+        $configurator->addConfig($configDir . '/common.neon');
+        $configurator->addConfig($configDir . '/services.neon');
 
         $requestUri = filter_input(INPUT_SERVER, 'REQUEST_URI');
 
         if ($configurator->isDebugMode()) {
-            $configurator->addConfig($configDir . $sep . 'env' . $sep . 'dev.neon');
+            $configurator->addConfig($configDir . '/env/dev.neon');
         } elseif (str_starts_with(is_string($requestUri) ? $requestUri : '', 'https://test.')) {
-            $configurator->addConfig($configDir . $sep . 'env' . $sep . 'test.neon');
+            $configurator->addConfig($configDir . '/env/test.neon');
         } else {
-            $configurator->addConfig($configDir . $sep . 'env' . $sep . 'prod.neon');
+            $configurator->addConfig($configDir . '/env/prod.neon');
         }
 
         return $configurator;

@@ -16,12 +16,6 @@ require __DIR__ . '/vendor/autoload.php';
 $path = $argv[1] ?? __DIR__ . '/app';
 
 // its own context "lint" (temp/lint, log/lint): the directories of web and console belong to the container's user
-foreach ([__DIR__ . '/temp/lint', __DIR__ . '/log/lint'] as $dir) {
-    if (!is_dir($dir)) {
-        mkdir($dir, 0777, true);
-    }
-}
-
 $container = (new Bootstrap())->boot('lint')->createContainer();
 $latte = $container->getByType(TemplateFactory::class)->createTemplate()->getLatte();
 $latte->addExtension(new LinterExtension());

@@ -97,6 +97,7 @@ a target, a direct command that writes there as `sh -c 'umask 000; php ...'` (ot
 - **Routing** (`Core/RouterFactory`, a normal service: `router: @routerFactory::create()`, `routing: cache: false`): `<presenter>/<action>/<uuid>`, `<presenter>/<action>/<id \d+>`,
   `<presenter>/<action>`; default `Web:Home:default`.
 - **Services are registered by hand in `app/DI/ServicesExtension` (decided by the user 2026-12-02): the automatic `search:` of `config/services.neon` is being phased out. A NEW service (facade, `*Service`, listener) gets its own `addDefinition()` line in the extension (written by hand, **never a `foreach` over a list of classes**), never relied on `search:`; old ones move over gradually.**
+- **Paths** are set ONLY in `Bootstrap::parameters()` (decided by the user 2026-12-02): a config names a parameter (`%mailDir%`), it never composes `%tempDir%/...` or writes `/var/www/...`; a class that needs a directory gets it from the container (`Core/MailTemplateDirectories`). The test container takes the same parameters (`tests/Support/Helper/BootstrapParameters`). `tests/Unit/PathsAreSetInBootstrapCest`.
 - **DI registration:** RobotLoader indexes `app/`; `config/services.neon` auto-registers classes ending in
   `*Factory`, `*Facade`, `*Grid`, `*Service`. Other services/extensions are declared in `config/common.neon`,
   `config/ext/*.neon` (per package) and `app/DI/ServicesExtension.php`.

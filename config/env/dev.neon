@@ -21,5 +21,5 @@ http:
 
 services:
 	# Dump mails in folder
-	mail.mailer: Contributte\Mail\Mailer\FileMailer(%tempDir%/mails)
+	mail.mailer: Contributte\Mail\Mailer\FileMailer(%mailDir%)
 

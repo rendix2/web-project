@@ -59,6 +59,10 @@ create-dirs: guard-not-production
 	mkdir -p log/web
 	mkdir -p log/console
 
+	# Codeception: the temp directory of every suite (tests/*.suite.yml) and its log
+	mkdir -p temp/codeception/integration temp/codeception/functional temp/codeception/acceptance
+	mkdir -p log/codeception
+
 chmod-dirs:
 	chmod 777 temp -R
 
@@ -71,6 +75,9 @@ chmod-dirs:
 
 	chmod 777 log/web
 	chmod 777 log/console
+
+	chmod 777 temp/codeception -R
+	chmod 777 log/codeception
 
 cached:
 	rm -rf temp/web/cache

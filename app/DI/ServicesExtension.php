@@ -3,6 +3,7 @@
 namespace App\DI;
 
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
+use App\Core\MailTemplateDirectories;
 use App\Core\PresenterAccessService;
 use App\Core\SessionIdentityService;
 use App\Model\Facade\PasswordChangeFacade;
@@ -40,7 +41,10 @@ class ServicesExtension extends CompilerExtension
     {
         $builder = $this->getContainerBuilder();
 
-        $builder->addDefinition($this->prefix('CreateDatabaseCommand'), new ServiceDefinition()->setType(CreateDatabaseCommand::class));
+        $database = $builder->parameters['database'] ?? null;
+        assert(is_array($database) && is_array($database['default'] ?? null));
+
+        $builder->addDefinition($this->prefix('CreateDatabaseCommand'), new ServiceDefinition()->setType(CreateDatabaseCommand::class)->setArguments([$database['default']]));
     }
 
     private function registerServices() : void
@@ -50,6 +54,11 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LoginAttemptCheckService'), new ServiceDefinition()->setType(UserLoginAttemptCheckService::class));
 
         // registered by hand, not found by `search:` (which is being phased out): every new service gets its own line here
+        $builder->addDefinition($this->prefix('MailTemplateDirectories'), new ServiceDefinition()->setType(MailTemplateDirectories::class)->setArguments([
+            $builder->parameters['registrationMailDir'],
+            $builder->parameters['changeEmailMailDir'],
+            $builder->parameters['forgetPasswordMailDir'],
+        ]));
         $builder->addDefinition($this->prefix('PresenterAccessService'), new ServiceDefinition()->setType(PresenterAccessService::class));
         $builder->addDefinition($this->prefix('SessionIdentityService'), new ServiceDefinition()->setType(SessionIdentityService::class));
         $builder->addDefinition($this->prefix('TemplateVariablesService'), new ServiceDefinition()->setType(TemplateVariablesService::class));

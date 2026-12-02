@@ -2,7 +2,6 @@
 
 namespace App\ConsoleModule\Commands;
 
-use Nette\DI\Container;
 use PDO;
 use PDOException;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -16,8 +15,11 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class CreateDatabaseCommand extends Command
 {
+    /**
+     * @param array<mixed> $database `%database.default%` (ServicesExtension): the parameters are not exported to the container
+     */
     public function __construct(
-        private readonly Container $container,
+        private readonly array $database,
     )
     {
         parent::__construct();
@@ -25,16 +27,12 @@ class CreateDatabaseCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output) : int
     {
-        $parameters = $this->container->getParameters();
-        $databases = is_array($parameters['database'] ?? null) ? $parameters['database'] : [];
-        $dbConfig = is_array($databases['default'] ?? null) ? $databases['default'] : [];
-
-        $host = $this->setting($dbConfig, 'host');
-        $user = $this->setting($dbConfig, 'username');
-        $password = $this->setting($dbConfig, 'password');
-        $database = $this->setting($dbConfig, 'database');
-        $dsn = $this->setting($dbConfig, 'dsn');
-        $charset = $this->setting($dbConfig, 'charset');
+        $host = $this->setting('host');
+        $user = $this->setting('username');
+        $password = $this->setting('password');
+        $database = $this->setting('database');
+        $dsn = $this->setting('dsn');
+        $charset = $this->setting('charset');
 
         try {
             $pdo = new PDO($dsn, $user, $password);
@@ -64,12 +62,9 @@ class CreateDatabaseCommand extends Command
         }
     }
 
-    /**
-     * @param array<mixed> $config
-     */
-    private function setting(array $config, string $key) : string
+    private function setting(string $key) : string
     {
-        $value = $config[$key] ?? '';
+        $value = $this->database[$key] ?? '';
 
         return is_scalar($value) ? (string) $value : '';
     }

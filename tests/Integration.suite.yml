@@ -21,6 +21,8 @@ modules:
         # requests through the Nette Application of the test's container, IN the test process (no web server, measured by
         # `--coverage`): amOnPage(), submitForm(), see() ... of presenters, forms and grids
         - Contributte\Codeception\Module\NetteApplicationModule
+        # the paths of App\Bootstrap for the container of NetteDIModule, before its first container
+        - Tests\Support\Helper\BootstrapParameters
         # after NetteDIModule: needs the container created for the test
         - Tests\Support\Helper\CleanupTestData
 step_decorators: ~

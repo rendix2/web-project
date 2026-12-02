@@ -2,6 +2,7 @@
 
 namespace App\Model\Facade;
 
+use App\Core\MailTemplateDirectories;
 use App\Database\EntityManagerDecorator;
 use App\Forms\Mapper\UserFormMapper;
 use App\Model\Entity\MailEntity;
@@ -32,6 +33,7 @@ class UserFacade
         private readonly Passwords              $passwords,
         private readonly IMailBuilderFactory    $mailBuilderFactory,
         private readonly Translator             $translator,
+        private readonly MailTemplateDirectories $mailTemplates,
     )
     {
     }
@@ -214,7 +216,7 @@ class UserFacade
         $mail->setSubject($subject);
 
         if ($this->translator instanceof LocaleAwareInterface) {
-            $mail->setTemplateFile(__DIR__ . '/../../UI/Web/User/Registration/Mailing/registration.' . $this->translator->getLocale() . '.latte');
+            $mail->setTemplateFile($this->mailTemplates->registration . '/registration.' . $this->translator->getLocale() . '.latte');
         } else {
             throw new Exception('Unknown translator without locale');
         }

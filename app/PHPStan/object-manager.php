@@ -7,13 +7,7 @@ use Nette\Loaders\RobotLoader;
 require __DIR__ . '/../../vendor/autoload.php';
 
 // Own context (temp/phpstan): the RobotLoader index, the DI container and the Doctrine proxies of PHPStan are not the ones of
-// bin/console / make db, which may be stale or rebuilt by them in the middle of an analysis. The context creates its directories
-// itself (like latte-lint): neither make nor CI knows them.
-foreach ([__DIR__ . '/../../temp/phpstan', __DIR__ . '/../../log/phpstan'] as $dir) {
-    if (!is_dir($dir)) {
-        mkdir($dir, 0777, true);
-    }
-}
+// bin/console / make db, which may be stale or rebuilt by them in the middle of an analysis.
 
 $entityManager = new Bootstrap()->boot('phpstan')->createContainer()
     ->getByType(EntityManagerInterface::class);

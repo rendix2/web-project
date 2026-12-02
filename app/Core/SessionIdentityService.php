@@ -3,6 +3,7 @@
 namespace App\Core;
 
 use App\Database\EntityManagerDecorator;
+use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use Nette\Http\Session;
 use Nette\Security\IIdentity;
@@ -46,6 +47,13 @@ class SessionIdentityService
             // the tokens of a changed password were deleted by the change itself, a new one of that device must survive
             $this->session->getSection(AutoLoginService::NOTICE_SECTION)->set(AutoLoginService::PASSWORD_CHANGED, true);
 
+            return null;
+        }
+
+        $deviceId = $identity->getData()[IdentityFactory::DEVICE] ?? null;
+
+        if (is_int($deviceId) && $this->em->getRepository(UserAutoLoginEntity::class)->findOneBy(['id' => $deviceId, 'user' => $user]) === null) {
+            // the user signed this device out (SignedInDevicesFacade)
             return null;
         }
 

@@ -8,6 +8,7 @@ use App\Core\PresenterAccessService;
 use App\Core\SessionIdentityService;
 use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
+use App\Model\Facade\SignedInDevicesFacade;
 use App\Service\UserPasswordService;
 use App\UI\TemplateVariablesService;
 use App\UI\Web\User\Login\UserLoginAttemptCheckService;
@@ -64,6 +65,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('TemplateVariablesService'), new ServiceDefinition()->setType(TemplateVariablesService::class));
         $builder->addDefinition($this->prefix('UserPasswordService'), new ServiceDefinition()->setType(UserPasswordService::class));
         $builder->addDefinition($this->prefix('PasswordChangeFacade'), new ServiceDefinition()->setType(PasswordChangeFacade::class));
+        $builder->addDefinition($this->prefix('SignedInDevicesFacade'), new ServiceDefinition()->setType(SignedInDevicesFacade::class));
         $builder->addDefinition($this->prefix('PasswordResetFacade'), new ServiceDefinition()->setType(PasswordResetFacade::class));
     }
 }

@@ -1,0 +1,14 @@
+{
+  "header": "Signed in devices",
+  "explanation": "The devices on which you chose \"stay logged in\". A sign in without it is not listed and ends by itself. A signed out device is signed out at its next action.",
+  "none": "No device stays signed in.",
+  "browser": "Browser",
+  "address": "IP address",
+  "signedIn": "Signed in",
+  "lastUsed": "Last used",
+  "thisDevice": "This device",
+  "signOut": "Sign out",
+  "signOutOthers": "Sign out the others",
+  "signedOut": "The device was signed out.",
+  "signedOutOthers": "The other devices were signed out."
+}

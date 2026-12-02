@@ -40,7 +40,7 @@ class AutoLoginAuthenticator implements Authenticator, IdentityHandler
             throw new AuthenticationException('User is not active.');
         }
 
-        return $this->identities->create($user);
+        return $this->identities->create($user, $entity->id);
     }
 
     public function sleepIdentity(IIdentity $identity) : IIdentity

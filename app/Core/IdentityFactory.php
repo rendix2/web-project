@@ -15,7 +15,10 @@ class IdentityFactory
 {
     public const string FINGERPRINT = 'passwordFingerprint';
 
-    public function create(UserEntity $user) : SimpleIdentity
+    /** the id of the "stay logged in" record this session belongs to */
+    public const string DEVICE = 'autoLoginId';
+
+    public function create(UserEntity $user, ?int $deviceId = null) : SimpleIdentity
     {
         return new SimpleIdentity(
             $user->id,
@@ -23,6 +26,7 @@ class IdentityFactory
             [
                 'username' => $user->username,
                 self::FINGERPRINT => $this->fingerprint($user),
+                self::DEVICE => $deviceId,
             ],
         );
     }
@@ -59,6 +63,16 @@ class IdentityFactory
         if ($identity instanceof SimpleIdentity) {
             // the documented way to change the data of an identity (the same object is kept in the session)
             $identity->passwordFingerprint = $this->fingerprint($user);
+        }
+    }
+
+    /**
+     * Ties the session of the identity to a "stay logged in" record (null = to none): without the record it ends.
+     */
+    public function bindDevice(IIdentity $identity, ?int $deviceId) : void
+    {
+        if ($identity instanceof SimpleIdentity) {
+            $identity->autoLoginId = $deviceId;
         }
     }
 

@@ -1,0 +1,46 @@
+{block content}
+    <div class="container-fluid mt-1">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                <h1 class="h5 mb-0"><i class="fas fa-laptop"></i> {_web-user-devices.header}</h1>
+                <a n:if="$devices !== []" class="btn btn-sm btn-outline-danger ms-auto" n:href="signOutOthers!">
+                    <i class="fas fa-sign-out-alt"></i> {_web-user-devices.signOutOthers}
+                </a>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">{_web-user-devices.explanation}</p>
+
+                <p n:if="$devices === []" class="mb-0">{_web-user-devices.none}</p>
+
+                <div n:if="$devices !== []" class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>{_web-user-devices.browser}</th>
+                                <th>{_web-user-devices.address}</th>
+                                <th>{_web-user-devices.signedIn}</th>
+                                <th>{_web-user-devices.lastUsed}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr n:foreach="$devices as $device" data-device="{$device->id}">
+                                <td>{$device->userAgent ?? '?'}</td>
+                                <td>{$device->ipAddress}{if $device->countryCode !== null} ({$device->countryCode}){/if}</td>
+                                <td>{$device->createdAt|localDate:yMdjm}</td>
+                                <td>{($device->updatedAt ?? $device->createdAt)|localDate:yMdjm}</td>
+                                <td class="text-end">
+                                    {if $device->id === $currentDeviceId}
+                                        <span class="badge text-bg-success">{_web-user-devices.thisDevice}</span>
+                                    {else}
+                                        <a class="btn btn-sm btn-outline-danger" n:href="signOut! $device->id">{_web-user-devices.signOut}</a>
+                                    {/if}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{/block}

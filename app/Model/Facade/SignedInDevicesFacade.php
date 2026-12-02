@@ -1,0 +1,82 @@
+<?php declare(strict_types=1);
+
+namespace App\Model\Facade;
+
+use App\Database\EntityManagerDecorator;
+use App\Model\Entity\UserAutoLoginEntity;
+use App\Model\Entity\UserEntity;
+use DateTimeImmutable;
+use Doctrine\DBAL\Exception as DbalException;
+
+/**
+ * The devices of a user that stay signed in (their "stay logged in" records) and signing them out. A session started by such a
+ * record ends with it at its next request (Core/SessionIdentityService).
+ *
+ * @package App\Model\Facade
+ */
+class SignedInDevicesFacade
+{
+    public function __construct(
+        private readonly EntityManagerDecorator $em,
+    )
+    {
+    }
+
+    /**
+     * @return list<UserAutoLoginEntity> the valid ones, the newest first
+     */
+    public function devicesOf(UserEntity $user) : array
+    {
+        /** @var list<UserAutoLoginEntity> $devices */
+        $devices = $this->em
+            ->getRepository(UserAutoLoginEntity::class)
+            ->createQueryBuilder('_autoLogin')
+            ->where('_autoLogin.user = :user')
+            ->andWhere('_autoLogin.validUntil >= :now')
+            ->setParameter('user', $user)
+            ->setParameter('now', new DateTimeImmutable(), 'datetimetz_immutable')
+            ->orderBy('_autoLogin.createdAt', 'DESC')
+            ->addOrderBy('_autoLogin.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+
+        return $devices;
+    }
+
+    /**
+     * Signs out one device of the user; false when the user has no such device (somebody else's is never touched).
+     *
+     * @throws DbalException
+     */
+    public function signOut(UserEntity $user, int $deviceId) : bool
+    {
+        $device = $this->em->getRepository(UserAutoLoginEntity::class)->findOneBy(['id' => $deviceId, 'user' => $user]);
+
+        if ($device === null) {
+            return false;
+        }
+
+        $user->autoLogins->removeElement($device);
+        $this->em->remove($device);
+        $this->em->flush();
+
+        return true;
+    }
+
+    /**
+     * Signs out every device of the user but the given one (none given = all).
+     *
+     * @throws DbalException
+     */
+    public function signOutOthers(UserEntity $user, ?int $keptDeviceId) : void
+    {
+        foreach ($this->em->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $user]) as $device) {
+            if ($device->id !== $keptDeviceId) {
+                $user->autoLogins->removeElement($device);
+                $this->em->remove($device);
+            }
+        }
+
+        $this->em->flush();
+    }
+}

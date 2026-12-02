@@ -64,6 +64,7 @@ class AutoLoginService
         $token = $this->tokens->issue($user, $ipAddress, $countryCode, $this->browserName->current());
 
         $presenter->getHttpResponse()->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $token, $this->lifetime());
+        $this->bindDevice($presenter, $this->tokens->find($token)?->id);
     }
 
     /**
@@ -96,6 +97,18 @@ class AutoLoginService
     }
 
     /**
+     * The "stay logged in" record of this session, null without one. Taken from the identity, not from the cookie: the request
+     * that signs in by the cookie replaces its token, the cookie of that request finds nothing.
+     */
+    public function currentDeviceId(Presenter $presenter) : ?int
+    {
+        $identity = $presenter->getUser()->getStorage()->getState()[1];
+        $deviceId = $identity?->getData()[IdentityFactory::DEVICE] ?? null;
+
+        return is_int($deviceId) ? $deviceId : null;
+    }
+
+    /**
      * Call after the password of a user was changed and saved. When it is the signed in user, this device stays signed in (with
      * a new session id) and stays remembered with a new token; every other session of the user ends at its next request.
      *
@@ -112,6 +125,8 @@ class AutoLoginService
         }
 
         $this->identities->refresh($identity, $user);
+        // its record was deleted with the other ones, remember() below ties the new one
+        $this->identities->bindDevice($identity, null);
         $presenter->getSession()->regenerateId();
 
         if ($remembered !== null && $remembered->user->id === $user->id) {
@@ -191,6 +206,16 @@ class AutoLoginService
         $notice->remove(self::PASSWORD_CHANGED);
 
         return true;
+    }
+
+    private function bindDevice(Presenter $presenter, ?int $deviceId) : void
+    {
+        // the identity the session keeps
+        $identity = $presenter->getUser()->getStorage()->getState()[1];
+
+        if ($identity !== null) {
+            $this->identities->bindDevice($identity, $deviceId);
+        }
     }
 
     private function lifetime() : string

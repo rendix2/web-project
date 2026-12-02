@@ -1,0 +1,14 @@
+{
+  "header": "Přihlášená zařízení",
+  "explanation": "Zařízení, na kterých jste zvolili „zůstat přihlášen“. Přihlášení bez této volby tu nejsou a skončí samo. Odhlášené zařízení bude odhlášeno při své další akci.",
+  "none": "Žádné zařízení nezůstává přihlášené.",
+  "browser": "Prohlížeč",
+  "address": "IP adresa",
+  "signedIn": "Přihlášeno",
+  "lastUsed": "Naposledy použito",
+  "thisDevice": "Toto zařízení",
+  "signOut": "Odhlásit",
+  "signOutOthers": "Odhlásit ostatní",
+  "signedOut": "Zařízení bylo odhlášeno.",
+  "signedOutOthers": "Ostatní zařízení byla odhlášena."
+}

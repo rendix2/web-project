@@ -1,0 +1,27 @@
+{
+    "title": "",
+    "headings": [
+        "Přihlášená zařízení"
+    ],
+    "breadcrumb": [],
+    "navigation": [
+        "Úvod",
+        "Profil (TestUsername)",
+        "Upravit údaje",
+        "Změnit heslo",
+        "Změnit e-mail",
+        "Zařízení",
+        "Administrace",
+        "Odhlásit se",
+        "CS",
+        "EN",
+        "SK"
+    ],
+    "forms": [],
+    "buttons": [
+        "CS",
+        "EN",
+        "SK"
+    ],
+    "grids": []
+}

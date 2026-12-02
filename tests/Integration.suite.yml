@@ -18,7 +18,7 @@ modules:
               newContainerForEachTest: true
               removeDefaultExtensions: false
               # false: in debug mode the emptied temp dir declares a new container class for every test, which PHP never frees
-              # (ContainerIsReleasedCest). The parameter debugMode stays true, config/codeception/common.neon
+              # (ContainerIsReleasedCest). %debugMode% is false then too: what needs it is set in config/codeception/common.neon
               debugMode: false
         # requests through the Nette Application of the test's container, IN the test process (no web server, measured by
         # `--coverage`): amOnPage(), submitForm(), see() ... of presenters, forms and grids

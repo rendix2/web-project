@@ -21,16 +21,13 @@ translation:
 di:
     debugger: false
 
-# The Integration suite runs NetteDIModule with debugMode: false (a stable container class). What the tests need from the
-# debug mode stays on: a 403 / 404 is thrown to the test, not turned into the error page, and %debugMode% stays true.
+# The Integration suite runs NetteDIModule with debugMode: false (a stable container class), so %debugMode% is false there.
+# A 403 / 404 must still be thrown to the test, not turned into the error page:
 services:
     # without the debug mode Nette sets the error presenters and the option `application: catchExceptions` cannot undo that
     application.application:
         setup:
             - $catchExceptions = false
-
-parameters:
-    debugMode: true
 
 includes:
     - ../common.neon

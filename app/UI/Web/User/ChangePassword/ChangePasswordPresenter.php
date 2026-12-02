@@ -7,17 +7,14 @@ use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
-use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Entity\UserPasswordEntity;
 use App\Model\Enum\FlashType;
-use DateTimeImmutable;
+use App\Model\Facade\PasswordChangeFacade;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
-use Nette\Security\Passwords;
 use stdClass;
 use Tracy\ILogger;
 
@@ -26,7 +23,7 @@ class ChangePasswordPresenter extends Presenter
     public function __construct(
         private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
-        private readonly Passwords                  $passwords,
+        private readonly PasswordChangeFacade       $passwordChangeFacade,
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly ILogger                    $logger,
         private readonly AutoLoginService           $autoLoginService,
@@ -89,80 +86,32 @@ class ChangePasswordPresenter extends Presenter
     public function changePasswordFormOnValidate(Form $form) : void
     {
         $values = $form->getUntrustedValues(ChangePasswordValues::class);
+        $userEntity = $this->signedInUser();
 
-        $userEntity = $this->em
-            ->getRepository(UserEntity::class)
-            ->findOneBy(
-                [
-                    'id' => $this->getUser()->getId(),
-                ]
-            );
+        if (!$this->passwordChangeFacade->isCurrentPassword($userEntity, $values->currentPassword)) {
+            $form->addError($this->translator->translate('web-user-changePassword.form.currentPassword.notMatch'));
 
-        if ($userEntity === null) {
-            $this->error('user not found');
+            return;
         }
 
-        if ($this->passwords->verify($values->currentPassword, $userEntity->password)) {
-            foreach ($userEntity->passwords as $userPassword) {
-                if ($this->passwords->verify($values->password, $userPassword->password)) {
-                    $form->addError(
-                        $this->translator->translate('admin-user-edit.form.password.alreadyUsed')
-                    );
-                    $this->redrawControl('changePasswordFormWrapper');
-                    $this->redrawControl('changePasswordForm');
-                    $this->redrawControl('flashes');
-                    break;
-                }
-            }
-        } else {
-            $form->addError($this->translator->translate('web-user-changePassword.form.currentPassword.notMatch'));
+        if ($this->passwordChangeFacade->wasUsedBefore($userEntity, $values->password)) {
+            $form->addError($this->translator->translate('admin-user-edit.form.password.alreadyUsed'));
+            $this->redrawControl('changePasswordFormWrapper');
+            $this->redrawControl('changePasswordForm');
+            $this->redrawControl('flashes');
         }
     }
 
     public function changePasswordFormSuccess(Form $form) : void
     {
         $values = $form->getValues(ChangePasswordValues::class);
+        $userEntity = $this->signedInUser();
 
-        $userEntity = $this->em
-            ->getRepository(UserEntity::class)
-            ->findOneBy(
-                [
-                    'id' => $this->getUser()->getId(),
-                ]
-            );
-
-        if ($userEntity === null) {
-            $this->error('user not found');
-        }
-
-        $autologinKeys = $this->em
-            ->getRepository(UserAutoLoginEntity::class)
-            ->findBy(
-                [
-                    'user' => $userEntity,
-                ]
-            );
-
+        // ask BEFORE the change: it deletes the tokens
         $remembered = $this->autoLoginService->remembered($this);
 
-        $password = $this->passwords->hash($values->password);
-
-        $userEntity->password = $password;
-        $userEntity->updatedAt = new DateTimeImmutable();
-
-        $userPasswordEntity = new UserPasswordEntity();
-        $userPasswordEntity->user = $userEntity;
-        $userPasswordEntity->password = $password;
-
-        $userEntity->addUserPasswordEntity($userPasswordEntity);
-
         try {
-            foreach ($autologinKeys as $autologinKey) {
-                $this->em->remove($autologinKey);
-            }
-
-            $this->em->persist($userEntity);
-            $this->em->flush();
+            $this->passwordChangeFacade->change($userEntity, $values->password);
 
             $this->autoLoginService->keepSignedIn($this, $userEntity, $remembered);
 
@@ -185,5 +134,16 @@ class ChangePasswordPresenter extends Presenter
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
         }
+    }
+
+    private function signedInUser() : UserEntity
+    {
+        $userEntity = $this->em->getRepository(UserEntity::class)->findOneBy(['id' => $this->getUser()->getId()]);
+
+        if ($userEntity === null) {
+            $this->error('user not found');
+        }
+
+        return $userEntity;
     }
 }

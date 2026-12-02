@@ -89,6 +89,7 @@ nothing needs `orm:generate-proxies`.
   - `ConsoleModule/Commands/`, `DI/ServicesExtension`, `PHPStan/object-manager.php` (used by phpstan-doctrine).
 - **Routing** (`Core/RouterFactory`, a normal service: `router: @routerFactory::create()`, `routing: cache: false`): `<presenter>/<action>/<uuid>`, `<presenter>/<action>/<id \d+>`,
   `<presenter>/<action>`; default `Web:Home:default`.
+- **Services are registered by hand in `app/DI/ServicesExtension` (decided by the user 2026-12-02): the automatic `search:` of `config/services.neon` is being phased out. A NEW service (facade, `*Service`, listener) is added to the extension's list, never relied on `search:`; old ones move over gradually.**
 - **DI registration:** RobotLoader indexes `app/`; `config/services.neon` auto-registers classes ending in
   `*Factory`, `*Facade`, `*Grid`, `*Service`. Other services/extensions are declared in `config/common.neon`,
   `config/ext/*.neon` (per package) and `app/DI/ServicesExtension.php`.

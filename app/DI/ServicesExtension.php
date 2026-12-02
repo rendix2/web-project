@@ -3,6 +3,11 @@
 namespace App\DI;
 
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
+use App\Core\PresenterAccessService;
+use App\Model\Facade\PasswordChangeFacade;
+use App\Model\Facade\PasswordResetFacade;
+use App\Service\UserPasswordService;
+use App\UI\TemplateVariablesService;
 use App\UI\Web\User\Login\UserLoginAttemptCheckService;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
@@ -42,5 +47,16 @@ class ServicesExtension extends CompilerExtension
         $builder = $this->getContainerBuilder();
 
         $builder->addDefinition($this->prefix('LoginAttemptCheckService'), (new ServiceDefinition())->setType(UserLoginAttemptCheckService::class));
+
+        // registered by hand, not found by `search:` (which is being phased out): every new service is listed here
+        foreach ([
+            PresenterAccessService::class,
+            TemplateVariablesService::class,
+            UserPasswordService::class,
+            PasswordChangeFacade::class,
+            PasswordResetFacade::class,
+        ] as $class) {
+            $builder->addDefinition($this->prefix(str_replace('\\', '_', $class)), (new ServiceDefinition())->setType($class));
+        }
     }
 }

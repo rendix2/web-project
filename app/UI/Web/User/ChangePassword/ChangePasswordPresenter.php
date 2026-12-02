@@ -77,8 +77,8 @@ class ChangePasswordPresenter extends Presenter
         $form->addSubmit('send', 'web-user-changePassword.form.submit.name')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-key');
 
-        $form->onValidate[] = [$this, 'changePasswordFormOnValidate'];
-        $form->onSuccess[] = [$this, 'changePasswordFormSuccess'];
+        $form->onValidate[] = $this->changePasswordFormOnValidate(...);
+        $form->onSuccess[] = $this->changePasswordFormSuccess(...);
 
         return $form;
     }

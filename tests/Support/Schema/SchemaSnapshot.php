@@ -190,7 +190,7 @@ class SchemaSnapshot
      */
     public function label(ClassMetadata $meta, string $property, ?string $column = null) : string
     {
-        $label = (new ReflectionClass($meta->getName()))->getShortName() . '::$' . $property;
+        $label = new ReflectionClass($meta->getName())->getShortName() . '::$' . $property;
 
         return $column === null ? $label : $label . ' (' . $meta->getTableName() . '.' . $column . ')';
     }

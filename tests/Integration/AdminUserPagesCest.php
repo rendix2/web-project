@@ -53,7 +53,7 @@ class AdminUserPagesCest
 
         $I->amOnPage(self::LIST);
         $I->seeResponseCodeIs(200);
-        $I->assertContains('grid', (new DatagridPage($I->grabPageSource()))->gridNames());
+        $I->assertContains('grid', new DatagridPage($I->grabPageSource())->gridNames());
 
         foreach (['username' => $user->username, 'email' => $user->email, 'fullName' => 'In Process', 'id' => (string) $user->id] as $column => $value) {
             $I->amOnPage(self::LIST . '?' . http_build_query(['grid-filter' => [$column => $value], 'grid-perPage' => 100]));
@@ -166,7 +166,7 @@ class AdminUserPagesCest
         $I->assertSame($user->username, $I->grabValueFrom('#frm-editForm-username'));
         $I->seeCheckboxIsChecked('#frm-editForm-isActive');
 
-        $grids = (new DatagridPage($I->grabPageSource()))->gridNames();
+        $grids = new DatagridPage($I->grabPageSource())->gridNames();
         foreach (['rolesGrid', 'emailsGrid', 'passwordHistoryGrid'] as $grid) {
             $I->assertContains($grid, $grids);
         }
@@ -215,7 +215,7 @@ class AdminUserPagesCest
 
         $I->amOnPage($url . '?' . http_build_query(['rolesGrid-filter' => ['name' => 'norm', 'id' => (string) $role->id], 'rolesGrid-sort' => ['name' => 'DESC']]));
         $I->seeResponseCodeIs(200);
-        $I->assertSame([(string) $role->id], (new DatagridPage($I->grabPageSource()))->rowIds('rolesGrid'));
+        $I->assertSame([(string) $role->id], new DatagridPage($I->grabPageSource())->rowIds('rolesGrid'));
     }
 
     /**
@@ -223,7 +223,7 @@ class AdminUserPagesCest
      */
     private function rowIds(IntegrationTester $I) : array
     {
-        return (new DatagridPage($I->grabPageSource()))->rowIds('grid');
+        return new DatagridPage($I->grabPageSource())->rowIds('grid');
     }
 
     /**

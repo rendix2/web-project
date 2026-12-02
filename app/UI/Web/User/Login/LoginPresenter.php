@@ -87,7 +87,7 @@ class LoginPresenter extends Presenter
                 ->setDisabled();
         }
 
-        $form->onSuccess[] = [$this, 'loginFormSuccess'];
+        $form->onSuccess[] = $this->loginFormSuccess(...);
 
         return $form;
     }

@@ -26,6 +26,6 @@ class BrowserNameService
             return null;
         }
 
-        return (new UserAgentParser())->parse($userAgent)->browser();
+        return new UserAgentParser()->parse($userAgent)->browser();
     }
 }

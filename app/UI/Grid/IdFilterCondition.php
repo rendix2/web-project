@@ -9,13 +9,13 @@ use Doctrine\ORM\QueryBuilder;
  * text input, the column an integer: the datagrid's own text filter ran `LOWER(_user.id) LIKE '%abc%'` on it (PostgreSQL:
  * no lower(bigint), a 500 swallowed by the grid). Now anything but a whole number matches nothing and a number is compared exactly.
  */
-final class IdFilterCondition
+final readonly class IdFilterCondition
 {
     /** a BIGINT holds at most 19 digits, 18 can never overflow */
-    private const PATTERN = '/^[0-9]{1,18}$/';
+    private const string PATTERN = '/^[0-9]{1,18}$/';
 
     public function __construct(
-        private readonly string $field,
+        private string $field,
     )
     {
     }

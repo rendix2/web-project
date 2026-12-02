@@ -11,7 +11,7 @@ use Tests\Support\UnitTester;
  */
 class NoSmartObjectMagicCest
 {
-    private const PATTERN = '~->(?:presenter|template)\b(?!\s*\()~';
+    private const string PATTERN = '~->(?:presenter|template)\b(?!\s*\()~';
 
     public function theApplicationUsesTheGettersOfTheComponents(UnitTester $I) : void
     {

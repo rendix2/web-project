@@ -20,9 +20,9 @@ use InvalidArgumentException;
  */
 class UserPasswordRequestAttemptCheckService
 {
-    private int $maxAttempts;
+    private readonly int $maxAttempts;
 
-    private int $lockTimeSeconds;
+    private readonly int $lockTimeSeconds;
 
     public function __construct(
         private readonly EntityManagerDecorator $em,

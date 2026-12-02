@@ -17,12 +17,12 @@ use Tests\Support\FunctionalTester;
  */
 class WebPagesSmokeCest
 {
-    private const OK = 200;
+    private const int OK = 200;
 
     /**
      * url => expected answer per role (200 = rendered, otherwise the code it is refused with)
      */
-    private const PAGES = [
+    private const array PAGES = [
         '/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.login/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.registration/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],

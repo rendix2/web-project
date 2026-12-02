@@ -10,7 +10,7 @@ use Tests\Support\UnitTester;
  */
 class Bootstrap5MarkupCest
 {
-    private const BANNED = [
+    private const array BANNED = [
         '/\bbtn-block\b/' => 'btn-block -> w-100',
         '/\bbtn-default\b/' => 'btn-default -> btn-secondary',
         '/\bbtn-xs\b/' => 'btn-xs -> btn-sm',

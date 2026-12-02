@@ -45,7 +45,7 @@ class ResendActivationPresenter extends Presenter
         $form->addSubmit('send', 'web-user-resendActivation.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-paper-plane');
 
-        $form->onSuccess[] = [$this, 'resendFormSuccess'];
+        $form->onSuccess[] = $this->resendFormSuccess(...);
 
         return $form;
     }

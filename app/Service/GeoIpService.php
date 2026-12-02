@@ -23,7 +23,7 @@ class GeoIpService
 {
     public const string BASE_URI = 'https://ipwho.is/';
 
-    private Client $client;
+    private readonly Client $client;
 
     public function __construct(
         private readonly ClientFactory          $clientFactory,

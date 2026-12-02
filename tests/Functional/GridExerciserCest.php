@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use Codeception\Attribute\DataProvider;
 use Codeception\Attribute\Group;
 use Codeception\Example;
+use Nette\Application\BadRequestException;
 use PHPUnit\Framework\Assert;
 use Tests\Support\FunctionalTester;
 use Tests\Support\Grid\DatagridPage;
@@ -26,7 +27,7 @@ use Tests\Support\Grid\DatagridPage;
 #[Group('grid')]
 class GridExerciserCest
 {
-    private const NOTHING = 'zzqq-no-such-value-';
+    private const string NOTHING = 'zzqq-no-such-value-';
 
     /** @var array<string, int> */
     private array $logSizes = [];
@@ -70,7 +71,7 @@ class GridExerciserCest
         $I->amOnPage($url);
         $this->assertPageIsFine($I);
 
-        $names = (new DatagridPage($I->grabPageSource()))->gridNames();
+        $names = new DatagridPage($I->grabPageSource())->gridNames();
         if ($names === [] && $this->mayHaveNoGrid($url)) {
             return;
         }
@@ -251,7 +252,7 @@ class GridExerciserCest
         }
 
         $I->amOnPage($url);
-        Assert::assertSame($before, (new DatagridPage($I->grabPageSource()))->columns($grid), $grid . ': hiding and showing every column changed the columns');
+        Assert::assertSame($before, new DatagridPage($I->grabPageSource())->columns($grid), $grid . ': hiding and showing every column changed the columns');
     }
 
     private function exercisePerPage(FunctionalTester $I, string $url, string $grid) : void
@@ -278,7 +279,7 @@ class GridExerciserCest
             $I->submitForm('#' . $page->filterFormId($grid), ['perPage' => $option]);
             $this->assertPageIsFine($I, $grid . ' perPage ' . $option);
 
-            $count = count((new DatagridPage($I->grabPageSource()))->rowIds($grid));
+            $count = count(new DatagridPage($I->grabPageSource())->rowIds($grid));
 
             if (ctype_digit($option)) {
                 Assert::assertLessThanOrEqual((int) $option, $count, $grid . ': perPage ' . $option . ' shows more rows');
@@ -292,7 +293,7 @@ class GridExerciserCest
         // "all" shows at least the rows of the default page size
         $I->amOnPage($url);
         $I->submitForm('#' . $page->filterFormId($grid), ['perPage' => 'all']);
-        Assert::assertGreaterThanOrEqual(count($default), count((new DatagridPage($I->grabPageSource()))->rowIds($grid)));
+        Assert::assertGreaterThanOrEqual(count($default), count(new DatagridPage($I->grabPageSource())->rowIds($grid)));
     }
 
     /**
@@ -316,7 +317,7 @@ class GridExerciserCest
             Assert::fail('Tracy exception screen' . ($what !== '' ? ' (' . $what . ')' : '') . ': ' . substr($title, 0, 700));
         }
 
-        Assert::assertStringNotContainsString('Nette\\Application\\BadRequestException', $source, $what);
+        Assert::assertStringNotContainsString(BadRequestException::class, $source, $what);
     }
 
     /**

@@ -47,7 +47,7 @@ class GridIdFilterCest
             $I->amOnPage($url . '?' . http_build_query(['grid-filter' => ['id' => $junk]]));
             $this->assertPageIsFine($I, $url . ' id = ' . $junk);
 
-            $I->assertSame([], (new DatagridPage($I->grabPageSource()))->rowIds('grid'), $url . ': id = ' . $junk . ' shows rows');
+            $I->assertSame([], new DatagridPage($I->grabPageSource())->rowIds('grid'), $url . ': id = ' . $junk . ' shows rows');
         }
     }
 
@@ -65,7 +65,7 @@ class GridIdFilterCest
         $I->amOnPage('/admin.role.list/?' . http_build_query(['grid-filter' => ['id' => (string) $role->id]]));
         $this->assertPageIsFine($I, 'role id = ' . $role->id);
 
-        $I->assertSame([(string) $role->id], (new DatagridPage($I->grabPageSource()))->rowIds('grid'));
+        $I->assertSame([(string) $role->id], new DatagridPage($I->grabPageSource())->rowIds('grid'));
     }
 
     /**

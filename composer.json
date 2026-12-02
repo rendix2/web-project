@@ -80,6 +80,7 @@
     "phpstan/phpstan-doctrine": "^2.0",
     "phpstan/phpstan-nette": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
+    "rector/rector": "^2.9",
     "roave/security-advisories": "dev-latest",
     "symfony/thanks": "^1"
   },

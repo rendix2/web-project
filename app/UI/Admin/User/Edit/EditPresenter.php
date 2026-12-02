@@ -119,7 +119,7 @@ class EditPresenter extends Presenter
         $form->addSubmit('send', 'admin-user-edit.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-save');
 
-        $form->onSuccess[] = [$this, 'editFormSuccess'];
+        $form->onSuccess[] = $this->editFormSuccess(...);
 
         return $form;
     }

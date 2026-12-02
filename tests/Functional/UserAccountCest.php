@@ -18,7 +18,7 @@ use Tests\Support\FunctionalTester;
  */
 class UserAccountCest
 {
-    private const PASSWORD = 'Abcdefgh1234!x';
+    private const string PASSWORD = 'Abcdefgh1234!x';
 
     /**
      * Debug mode is always on in this project (see AGENTS.md "Known caveats"), so Tracy's

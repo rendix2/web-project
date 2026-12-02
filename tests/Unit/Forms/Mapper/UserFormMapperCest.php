@@ -25,7 +25,7 @@ class UserFormMapperCest
         $user->isActive = true;
 
         $container = new DefaultsContainer();
-        (new UserFormMapper())->fill($container, $user);
+        new UserFormMapper()->fill($container, $user);
 
         $I->assertSame([
             'name' => 'Eva',
@@ -54,7 +54,7 @@ class UserFormMapperCest
         $values->password = 'plain-from-the-form';
         $values->isActive = false;
 
-        $I->assertSame($user, (new UserFormMapper())->apply($values, $user));
+        $I->assertSame($user, new UserFormMapper()->apply($values, $user));
 
         $I->assertSame('New', $user->name);
         $I->assertSame('Person', $user->surname);
@@ -74,7 +74,7 @@ class UserFormMapperCest
         $values->password = 'plain';
         $values->isActive = true;
 
-        $user = (new UserFormMapper())->apply($values);
+        $user = new UserFormMapper()->apply($values);
 
         $I->assertSame('Created', $user->name);
         $I->assertSame('created', $user->username);

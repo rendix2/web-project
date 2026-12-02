@@ -20,7 +20,7 @@ class RoleFormMapperCest
         $role->name = 'Admin';
 
         $container = new DefaultsContainer();
-        (new RoleFormMapper())->fill($container, $role);
+        new RoleFormMapper()->fill($container, $role);
 
         $I->assertSame(['name' => 'Admin'], $container->defaults);
     }
@@ -34,7 +34,7 @@ class RoleFormMapperCest
         $values = new EditRoleValues();
         $values->name = 'New';
 
-        $I->assertSame($role, (new RoleFormMapper())->apply($values, $role));
+        $I->assertSame($role, new RoleFormMapper()->apply($values, $role));
         $I->assertSame('New', $role->name);
         $I->assertSame('kept', $role->description, 'The form has no description: it is left alone.');
     }
@@ -44,7 +44,7 @@ class RoleFormMapperCest
         $values = new CreateRoleValues();
         $values->name = 'Editor';
 
-        $role = (new RoleFormMapper())->apply($values);
+        $role = new RoleFormMapper()->apply($values);
 
         $I->assertSame('Editor', $role->name);
         // the column is NOT NULL and the form has no description: the create form used to fail on it

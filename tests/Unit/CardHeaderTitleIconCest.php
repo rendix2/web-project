@@ -11,7 +11,7 @@ use Tests\Support\UnitTester;
 class CardHeaderTitleIconCest
 {
     /** Error pages are bare, they have no card around them. */
-    private const NO_CARD_PAGES = ['UI/Error/'];
+    private const array NO_CARD_PAGES = ['UI/Error/'];
 
     public function everyCardHeaderHasAnIcon(UnitTester $I) : void
     {

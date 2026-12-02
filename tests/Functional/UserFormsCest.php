@@ -13,7 +13,7 @@ use Tests\Support\FunctionalTester;
  */
 class UserFormsCest
 {
-    private const PASSWORD = 'Abcdefgh1234!x';
+    private const string PASSWORD = 'Abcdefgh1234!x';
 
     public function publicPagesRender(FunctionalTester $I) : void
     {

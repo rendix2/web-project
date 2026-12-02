@@ -15,7 +15,7 @@ foreach ([__DIR__ . '/../../temp/phpstan', __DIR__ . '/../../log/phpstan'] as $d
     }
 }
 
-$entityManager = (new Bootstrap())->boot('phpstan')->createContainer()
+$entityManager = new Bootstrap()->boot('phpstan')->createContainer()
     ->getByType(EntityManagerInterface::class);
 
 // PHPStan asks the autoloaders about names that are no class (a function name like `count`, for one). In debug mode the first such
@@ -28,7 +28,7 @@ $entityManager = (new Bootstrap())->boot('phpstan')->createContainer()
 // reflection. (From family-tree a303fa65.)
 foreach (spl_autoload_functions() as $autoloader) {
     if ($autoloader instanceof Closure) {
-        $loader = (new ReflectionFunction($autoloader))->getClosureThis();
+        $loader = new ReflectionFunction($autoloader)->getClosureThis();
 
         if ($loader instanceof RobotLoader) {
             $loader->refresh();

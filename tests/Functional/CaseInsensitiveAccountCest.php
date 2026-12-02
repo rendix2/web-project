@@ -16,7 +16,7 @@ use Tests\Support\FunctionalTester;
  */
 class CaseInsensitiveAccountCest
 {
-    private const PASSWORD = 'Abcdefgh1234!x';
+    private const string PASSWORD = 'Abcdefgh1234!x';
 
     public function theLoginDoesNotCareAboutTheCaseOfTheUsername(FunctionalTester $I) : void
     {

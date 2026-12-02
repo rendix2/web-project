@@ -94,7 +94,7 @@ class AdminRolePagesCest
      */
     private function rowIds(IntegrationTester $I) : array
     {
-        return (new DatagridPage($I->grabPageSource()))->rowIds('grid');
+        return new DatagridPage($I->grabPageSource())->rowIds('grid');
     }
 
     private function createRole(IntegrationTester $I) : RoleEntity

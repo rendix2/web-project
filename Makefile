@@ -115,6 +115,13 @@ qa:
 cs-fix:
 	$(COMPOSER) cs-fix
 
+# refactoring (rector.php: the PHP version of composer.json, dead code, type declarations): dry run / change
+rector:
+	$(PHP) vendor/bin/rector process --dry-run
+
+rector-fix:
+	$(PHP) vendor/bin/rector process
+
 # --- tests (Codeception; Functional/Acceptance need the running web container, Acceptance also selenium-chrome) ---
 test-build:
 	$(PHP) vendor/bin/codecept clean

@@ -10,11 +10,11 @@ use Nette\Routing\Router;
  * Keeps `?locale=en` in every URL the application builds while the visitor reads a page in that language (contributte/translation
  * reads it from the router). A decorator of the route list instead of a persistent parameter of a base presenter.
  */
-final class LocaleRouter implements Router
+final readonly class LocaleRouter implements Router
 {
     public function __construct(
-        private readonly Router   $router,
-        private readonly IRequest $httpRequest,
+        private Router   $router,
+        private IRequest $httpRequest,
     )
     {
     }

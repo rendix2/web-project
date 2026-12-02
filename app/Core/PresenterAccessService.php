@@ -29,7 +29,7 @@ class PresenterAccessService
      */
     public function check(Application $application, IPresenter $presenter) : void
     {
-        $attributes = (new ReflectionClass($presenter))->getAttributes(RequiresRole::class);
+        $attributes = new ReflectionClass($presenter)->getAttributes(RequiresRole::class);
 
         foreach ($attributes as $attribute) {
             $requirement = $attribute->newInstance();

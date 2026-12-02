@@ -10,10 +10,10 @@ use Nette\Routing\Router;
 /**
  * A normal service (config/services.neon `routerFactory`), the router service is `@routerFactory::create()`.
  */
-final class RouterFactory
+final readonly class RouterFactory
 {
     public function __construct(
-        private readonly IRequest $httpRequest,
+        private IRequest $httpRequest,
     )
     {
     }

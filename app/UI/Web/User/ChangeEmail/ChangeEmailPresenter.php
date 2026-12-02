@@ -67,8 +67,8 @@ class ChangeEmailPresenter extends Presenter
         $form->addSubmit('send', 'web-user-changeEmail.form.submit.name')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-save');
 
-        $form->onValidate[] = [$this, 'changeEmailFormOnValidate'];
-        $form->onSuccess[] = [$this, 'changeEmailFormSuccess'];
+        $form->onValidate[] = $this->changeEmailFormOnValidate(...);
+        $form->onSuccess[] = $this->changeEmailFormSuccess(...);
 
         return $form;
     }

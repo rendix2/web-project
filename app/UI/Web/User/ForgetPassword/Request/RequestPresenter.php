@@ -48,7 +48,7 @@ class RequestPresenter extends Presenter
         $form->addSubmit('request', 'web-user-forgetPassword-request.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-paper-plane');
 
-        $form->onSuccess[] = [$this, 'requestFormSuccess'];
+        $form->onSuccess[] = $this->requestFormSuccess(...);
 
         return $form;
     }

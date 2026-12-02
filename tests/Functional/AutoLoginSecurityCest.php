@@ -21,7 +21,7 @@ use Tests\Support\FunctionalTester;
  */
 class AutoLoginSecurityCest
 {
-    private const PASSWORD = 'Abcdefgh1234!x';
+    private const string PASSWORD = 'Abcdefgh1234!x';
 
     public function theDatabaseHoldsOnlyTheHashOfTheToken(FunctionalTester $I) : void
     {

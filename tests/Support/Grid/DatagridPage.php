@@ -13,9 +13,9 @@ use Symfony\Component\DomCrawler\Crawler;
  * `do=<grid>-hideColumn` links ...). The grid tests talk to this class, so the datagrid/Bootstrap update means adapting THIS
  * file, not rewriting the tests: what they assert is behaviour. The same file lives in all three projects.
  */
-final class DatagridPage
+final readonly class DatagridPage
 {
-    private readonly Crawler $crawler;
+    private Crawler $crawler;
 
     public function __construct(string $html)
     {

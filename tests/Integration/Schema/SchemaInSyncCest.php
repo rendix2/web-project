@@ -46,7 +46,7 @@ class SchemaInSyncCest
 
     public function mappingIsValid(IntegrationTester $I) : void
     {
-        $errors = (new SchemaValidator($I->grabService(EntityManagerDecorator::class)))->validateMapping();
+        $errors = new SchemaValidator($I->grabService(EntityManagerDecorator::class))->validateMapping();
 
         $messages = [];
         foreach ($errors as $class => $issues) {
@@ -71,7 +71,7 @@ class SchemaInSyncCest
             fn (mixed $asset) : bool => !$this->isTableWithoutEntity($asset) && (bool) $previousFilter($asset),
         );
         try {
-            $statements = (new SchemaTool($em))->getUpdateSchemaSql($this->schema->entities());
+            $statements = new SchemaTool($em)->getUpdateSchemaSql($this->schema->entities());
         } finally {
             $configuration->setSchemaAssetsFilter($previousFilter);
         }
@@ -104,12 +104,6 @@ class SchemaInSyncCest
      */
     private function matchesAny(string $statement, array $patterns) : bool
     {
-        foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $statement) === 1) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($patterns, fn (string $pattern) : bool => preg_match($pattern, $statement) === 1);
     }
 }

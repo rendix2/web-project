@@ -24,7 +24,7 @@ class AdminCest
         /** @var EntityManagerDecorator $em */
         $em = $I->grabService(EntityManagerDecorator::class);
 
-        $role = $this->createRole($I, $em);
+        $role = $this->createRole($em);
         $userA = $this->createUser($I, $em, 'cascadeA');
         $userB = $this->createUser($I, $em, 'cascadeB');
 
@@ -59,7 +59,7 @@ class AdminCest
         /** @var EntityManagerDecorator $em */
         $em = $I->grabService(EntityManagerDecorator::class);
 
-        $role = $this->createRole($I, $em);
+        $role = $this->createRole($em);
         $userA = $this->createUser($I, $em, 'roleDeleteA');
 
         $userA->addRoleEntity($role);
@@ -78,7 +78,7 @@ class AdminCest
         );
     }
 
-    private function createRole(FunctionalTester $I, EntityManagerDecorator $em) : RoleEntity
+    private function createRole(EntityManagerDecorator $em) : RoleEntity
     {
         $role = new RoleEntity();
         $role->name = 'CascadeTestRole' . random_int(100000, 999999);

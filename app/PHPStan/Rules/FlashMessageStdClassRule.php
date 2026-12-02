@@ -2,6 +2,8 @@
 
 namespace App\PHPStan\Rules;
 
+use Nette\Application\UI\Control;
+use Nette\Application\UI\Presenter;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PHPStan\Analyser\Scope;
@@ -32,8 +34,8 @@ final class FlashMessageStdClassRule implements Rule
         }
 
         $callerType = $scope->getType($node->var);
-        $presenterType = new ObjectType('Nette\Application\UI\Presenter');
-        $controlType = new ObjectType('Nette\Application\UI\Control');
+        $presenterType = new ObjectType(Presenter::class);
+        $controlType = new ObjectType(Control::class);
 
         $isPresenter = $presenterType->isSuperTypeOf($callerType)->yes();
         $isControl = $controlType->isSuperTypeOf($callerType)->yes();

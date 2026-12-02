@@ -36,7 +36,7 @@ class SecuredDatagrid extends Datagrid
     /**
      * Ranges of the integer primary keys (DBAL type name => [min, max]).
      */
-    private const INTEGER_RANGES = [
+    private const array INTEGER_RANGES = [
         Types::SMALLINT => [-32768, 32767],
         Types::INTEGER => [-2147483648, 2147483647],
         Types::BIGINT => [PHP_INT_MIN, PHP_INT_MAX],

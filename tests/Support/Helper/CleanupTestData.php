@@ -49,8 +49,8 @@ class CleanupTestData extends Module
 
         $this->em->getEventManager()->addEventListener(
             [Events::postPersist],
-            new class($this) {
-                public function __construct(private readonly CleanupTestData $module)
+            new readonly class($this) {
+                public function __construct(private CleanupTestData $module)
                 {
                 }
 
@@ -121,7 +121,7 @@ class CleanupTestData extends Module
             $usernames = array_values(array_filter(array_column($rows, 'username'), is_string(...)));
 
             $em->getConnection()->executeStatement(
-                'DELETE FROM user_role WHERE user_id IN (' . implode(',', array_map('intval', $userIds)) . ')'
+                'DELETE FROM user_role WHERE user_id IN (' . implode(',', array_map(intval(...), $userIds)) . ')'
             );
 
             foreach ([UserPasswordEntity::class, UserEmailEntity::class, UserActivationEntity::class, UserAutoLoginEntity::class, UserPasswordRequestEntity::class, UserEmailChangeRequestEntity::class] as $class) {

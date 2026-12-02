@@ -191,6 +191,6 @@ class SchemaTypesCest
      */
     private function property(ClassMetadata $meta, string $property) : ReflectionProperty
     {
-        return (new ReflectionClass($meta->getName()))->getProperty($property);
+        return new ReflectionClass($meta->getName())->getProperty($property);
     }
 }

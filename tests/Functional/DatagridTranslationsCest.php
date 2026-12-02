@@ -27,7 +27,7 @@ class DatagridTranslationsCest
         $I->amOnPage($url);
         $I->seePageIsOk($url);
 
-        $grids = (new Crawler($I->grabPageSource()))->filter('.datagrid');
+        $grids = new Crawler($I->grabPageSource())->filter('.datagrid');
         $I->assertGreaterThan(0, $grids->count(), $url . ' has no datagrid.');
 
         $text = '';

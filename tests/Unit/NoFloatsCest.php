@@ -14,7 +14,7 @@ use Tests\Support\UnitTester;
  */
 class NoFloatsCest
 {
-    private const PATTERN = '~\bfloat-(?:start|end|left|right|none|sm-\w+|md-\w+|lg-\w+|xl-\w+|xxl-\w+)\b|\bpull-(?:left|right)\b|\bclearfix\b|\bfloat\s*:\s*(?:left|right|inline-start|inline-end)\b~';
+    private const string PATTERN = '~\bfloat-(?:start|end|left|right|none|sm-\w+|md-\w+|lg-\w+|xl-\w+|xxl-\w+)\b|\bpull-(?:left|right)\b|\bclearfix\b|\bfloat\s*:\s*(?:left|right|inline-start|inline-end)\b~';
 
     public function nothingInTheApplicationFloats(UnitTester $I) : void
     {

@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Actor;
+use Nette\Application\BadRequestException;
 use Nette\Security\Passwords;
 
 /**
@@ -32,7 +33,7 @@ class FunctionalTester extends Actor
     public const ROLE_USER = 'User';
     public const ROLE_ADMIN = 'Admin';
 
-    private const PASSWORD = 'Abcdefgh1234!x';
+    private const string PASSWORD = 'Abcdefgh1234!x';
 
     /**
      * Logs in as the role: the admin is the fixture user TestUsername; the plain user is created for the test (role Normal, removed
@@ -89,7 +90,7 @@ class FunctionalTester extends Actor
         // the title of the bluescreen names the exception (a PostgreSQL / Doctrine / datagrid one would be there instead)
         $this->seeResponseCodeIs(500);
         $title = preg_match('~<title>(.*?)</title>~s', $source, $m) === 1 ? html_entity_decode($m[1]) : '';
-        $this->assertStringStartsWith('Nette\\Application\\BadRequestException', $title, $what);
+        $this->assertStringStartsWith(BadRequestException::class, $title, $what);
         $this->assertStringEndsWith('#' . $code, $title, $what);
     }
 
@@ -101,7 +102,7 @@ class FunctionalTester extends Actor
         $this->seeResponseCodeIs(200);
         $source = $this->grabPageSource();
         $this->assertStringNotContainsString('id="tracy-bs"', $source, $what);
-        $this->assertStringNotContainsString('Nette\\Application\\BadRequestException', $source, $what);
+        $this->assertStringNotContainsString(BadRequestException::class, $source, $what);
     }
 
     private function createPlainUser() : UserEntity

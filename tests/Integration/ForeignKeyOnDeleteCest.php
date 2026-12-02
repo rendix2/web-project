@@ -127,14 +127,7 @@ class ForeignKeyOnDeleteCest
             $label = "{$fk['table']}.{$fk['column']}";
             $constraints = $sm->introspectTableForeignKeyConstraintsByUnquotedName($fk['table']);
             $I->assertNotEmpty($constraints, "{$fk['table']}: no foreign keys found in the database (does the table exist?)");
-
-            $found = null;
-            foreach ($constraints as $constraint) {
-                if ($this->referencingColumns($constraint) === [$fk['column']]) {
-                    $found = $constraint;
-                    break;
-                }
-            }
+            $found = array_find($constraints, fn ($constraint) : bool => $this->referencingColumns($constraint) === [$fk['column']]);
 
             $I->assertNotNull($found, "$label: no single-column foreign key on this column in the database");
 

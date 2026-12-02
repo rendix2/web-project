@@ -36,7 +36,7 @@ class Error5xxPresenterCest
         };
 
         $exception = new RuntimeException('Broken');
-        $response = (new Error5xxPresenter($logger))->run(new Request('Error:Error5xx', 'GET', ['exception' => $exception]));
+        $response = new Error5xxPresenter($logger)->run(new Request('Error:Error5xx', 'GET', ['exception' => $exception]));
 
         $I->assertInstanceOf(CallbackResponse::class, $response);
         $I->assertSame([[$exception, ILogger::EXCEPTION]], $logger->logged);

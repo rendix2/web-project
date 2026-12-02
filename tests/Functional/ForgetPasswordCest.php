@@ -26,7 +26,7 @@ use Tests\Support\FunctionalTester;
 #[Group('serial')]
 class ForgetPasswordCest
 {
-    private const NEW_PASSWORD = 'Abcdefgh1234!x';
+    private const string NEW_PASSWORD = 'Abcdefgh1234!x';
 
     /** @var list<string> the addresses whose attempts the test leaves behind */
     private array $attemptEmails;

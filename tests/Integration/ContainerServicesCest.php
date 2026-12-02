@@ -67,7 +67,7 @@ class ContainerServicesCest
     {
         $strings = [];
 
-        foreach ((new ReflectionObject($service))->getProperties() as $property) {
+        foreach (new ReflectionObject($service)->getProperties() as $property) {
             if ($property->isStatic() || !$property->isInitialized($service)) {
                 continue;
             }

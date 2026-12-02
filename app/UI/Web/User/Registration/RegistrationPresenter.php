@@ -82,7 +82,7 @@ class RegistrationPresenter extends Presenter
         $form->addSubmit('send', 'web-user-registration.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-user-plus');
 
-        $form->onSuccess[] = [$this, 'registrationFormSuccess'];
+        $form->onSuccess[] = $this->registrationFormSuccess(...);
 
         return $form;
     }

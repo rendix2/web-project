@@ -13,12 +13,12 @@ class ProductionDetectionCest
 {
     public function theImageWithTheMarkerIsProduction(UnitTester $I) : void
     {
-        $I->assertTrue((new Bootstrap(__FILE__))->isProduction());
+        $I->assertTrue(new Bootstrap(__FILE__)->isProduction());
     }
 
     public function withoutTheMarkerItIsNotProduction(UnitTester $I) : void
     {
-        $I->assertFalse((new Bootstrap(__DIR__ . '/no-such-marker'))->isProduction());
+        $I->assertFalse(new Bootstrap(__DIR__ . '/no-such-marker')->isProduction());
     }
 
     public function theProductionImageAndTheMakefileUseTheSameMarker(UnitTester $I) : void

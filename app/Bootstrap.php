@@ -6,16 +6,13 @@ use Contributte\Console\Application as ConsoleApplication;
 use Nette\Application\Application as WebApplication;
 use Nette\Bootstrap\Configurator;
 
-final class Bootstrap
+final readonly class Bootstrap
 {
     /** Written at build time by .docker/web/prod.Dockerfile, exists only inside the production image. */
     public const string PRODUCTION_MARKER = '/.docker-production-build';
 
-    private readonly string $productionMarker;
-
-    public function __construct(string $productionMarker = self::PRODUCTION_MARKER)
+    public function __construct(private string $productionMarker = self::PRODUCTION_MARKER)
     {
-        $this->productionMarker = $productionMarker;
     }
 
     /**

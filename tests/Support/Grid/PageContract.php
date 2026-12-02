@@ -10,12 +10,12 @@ use Symfony\Component\DomCrawler\Crawler;
  * update of Bootstrap / the datagrid / the templates that keeps the page's meaning keeps this identical, and one that changes a
  * label or loses a control shows exactly what (tests/Functional/PageContractCest). Taken over from alfred.
  */
-final class PageContract
+final readonly class PageContract
 {
-    private readonly Crawler $crawler;
+    private Crawler $crawler;
 
     public function __construct(
-        private readonly string $html,
+        private string $html,
     )
     {
         $this->crawler = new Crawler($html);

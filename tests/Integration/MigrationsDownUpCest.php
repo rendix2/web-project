@@ -121,7 +121,7 @@ class MigrationsDownUpCest
 
     private function configuration() : MigratorConfiguration
     {
-        return (new MigratorConfiguration())
+        return new MigratorConfiguration()
             ->setAllOrNothing(false)
             ->setTimeAllQueries(false);
     }

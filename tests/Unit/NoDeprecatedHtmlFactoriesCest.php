@@ -11,7 +11,7 @@ use Tests\Support\UnitTester;
  */
 class NoDeprecatedHtmlFactoriesCest
 {
-    private const PATTERN = '~\bHtml::from(?:Text|Html)\s*\(~';
+    private const string PATTERN = '~\bHtml::from(?:Text|Html)\s*\(~';
 
     public function theApplicationUsesTheStaticFactoriesText(UnitTester $I) : void
     {

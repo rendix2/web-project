@@ -39,14 +39,14 @@ class ServicesExtension extends CompilerExtension
     {
         $builder = $this->getContainerBuilder();
 
-        $builder->addDefinition($this->prefix('CreateDatabaseCommand'), (new ServiceDefinition())->setType(CreateDatabaseCommand::class));
+        $builder->addDefinition($this->prefix('CreateDatabaseCommand'), new ServiceDefinition()->setType(CreateDatabaseCommand::class));
     }
 
     private function registerServices() : void
     {
         $builder = $this->getContainerBuilder();
 
-        $builder->addDefinition($this->prefix('LoginAttemptCheckService'), (new ServiceDefinition())->setType(UserLoginAttemptCheckService::class));
+        $builder->addDefinition($this->prefix('LoginAttemptCheckService'), new ServiceDefinition()->setType(UserLoginAttemptCheckService::class));
 
         // registered by hand, not found by `search:` (which is being phased out): every new service is listed here
         foreach ([
@@ -56,7 +56,7 @@ class ServicesExtension extends CompilerExtension
             PasswordChangeFacade::class,
             PasswordResetFacade::class,
         ] as $class) {
-            $builder->addDefinition($this->prefix(str_replace('\\', '_', $class)), (new ServiceDefinition())->setType($class));
+            $builder->addDefinition($this->prefix(str_replace('\\', '_', $class)), new ServiceDefinition()->setType($class));
         }
     }
 }

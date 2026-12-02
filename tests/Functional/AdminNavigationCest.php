@@ -13,9 +13,9 @@ use Tests\Support\FunctionalTester;
  */
 class AdminNavigationCest
 {
-    private const USERS = '//nav[@id="admin-navigation"]//a[contains(@class, "nav-link")][contains(@href, "/admin.user.list/")]';
+    private const string USERS = '//nav[@id="admin-navigation"]//a[contains(@class, "nav-link")][contains(@href, "/admin.user.list/")]';
 
-    private const ROLES = '//nav[@id="admin-navigation"]//a[contains(@class, "nav-link")][contains(@href, "/admin.role.list/")]';
+    private const string ROLES = '//nav[@id="admin-navigation"]//a[contains(@class, "nav-link")][contains(@href, "/admin.role.list/")]';
 
     public function usersSectionIsActiveOnTheUserList(FunctionalTester $I) : void
     {

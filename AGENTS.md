@@ -35,6 +35,9 @@ docker compose exec web-project-web make cs-fix   # phpcbf
 # Build frontend (Vite, source in assets/, output www/assets - git-ignored)
 docker compose exec web-project-web npm run build
 
+# JavaScript lint (eslint.config.js, @nette/eslint-plugin, 4 spaces); part of `make lint`
+docker compose exec web-project-web npm run lint
+
 # Validate
 docker compose exec web-project-web composer validate
 docker compose exec web-project-web php latte-lint   # knows the app filters/functions, strict; also: ./latte-lint <file> on the WSL host
@@ -61,6 +64,10 @@ docker compose exec web-project-web make cached
 Same in all three projects: everything regenerable lives in `temp/<context>/cache` (Doctrine proxies in
 `cache/doctrine/orm/proxies`, `autoGenerateProxyClasses` = `FILE_NOT_EXISTS_OR_CHANGED`), so wiping it is always safe and
 nothing needs `orm:generate-proxies`.
+
+### Permissions of temp/, log/, tests/_output
+`docker compose exec` is root. The Makefile runs PHP / composer / npm with `umask 000`; run commands through `make` where there is
+a target, a direct command that writes there as `sh -c 'umask 000; php ...'` (otherwise Apache answers 500 "Permission denied").
 
 ### Careful with the Makefile
 `make` / `make dirs-build` / `make php` / `make phpstan` start with `create-dirs`, which runs

@@ -65,7 +65,42 @@ class CardHeaderTitleIconCest
         }
 
         $I->assertGreaterThan(200, count($known), 'The stylesheet does not define the icons.');
-        $I->assertSame([], $unknown, "Unknown Font Awesome 5 icons:\n" . implode("\n", $unknown));
+        $I->assertSame([], $unknown, "Unknown Font Awesome icons:\n" . implode("\n", $unknown));
+    }
+
+    /**
+     * The datagrid composes its icon classes itself (`{$iconPrefix}sort` in its templates, `->setIcon('trash')` in our grids), so
+     * the scan of our templates does not see them: a new major of Font Awesome or of the datagrid must keep every one of them.
+     */
+    public function everyIconOfTheDatagridExistsInTheBundledFontAwesome(UnitTester $I) : void
+    {
+        $root = dirname(__DIR__, 2);
+        $css = $root . '/www/assets/app.css';
+
+        if (!is_file($css)) {
+            $I->markTestSkipped('www/assets/app.css is not built (npm run build).');
+        }
+
+        preg_match_all('/\.(fa-[a-z0-9-]+)(?=[,{:])/', (string) file_get_contents($css), $defined);
+        $known = array_flip($defined[1]);
+        $used = [];
+
+        foreach ([$root . '/vendor/ublaboo/datagrid/src', $root . '/app'] as $directory) {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS)) as $file) {
+                if (!$file instanceof \SplFileInfo || !in_array($file->getExtension(), ['php', 'latte'], true)) {
+                    continue;
+                }
+
+                preg_match_all("~(?:iconPrefix\}|setIcon\(')([a-z][a-z0-9-]*)~", (string) file_get_contents($file->getPathname()), $names);
+
+                foreach ($names[1] as $name) {
+                    $used['fa-' . $name] = $file->getFilename();
+                }
+            }
+        }
+
+        $I->assertGreaterThan(15, count($used), 'The scan did not find the icons of the datagrid.');
+        $I->assertSame([], array_diff_key($used, $known), 'Icons of the datagrid missing in Font Awesome (icon => file).');
     }
 
     public function pageTitleIsTheH1InTheMainCardHeader(UnitTester $I) : void

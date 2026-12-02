@@ -20,7 +20,7 @@ class GridSelectDropdownOnBodyCest
         foreach ($paths as $path) {
             $content = (string) file_get_contents($path);
 
-            foreach (['new SelectpickerPlugin(new TomSelect(Select))', "new SelectpickerPlugin(new TomSelect(Select, {dropdownParent: 'body'}))"] as $index => $call) {
+            foreach (['new SelectpickerPlugin(new TomSelect(Select))', "new SelectpickerPlugin(new TomSelect(Select, { dropdownParent: 'body' }))"] as $index => $call) {
                 if (str_contains($content, $call)) {
                     $found++;
                     $I->assertSame(1, $index, basename($path) . ': the dropdown of the datagrid selects is clipped by .table-responsive, give it dropdownParent: \'body\'.');

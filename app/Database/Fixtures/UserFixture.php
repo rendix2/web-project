@@ -6,6 +6,7 @@ use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Enum\BuiltInRole;
 use Doctrine\Common\DataFixtures\FixtureInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\ORM\EntityNotFoundException;
@@ -41,7 +42,7 @@ class UserFixture implements FixtureInterface, OrderedFixtureInterface, Containe
         $adminRoleEntity = $manager->getRepository(RoleEntity::class)
             ->findOneBy(
                 [
-                    'name' => 'Admin',
+                    'name' => BuiltInRole::Admin->value,
                 ]
             );
 

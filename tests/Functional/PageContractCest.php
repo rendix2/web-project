@@ -71,6 +71,7 @@ class PageContractCest
             '/web.user.change-password/' => FunctionalTester::ROLE_ADMIN,
             '/web.user.change-email/' => FunctionalTester::ROLE_ADMIN,
             '/web.user.devices/' => FunctionalTester::ROLE_ADMIN,
+            '/web.user.delete-account/' => FunctionalTester::ROLE_ADMIN,
             '/admin.user.list/' => FunctionalTester::ROLE_ADMIN,
             '/admin.user.create/' => FunctionalTester::ROLE_ADMIN,
             '/admin.user.edit/default/{user}' => FunctionalTester::ROLE_ADMIN,

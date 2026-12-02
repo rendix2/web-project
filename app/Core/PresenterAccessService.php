@@ -3,7 +3,7 @@
 namespace App\Core;
 
 use App\Core\Attribute\RequiresLogin;
-use App\Core\Attribute\RequiresRole;
+use App\Core\Attribute\RequiresPermission;
 use App\Model\Enum\FlashType;
 use Nette\Application\Application;
 use Nette\Application\IPresenter;
@@ -16,7 +16,7 @@ use stdClass;
 /**
  * Wired in `config/services.neon` on Application::onPresenter: hooks into Presenter::$onStartup of every presenter (it runs inside
  * the presenter, before startup(), actions and signals, so it can redirect). It tells why a session ended and reads
- * `#[RequiresLogin]` / `#[RequiresRole]` of the presenter class.
+ * `#[RequiresLogin]` / `#[RequiresPermission]` of the presenter class.
  *
  * @package App\Core
  */
@@ -51,9 +51,9 @@ class PresenterAccessService
         }
 
         $reflection = $presenter::getReflection();
-        $roles = $reflection->getAttributes(RequiresRole::class);
+        $permissions = $reflection->getAttributes(RequiresPermission::class);
 
-        if ($roles === [] && $reflection->getAttributes(RequiresLogin::class) === []) {
+        if ($permissions === [] && $reflection->getAttributes(RequiresLogin::class) === []) {
             return;
         }
 
@@ -63,8 +63,8 @@ class PresenterAccessService
             $presenter->redirect(self::LOGIN, ['backlink' => $presenter->storeRequest()]);
         }
 
-        foreach ($roles as $role) {
-            if (!$presenter->getUser()->isInRole($role->newInstance()->role)) {
+        foreach ($permissions as $permission) {
+            if (!$presenter->getUser()->isAllowed($permission->newInstance()->resource->value)) {
                 $presenter->error('Forbidden', IResponse::S403_Forbidden);
             }
         }

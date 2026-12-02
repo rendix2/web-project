@@ -20,7 +20,7 @@
                         <li class="nav-item"><a class="nav-link" n:href=":Web:User:ChangePassword:default"><i class="fas fa-key"></i> {_web-menu.changePassword}</a></li>
                         <li class="nav-item"><a class="nav-link" n:href=":Web:User:ChangeEmail:default"><i class="fas fa-envelope"></i> {_web-menu.changeEmail}</a></li>
                         <li class="nav-item"><a class="nav-link" n:href=":Web:User:Devices:default"><i class="fas fa-laptop"></i> {_web-menu.devices}</a></li>
-                        {if $user->isInRole('Admin')}
+                        {if $user->isAllowed(\App\Model\Enum\AccessResource::Users->value)}
                             <li class="nav-item"><a class="nav-link" n:href=":Admin:User:List:default"><i class="fas fa-screwdriver-wrench"></i> {_web-menu.admin}</a></li>
                         {/if}
                         <li class="nav-item"><a class="nav-link" n:href=":Web:User:Logout:default"><i class="fas fa-sign-out-alt"></i> {_web-menu.logout}</a></li>

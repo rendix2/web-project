@@ -37,9 +37,10 @@ class WebPagesSmokeCest
         '/web.user.edit/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.change-password/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.change-email/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.delete-account/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.devices/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
 
-        // #[RequiresRole('Admin')] (PresenterAccessService): the login page without a login, 403 without the role Admin
+        // #[RequiresPermission] (PresenterAccessService): the login page without a login, 403 without the permission
         '/admin.user.list/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
         '/admin.user.create/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
         '/admin.user.edit/default/{user}' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],

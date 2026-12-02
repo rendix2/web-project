@@ -2,11 +2,12 @@
 
 namespace App\UI\Admin\Role\Create;
 
-use App\Core\Attribute\RequiresRole;
+use App\Core\Attribute\RequiresPermission;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Mapper\RoleFormMapper;
 use App\Forms\Renderer\IconBootstrapRenderer;
+use App\Model\Enum\AccessResource;
 use App\Model\Enum\FlashType;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
@@ -20,7 +21,7 @@ use Tracy\ILogger;
  *
  * @package App\UI\Admin\Role\Create
  */
-#[RequiresRole('Admin')]
+#[RequiresPermission(AccessResource::Roles)]
 class CreatePresenter extends Presenter
 {
     public function __construct(

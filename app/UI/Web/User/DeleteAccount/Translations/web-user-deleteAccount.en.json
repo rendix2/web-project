@@ -1,0 +1,18 @@
+{
+  "header": "Delete account",
+  "warning": "The account and all its data will be deleted for good. This cannot be undone.",
+  "form": {
+    "currentPassword": {
+      "label": "Current password",
+      "required": "Enter your current password.",
+      "notMatch": "The password is not correct."
+    },
+    "confirm": {
+      "label": "I understand that the account cannot be restored",
+      "required": "Confirm the deletion of the account."
+    },
+    "submit": "Delete account"
+  },
+  "deleted": "Your account was deleted.",
+  "lastAdministrator": "You are the last administrator, your account cannot be deleted."
+}

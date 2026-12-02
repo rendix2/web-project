@@ -37,6 +37,21 @@ class UserPasswordService
         return false;
     }
 
+    /**
+     * After a successful sign in: a hash made with weaker settings than today's is made again. Not a change of the password, so
+     * neither the history nor the time of the change (the caller saves).
+     */
+    public function rehashIfNeeded(UserEntity $user, string $plain) : bool
+    {
+        if (!$this->passwords->needsRehash($user->password)) {
+            return false;
+        }
+
+        $user->password = $this->passwords->hash($plain);
+
+        return true;
+    }
+
     public function apply(UserEntity $user, string $plain) : void
     {
         $hash = $this->passwords->hash($plain);

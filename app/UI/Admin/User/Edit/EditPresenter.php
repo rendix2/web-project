@@ -2,7 +2,7 @@
 
 namespace App\UI\Admin\User\Edit;
 
-use App\Core\Attribute\RequiresRole;
+use App\Core\Attribute\RequiresPermission;
 use App\Core\AutoLoginService;
 use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControlFactory;
@@ -12,6 +12,7 @@ use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\AccessResource;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\UserFacade;
 use Contributte\Datagrid\Datagrid;
@@ -23,7 +24,7 @@ use stdClass;
 use Throwable;
 use Tracy\ILogger;
 
-#[RequiresRole('Admin')]
+#[RequiresPermission(AccessResource::Users)]
 class EditPresenter extends Presenter
 {
     private UserEntity $userEntity;

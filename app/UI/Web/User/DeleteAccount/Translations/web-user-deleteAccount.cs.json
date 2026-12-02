@@ -1,0 +1,18 @@
+{
+  "header": "Zrušení účtu",
+  "warning": "Účet a všechny jeho údaje budou trvale smazány. Tento krok nelze vrátit.",
+  "form": {
+    "currentPassword": {
+      "label": "Současné heslo",
+      "required": "Zadejte současné heslo.",
+      "notMatch": "Heslo není správné."
+    },
+    "confirm": {
+      "label": "Rozumím, že účet nelze obnovit",
+      "required": "Potvrďte zrušení účtu."
+    },
+    "submit": "Zrušit účet"
+  },
+  "deleted": "Váš účet byl smazán.",
+  "lastAdministrator": "Jste poslední správce, váš účet zrušit nelze."
+}

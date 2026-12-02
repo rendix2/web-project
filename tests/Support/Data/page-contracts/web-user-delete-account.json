@@ -1,0 +1,54 @@
+{
+    "title": "",
+    "headings": [
+        "Zrušení účtu"
+    ],
+    "breadcrumb": [],
+    "navigation": [
+        "Úvod",
+        "Profil (TestUsername)",
+        "Upravit údaje",
+        "Změnit heslo",
+        "Změnit e-mail",
+        "Zařízení",
+        "Administrace",
+        "Odhlásit se",
+        "CS",
+        "EN",
+        "SK"
+    ],
+    "forms": [
+        {
+            "id": "frm-deleteForm",
+            "fields": [
+                {
+                    "name": "currentPassword",
+                    "tag": "input",
+                    "type": "password",
+                    "required": true
+                },
+                {
+                    "name": "confirm",
+                    "tag": "input",
+                    "type": "checkbox",
+                    "required": true
+                }
+            ],
+            "labels": [
+                "Současné heslo",
+                "Rozumím, že účet nelze obnovit",
+                "Rozumím, že účet nelze obnovit"
+            ],
+            "submit": [
+                "Zrušit účet"
+            ]
+        }
+    ],
+    "buttons": [
+        "CS",
+        "EN",
+        "SK",
+        "Zrušit účet"
+    ],
+    "grids": []
+}

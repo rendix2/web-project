@@ -2,11 +2,12 @@
 
 namespace App\UI\Admin\User\List;
 
-use App\Core\Attribute\RequiresRole;
+use App\Core\Attribute\RequiresPermission;
+use App\Model\Enum\AccessResource;
 use Contributte\Datagrid\Datagrid;
 use Nette\Application\UI\Presenter;
 
-#[RequiresRole('Admin')]
+#[RequiresPermission(AccessResource::Users)]
 class ListPresenter extends Presenter
 {
     public function __construct(

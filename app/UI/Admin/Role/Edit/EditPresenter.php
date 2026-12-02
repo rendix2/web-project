@@ -2,12 +2,13 @@
 
 namespace App\UI\Admin\Role\Edit;
 
-use App\Core\Attribute\RequiresRole;
+use App\Core\Attribute\RequiresPermission;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Mapper\RoleFormMapper;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\RoleEntity;
+use App\Model\Enum\AccessResource;
 use App\Model\Enum\FlashType;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -22,7 +23,7 @@ use Tracy\ILogger;
  *
  * @package App\UI\Admin\Role\Edit
  */
-#[RequiresRole('Admin')]
+#[RequiresPermission(AccessResource::Roles)]
 class EditPresenter extends Presenter
 {
     private RoleEntity $roleEntity;

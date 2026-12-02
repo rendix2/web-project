@@ -1,0 +1,54 @@
+<?php declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Model\Entity\MailEntity;
+use App\Model\Entity\UserEntity;
+use App\Model\Facade\AccountDeletionFacade;
+use Tests\Support\IntegrationTester;
+
+class AccountDeletionCest
+{
+    public function theUserDeletesHisAccountWithHisPassword(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('indelete', true, 'Normal');
+        $id = $user->id;
+
+        $mail = new MailEntity();
+        $mail->emailTo = $user->email;
+        $mail->subject = 'subject';
+        $mail->body = 'body';
+        $I->em()->persist($mail);
+        $I->em()->flush();
+
+        $I->login($user->username, IntegrationTester::PASSWORD);
+
+        $I->amOnPage('/web.user.delete-account/');
+        $I->submitForm('#frm-deleteForm', ['currentPassword' => 'wrong password', 'confirm' => '1']);
+        $I->see('Heslo není správné.');
+        $I->assertNotNull($I->reload(UserEntity::class, $id));
+
+        $I->amOnPage('/web.user.delete-account/');
+        $I->submitForm('#frm-deleteForm', ['currentPassword' => IntegrationTester::PASSWORD, 'confirm' => '1']);
+        $I->see('Váš účet byl smazán.');
+
+        $I->assertNull($I->reload(UserEntity::class, $id));
+        $I->assertSame(0, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $mail->emailTo]));
+        $I->seeLoginIsRequired('/web.user.edit/');
+    }
+
+    public function theLastAdministratorStays(IntegrationTester $I) : void
+    {
+        $admin = $I->em()->getRepository(UserEntity::class)->findOneByUsername('TestUsername');
+        $I->assertNotNull($admin);
+        $facade = $I->grabService(AccountDeletionFacade::class);
+
+        $I->assertTrue($facade->isLastAdministrator($admin));
+
+        $second = $I->createUser('indeladmin', true, 'Admin');
+        $I->assertFalse($facade->isLastAdministrator($admin));
+        $I->assertFalse($facade->isLastAdministrator($second));
+
+        $I->assertFalse($facade->isLastAdministrator($I->createUser('indelplain', true, 'Normal')));
+    }
+}

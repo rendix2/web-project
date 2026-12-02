@@ -2,10 +2,14 @@
 
 namespace App\DI;
 
+use App\ConsoleModule\Commands\CleanupCommand;
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
+use App\Core\AccessAuthorizator;
 use App\Core\MailTemplateDirectories;
 use App\Core\PresenterAccessService;
 use App\Core\SessionIdentityService;
+use App\Model\Facade\AccountDeletionFacade;
+use App\Model\Facade\CleanupFacade;
 use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
 use App\Model\Facade\SignedInDevicesFacade;
@@ -45,6 +49,7 @@ class ServicesExtension extends CompilerExtension
         $database = $builder->parameters['database'] ?? null;
         assert(is_array($database) && is_array($database['default'] ?? null));
 
+        $builder->addDefinition($this->prefix('CleanupCommand'), new ServiceDefinition()->setType(CleanupCommand::class));
         $builder->addDefinition($this->prefix('CreateDatabaseCommand'), new ServiceDefinition()->setType(CreateDatabaseCommand::class)->setArguments([$database['default']]));
     }
 
@@ -66,6 +71,9 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('UserPasswordService'), new ServiceDefinition()->setType(UserPasswordService::class));
         $builder->addDefinition($this->prefix('PasswordChangeFacade'), new ServiceDefinition()->setType(PasswordChangeFacade::class));
         $builder->addDefinition($this->prefix('SignedInDevicesFacade'), new ServiceDefinition()->setType(SignedInDevicesFacade::class));
+        $builder->addDefinition($this->prefix('AccessAuthorizator'), new ServiceDefinition()->setType(AccessAuthorizator::class));
+        $builder->addDefinition($this->prefix('AccountDeletionFacade'), new ServiceDefinition()->setType(AccountDeletionFacade::class));
+        $builder->addDefinition($this->prefix('CleanupFacade'), new ServiceDefinition()->setType(CleanupFacade::class));
         $builder->addDefinition($this->prefix('PasswordResetFacade'), new ServiceDefinition()->setType(PasswordResetFacade::class));
     }
 }

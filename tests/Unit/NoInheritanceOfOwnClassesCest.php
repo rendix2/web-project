@@ -8,7 +8,7 @@ use Tests\Support\UnitTester;
  * No inheritance of our own classes (AGENTS.md "Composition, not inheritance"): no `abstract class` in `app/` and no class that
  * extends another class of `App\`. Inheritance leads to a constructor hell (every child repeats the dependencies of its parent) and
  * to the parent's `protected` members that a child uses behind the back of the constructor. What a base class did is a service
- * (constructor-injected), an event listener (`config/services.neon` decorators), an attribute (`#[RequiresRole]`) or a decorator
+ * (constructor-injected), an event listener (`config/services.neon` decorators), an attribute (`#[RequiresPermission]`) or a decorator
  * (`LocaleRouter`). Extending a class of a library (Presenter, Datagrid, Doctrine Type, ...) is fine, the library asks for it.
  */
 class NoInheritanceOfOwnClassesCest

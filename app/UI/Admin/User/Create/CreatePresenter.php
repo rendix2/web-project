@@ -2,7 +2,7 @@
 
 namespace App\UI\Admin\User\Create;
 
-use App\Core\Attribute\RequiresRole;
+use App\Core\Attribute\RequiresPermission;
 use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
@@ -12,6 +12,7 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Enum\AccessResource;
 use App\Model\Enum\FlashType;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
@@ -21,7 +22,7 @@ use Nette\Security\Passwords;
 use stdClass;
 use Tracy\ILogger;
 
-#[RequiresRole('Admin')]
+#[RequiresPermission(AccessResource::Users)]
 class CreatePresenter extends Presenter
 {
     public function __construct(

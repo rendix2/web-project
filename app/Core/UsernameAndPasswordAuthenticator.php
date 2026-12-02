@@ -4,6 +4,7 @@ namespace App\Core;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
+use App\Service\UserPasswordService;
 use App\UI\Web\User\Login\UserLoginAttemptCheckService;
 use Nette\Http\IRequest;
 use Nette\Security\AuthenticationException;
@@ -30,6 +31,7 @@ class UsernameAndPasswordAuthenticator implements Authenticator, IdentityHandler
         private readonly IRequest                     $request,
         private readonly IdentityFactory              $identities,
         private readonly SessionIdentityService       $sessionIdentities,
+        private readonly UserPasswordService          $userPasswords,
     )
     {
     }
@@ -68,6 +70,11 @@ class UsernameAndPasswordAuthenticator implements Authenticator, IdentityHandler
         }
 
         $this->userLoginAttemptCheckService->clearAttempts($username);
+
+        // before the identity is made: it remembers a fingerprint of the hash
+        if ($this->userPasswords->rehashIfNeeded($userEntity, $password)) {
+            $this->em->flush();
+        }
 
         return $this->identities->create($userEntity);
     }

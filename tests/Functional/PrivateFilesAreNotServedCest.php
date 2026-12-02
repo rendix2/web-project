@@ -34,7 +34,7 @@ class PrivateFilesAreNotServedCest
         $I->seeResponseCodeIsBetween(400, 599);
 
         // and the file itself never comes back: its beginning (where the file exists in this checkout) is not in the answer
-        $file = dirname(__DIR__, 2) . '/' . ltrim((string) preg_replace('~^/(?:www/\.\./|%2e%2e/)~', '/', $path), '/');
+        $file = dirname(__DIR__, 2) . '/' . ltrim(preg_replace('~^/(?:www/\.\./|%2e%2e/)~', '/', $path), '/');
 
         if (is_file($file)) {
             $content = trim((string) file_get_contents($file));

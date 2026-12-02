@@ -141,7 +141,7 @@ class MigrationsDownUpCest
 
         $files = glob(dirname(__DIR__, 2) . '/app/Database/Migrations/Version*.php');
 
-        foreach ($files === false ? [] : $files as $file) {
+        foreach ($files as $file) {
             $name = basename($file, '.php');
             $source = (string) file_get_contents($file);
 

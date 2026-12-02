@@ -15,7 +15,7 @@
   ],
   "homepage": "https://github.com/rendix2/web-project",
   "require": {
-    "php": ">= 8.4",
+    "php": ">= 8.5",
     "ext-ctype": "*",
     "ext-curl": "*",
     "ext-fileinfo": "*",
@@ -70,6 +70,7 @@
     "contributte/codeception": "^1.6",
     "contributte/qa": "^0.4",
     "dg/composer-frontline": "^0.2.0",
+    "nette/phpstan-rules": "^1.0",
     "nette/tester": "^2.5",
     "nikic/php-parser": "^5.0",
     "php-parallel-lint/php-parallel-lint": "^1.4",

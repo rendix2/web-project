@@ -17,7 +17,7 @@ class GridSelectDropdownOnBodyCest
 
         $paths = glob(dirname(__DIR__, 2) . '/assets/*.js');
 
-        foreach ($paths === false ? [] : $paths as $path) {
+        foreach ($paths as $path) {
             $content = (string) file_get_contents($path);
 
             foreach (['new SelectpickerPlugin(new TomSelect(Select))', "new SelectpickerPlugin(new TomSelect(Select, {dropdownParent: 'body'}))"] as $index => $call) {

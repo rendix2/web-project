@@ -109,7 +109,7 @@ class MigrationConventionsCest
         $parser = (new ParserFactory())->createForHostVersion();
         $result = [];
 
-        foreach ($files === false ? [] : $files as $file) {
+        foreach ($files as $file) {
             $version = basename($file, '.php');
 
             if ($version < self::CUTOFF) {
@@ -253,7 +253,7 @@ class MigrationConventionsCest
         }
 
         $firstLine = trim(explode("\n", trim($sql))[0]);
-        $statement = strtoupper(trim((string) preg_replace('~^(?:\s+|--[^\n]*\n|/\*.*?\*/)+~s', '', $sql)));
+        $statement = strtoupper(trim(preg_replace('~^(?:\s+|--[^\n]*\n|/\*.*?\*/)+~s', '', $sql)));
 
         if (preg_match('~^(?:INSERT|UPDATE|DELETE|SELECT|WITH)\b~', $statement) === 1) {
             return [];

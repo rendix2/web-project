@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Nette 3.2 web project (fork of `nette/web-project`) with user management: registration, activation, login,
-password reset, e-mail/password change, admin CRUD of users and roles. PHP 8.4+ (Docker image: `php:8.4-apache`).
+password reset, e-mail/password change, admin CRUD of users and roles. PHP 8.5+ (Docker image: `php:8.5-apache`).
 
 ## Environment & Execution
 
@@ -76,7 +76,7 @@ nothing needs `orm:generate-proxies`.
   - `UI/Web/...`, `UI/Admin/...`, `UI/Error/...` - presenters grouped **by feature**: each feature folder holds its
     `*Presenter.php`, `default.latte`, value objects for form data (`LoginValues`, `CreateUserValues`, ...),
     datagrids and a `Translations/` folder. Presenter mapping: `*: App\UI\*\**Presenter` (see `config/common.neon`).
-  - `Admin` presenters extend `UI\Admin\AdminBasePresenter` (requires login, tries the auto-login cookie, needs role `Admin`).
+  - `Admin` presenters carry `#[RequiresRole('Admin')]` (login required, the auto-login cookie is tried first; see "Composition, not inheritance").
   - `Core/` - `UsernameAndPasswordAuthenticator`, `AutoLoginAuthenticator`, `RouterFactory`.
   - `Model/Entity/` - Doctrine entities (`UserEntity`, `RoleEntity`, `User*Entity`, `GeoIpCacheEntity`, `MailEntity`),
     `Model/Repository/`, `Model/Facade/UserFacade` (user use-cases, wrapped in transactions).
@@ -113,7 +113,7 @@ nothing needs `orm:generate-proxies`.
 - **Mail:** dev mails are written to `temp/.../mails` by `FileMailer` (`config/env/dev.neon`); templates via Contributte Mailing.
 
 ### Coding conventions
-- **Public pages extend `UI\Web\WebPresenter`** (navigation of `UI/Web/@layout.latte`), admin pages `AdminBasePresenter`; both come from `UI\LocalizedPresenter`, whose persistent `locale` keeps the language in every link. A new public page is linked in the navigation when a visitor should find it.
+- **Composition, not inheritance:** no `abstract class` and no class extending another class of `App\` (`tests/Unit/NoInheritanceOfOwnClassesCest`): a base class means a constructor hell (every child repeats the parent's dependencies) and `protected` members used behind the constructor's back. Every presenter extends only `Nette\Application\UI\Presenter`. What a base presenter did is done by: `#[RequiresRole('Admin')]` on the presenter class (`Core/PresenterAccessService`, 401 / 403, on `Application::onPresenter`), `Core/AutoLoginService::tryLogin()` (`Application::onRequest`: "stay logged in", an outdated session becomes the login page, which says why), `UI/TemplateVariablesService` (`currentLocale`, `signedInUser` for every template, `TemplateFactory::onCreate`) and `Core/LocaleRouter` (keeps `?locale=` in every built URL; the router service is its decorator). The listeners are wired in `config/services.neon` (`decorator:`), so the test container has them too. A public page is linked in the navigation of `UI/Web/@layout.latte` when a visitor should find it.
 - **Rate limited public forms** use `Service\FormAttemptService` with a case of `Model\Enum\FormAttemptType` (registration 5 / hour / IP plus the honeypot `homepage`, new activation e-mail 3 / 15 min / IP and e-mail). `CleanupTestData` removes the attempts of the e-mails of a test's users; a cleanup of expired activations would end the possibility to resend them.
 - **A new activation e-mail** (`Web:User:ResendActivation`, `UserFacade::resendActivation()`) is only for an account with a waiting activation; an account an administrator saved as active or deactivated loses it (`UserEntity::forgetActivationDecidedByAdmin()`).
 - **Forms are Bootstrap 5 since the start of the container** (`App\DI\ServicesExtension::afterCompile`): no presenter calls `BootstrapForm::switchBootstrapVersion()`.
@@ -163,7 +163,7 @@ nothing needs `orm:generate-proxies`.
 - **The "stay logged in" cookie is handled in ONE place:** `Core/AutoLoginService::remember()` (login: issue the token, set the cookie) and `::forget()` (logout: revoke the token, delete the cookie). Presenters never touch the cookie or `AutoLoginTokenService` directly.
 
 ### Coding standard (phpcs)
-- `ruleset.xml` = `contributte/qa` (PHP 8.4) adjusted to our style. It is ONE file shared by alfred, web-project and family-tree; the master copy is the one in the root of web-project - change it here and copy it to the other two.
+- `ruleset.xml` = `contributte/qa` (PHP 8.5) adjusted to our style. It is ONE file shared by alfred, web-project and family-tree; the master copy is the one in the root of web-project - change it here and copy it to the other two.
 - `make qa` (= `composer qa`: `parallel-lint app tests` + `phpcs --standard=ruleset.xml app tests`) must be clean (0 errors, 0 warnings); CI runs it (job `checks`, step "Coding standard"). `make cs-fix` (= `composer cs-fix`, phpcbf) fixes what it can, the rest is fixed by hand. Run both in the container: `docker compose exec web-project-web make qa`.
 - The style: 4 spaces, never tabs; the first line of every PHP file is exactly `<?php declare(strict_types=1);`; a space before the colon of a return type (`) : void`); the `{` of a class on its own line, no empty line after it and none before the closing `}`.
 - Method names are strict camelCase, no two capitals in a row (`everyCardHasTheSameCornersAndShadow`, not `...AndAShadow`; `Xpath`, not `XPath`): rename the method. Only a method that overrides a library API and cannot be renamed (Doctrine `Type::convertToPHPValue()`, `getSQLDeclaration()`, `requiresSQLCommentHint()`) gets `// phpcs:ignore Generic.NamingConventions.CamelCapsFunctionName` on the line above it.

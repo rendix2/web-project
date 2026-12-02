@@ -9,15 +9,15 @@ use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use App\Service\GeoIpService;
-use App\UI\Web\WebPresenter;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
+use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use Nette\Security\AuthenticationException;
 use stdClass;
 use Tracy\ILogger;
 
-class LoginPresenter extends WebPresenter
+class LoginPresenter extends Presenter
 {
     public function __construct(
         private readonly Translator                       $translator,
@@ -29,6 +29,22 @@ class LoginPresenter extends WebPresenter
     )
     {
         parent::__construct();
+    }
+
+    public function startup() : void
+    {
+        parent::startup();
+
+        // a session that ended because its password changed lands here (AutoLoginService::tryLogin()): the reason is told once
+        if ($this->autoLoginService->pullPasswordChangedNotice()) {
+            $flash = new stdClass();
+            $flash->place = 'general';
+            $flash->type = 'warning';
+            $flash->message = $this->translator->translate('web-menu.signedOutPasswordChanged');
+
+            $this->flashMessage($flash);
+            $this->redirect('default');
+        }
     }
 
     public function renderDefault() : void

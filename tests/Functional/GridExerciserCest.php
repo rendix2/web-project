@@ -113,8 +113,7 @@ class GridExerciserCest
         $files = [];
 
         foreach ([$root . '/exception.log', $root . '/error.log', $root . '/*/exception.log', $root . '/*/error.log'] as $pattern) {
-            $found = glob($pattern);
-            $files = [...$files, ...($found === false ? [] : $found)];
+            $files = [...$files, ...glob($pattern)];
         }
 
         foreach ($files as $file) {

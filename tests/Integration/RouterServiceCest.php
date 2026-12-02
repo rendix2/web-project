@@ -2,8 +2,8 @@
 
 namespace Tests\Integration;
 
+use App\Core\LocaleRouter;
 use App\Core\RouterFactory;
-use Nette\Application\Routers\RouteList;
 use Nette\Http\Request;
 use Nette\Http\UrlScript;
 use Nette\Routing\Router;
@@ -20,8 +20,7 @@ class RouterServiceCest
     {
         $router = $I->grabService(Router::class);
 
-        $I->assertInstanceOf(RouteList::class, $router);
-        $I->assertCount(count((new RouterFactory())->create()->getRouters()), $router->getRouters());
+        $I->assertInstanceOf(LocaleRouter::class, $router);
         $I->assertInstanceOf(RouterFactory::class, $I->grabService(RouterFactory::class));
     }
 

@@ -2,13 +2,14 @@
 
 namespace App\UI\Admin\Role\Edit;
 
+use App\Core\Attribute\RequiresRole;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Mapper\RoleFormMapper;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\RoleEntity;
-use App\UI\Admin\AdminBasePresenter;
 use Nette\Application\UI\Form;
+use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use stdClass;
@@ -20,7 +21,8 @@ use Tracy\ILogger;
  *
  * @package App\UI\Admin\Role\Edit
  */
-class EditPresenter extends AdminBasePresenter
+#[RequiresRole('Admin')]
+class EditPresenter extends Presenter
 {
     private RoleEntity $roleEntity;
 

@@ -7,7 +7,7 @@
 # schema drop/recreate: `/.docker-production-build` below is a marker file the Makefile refuses to
 # run those targets against (see the "production safety" section of the Makefile).
 
-FROM php:8.4-apache AS php-base
+FROM php:8.5-apache AS php-base
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git \
@@ -22,7 +22,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         pdo \
         pdo_pgsql \
         zip \
-        opcache \
         bcmath \
         intl \
     && rm -rf /var/lib/apt/lists/*

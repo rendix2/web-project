@@ -147,7 +147,7 @@ final class DatagridPage
             static function (Crawler $row) use ($column) : string {
                 $cell = $row->filterXPath('.//td[contains(concat(" ", normalize-space(@class), " "), " col-' . $column . ' ")]');
 
-                return $cell->count() === 0 ? '' : trim((string) preg_replace('~\s+~u', ' ', $cell->text()));
+                return $cell->count() === 0 ? '' : trim(preg_replace('~\s+~u', ' ', $cell->text()));
             },
         );
     }
@@ -227,7 +227,7 @@ final class DatagridPage
     public function summary(string $grid) : array
     {
         $cells = $this->grid($grid)->filterXPath('.//tr[contains(@class, "datagrid-row-columns-summary")]/td')->each(
-            fn (Crawler $td) : array => [$this->columnKey($td), trim((string) preg_replace('~\s+~u', ' ', $td->text()))],
+            fn (Crawler $td) : array => [$this->columnKey($td), trim(preg_replace('~\s+~u', ' ', $td->text()))],
         );
 
         $summary = [];

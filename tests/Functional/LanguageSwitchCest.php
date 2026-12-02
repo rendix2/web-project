@@ -6,7 +6,7 @@ use Codeception\Util\Locator;
 use Tests\Support\FunctionalTester;
 
 /**
- * The language switcher of the navigation: the chosen language stays in every next link (UI\LocalizedPresenter).
+ * The language switcher of the navigation: the chosen language stays in every next link (App\Core\LocaleRouter).
  */
 class LanguageSwitchCest
 {

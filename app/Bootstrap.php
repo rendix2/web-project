@@ -2,7 +2,6 @@
 
 namespace App;
 
-use App\Core\AutoLoginService;
 use Contributte\Console\Application as ConsoleApplication;
 use Nette\Application\Application as WebApplication;
 use Nette\Bootstrap\Configurator;
@@ -108,11 +107,6 @@ final class Bootstrap
     {
         $container = $this->boot('web')->createContainer();
         $application = $container->getByType(WebApplication::class);
-
-        // "Zůstat přihlášen" (viz LoginPresenter/AutoLoginService) musí platit na CELÉ veřejné
-        // straně webu, ne jen v Adminu (ten má vlastní kontrolu v AdminBasePresenter::startup()) -
-        // onPresenter se spustí pro každý request, hned po vytvoření presenteru, před jeho run().
-        $application->onPresenter[] = [$container->getByType(AutoLoginService::class), 'tryLogin'];
 
         $application->run();
     }

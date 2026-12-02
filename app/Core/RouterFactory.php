@@ -4,13 +4,21 @@ namespace App\Core;
 
 use Nette\Application\Routers\Route;
 use Nette\Application\Routers\RouteList;
+use Nette\Http\IRequest;
+use Nette\Routing\Router;
 
 /**
  * A normal service (config/services.neon `routerFactory`), the router service is `@routerFactory::create()`.
  */
 final class RouterFactory
 {
-    public function create() : RouteList
+    public function __construct(
+        private readonly IRequest $httpRequest,
+    )
+    {
+    }
+
+    public function create() : Router
     {
         $router = new RouteList();
 
@@ -32,6 +40,6 @@ final class RouterFactory
 
         $router->addRoute('<presenter>/<action>', 'Web:Home:default');
 
-        return $router;
+        return new LocaleRouter($router, $this->httpRequest);
     }
 }

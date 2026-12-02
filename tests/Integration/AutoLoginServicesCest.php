@@ -3,17 +3,15 @@
 namespace Tests\Integration;
 
 use App\Core\AutoLoginAuthenticator;
-use App\Core\AutoLoginService;
 use App\Core\AutoLoginTokenService;
 use App\Model\Entity\UserAutoLoginEntity;
 use DateTimeImmutable;
-use Nette\Application\Application;
 use Nette\Security\AuthenticationException;
 use Tests\Support\IntegrationTester;
 
 /**
  * "Stay logged in": the tokens (only their hash is stored, an expired one is gone, a used one is replaced), the authenticator of
- * the cookie and AutoLoginService::tryLogin() - the hook of every request (Bootstrap->runWebApplication()).
+ * the cookie and AutoLoginService::tryLogin() - the hook of every request (Application::onRequest, config/services.neon).
  */
 class AutoLoginServicesCest
 {
@@ -77,9 +75,6 @@ class AutoLoginServicesCest
     {
         $user = $I->createUser('intrylogin');
         $token = $I->grabService(AutoLoginTokenService::class)->issue($user, '127.0.0.1', null, null);
-
-        $application = $I->grabService(Application::class);
-        $application->onPresenter[] = [$I->grabService(AutoLoginService::class), 'tryLogin'];
 
         $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, 'not-a-token');
         $I->amOnPage('/web.user.login/');

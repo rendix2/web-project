@@ -2,6 +2,8 @@
 
 namespace App\UI\Admin\User\Edit;
 
+use App\Core\Attribute\RequiresRole;
+use App\Core\AutoLoginService;
 use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
@@ -11,16 +13,17 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEntity;
 use App\Model\Facade\UserFacade;
-use App\UI\Admin\AdminBasePresenter;
 use Contributte\Datagrid\Datagrid;
 use Nette\Application\UI\Form;
+use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use stdClass;
 use Throwable;
 use Tracy\ILogger;
 
-class EditPresenter extends AdminBasePresenter
+#[RequiresRole('Admin')]
+class EditPresenter extends Presenter
 {
     private UserEntity $userEntity;
 
@@ -35,6 +38,7 @@ class EditPresenter extends AdminBasePresenter
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly UserFacade                 $userFacade,
         private readonly UserFormMapper             $userFormMapper,
+        private readonly AutoLoginService           $autoLoginService,
         private readonly ILogger                    $logger,
     )
     {

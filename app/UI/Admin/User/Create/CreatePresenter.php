@@ -2,6 +2,7 @@
 
 namespace App\UI\Admin\User\Create;
 
+use App\Core\Attribute\RequiresRole;
 use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
@@ -11,15 +12,16 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserPasswordEntity;
-use App\UI\Admin\AdminBasePresenter;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
+use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
 use stdClass;
 use Tracy\ILogger;
 
-class CreatePresenter extends AdminBasePresenter
+#[RequiresRole('Admin')]
+class CreatePresenter extends Presenter
 {
     public function __construct(
         private readonly Translator                 $translator,

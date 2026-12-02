@@ -7,8 +7,8 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Facade\UserFacade;
 use App\Service\FormAttemptService;
-use App\UI\Web\WebPresenter;
 use Nette\Application\UI\Form;
+use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use stdClass;
 use Throwable;
@@ -18,7 +18,7 @@ use Tracy\ILogger;
  * Sends the activation e-mail again. The answer never tells whether the e-mail has an account (the same message for an
  * unknown address, an active account, a blocked sender and a failed send), the number of requests is limited.
  */
-class ResendActivationPresenter extends WebPresenter
+class ResendActivationPresenter extends Presenter
 {
     public function __construct(
         private readonly Translator         $translator,

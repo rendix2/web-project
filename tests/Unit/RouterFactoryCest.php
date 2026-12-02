@@ -39,15 +39,31 @@ class RouterFactoryCest
 
     public function anIdThatIsNoNumberAndNoUuidIsNotMatched(UnitTester $I) : void
     {
-        $I->assertNull((new RouterFactory())->create()->match($this->request('admin.user.edit/default/abc')));
+        $I->assertNull($this->factory()->create()->match($this->request('admin.user.edit/default/abc')));
     }
 
     public function aLinkIsBuiltBackToTheSameUrl(UnitTester $I) : void
     {
-        $router = (new RouterFactory())->create();
+        $router = $this->factory()->create();
         $url = $router->constructUrl(['presenter' => 'Admin:User:Edit', 'action' => 'default', 'id' => 12], new UrlScript(self::BASE, '/'));
 
         $I->assertSame(self::BASE . 'admin.user.edit/default/12', $url);
+    }
+
+    public function theLanguageOfThePageStaysInTheBuiltLinks(UnitTester $I) : void
+    {
+        $router = $this->factory('?locale=en')->create();
+        $params = ['presenter' => 'Web:User:Login', 'action' => 'default'];
+
+        $I->assertSame(self::BASE . 'web.user.login/?locale=en', $router->constructUrl($params, new UrlScript(self::BASE, '/')));
+        $I->assertSame(self::BASE . 'web.user.login/?locale=sk', $router->constructUrl($params + ['locale' => 'sk'], new UrlScript(self::BASE, '/')));
+    }
+
+    public function aPageWithoutLanguageBuildsLinksWithoutIt(UnitTester $I) : void
+    {
+        $url = $this->factory()->create()->constructUrl(['presenter' => 'Web:User:Login', 'action' => 'default'], new UrlScript(self::BASE, '/'));
+
+        $I->assertSame(self::BASE . 'web.user.login/', $url);
     }
 
     /**
@@ -55,7 +71,12 @@ class RouterFactoryCest
      */
     private function match(string $path) : ?array
     {
-        return (new RouterFactory())->create()->match($this->request($path));
+        return $this->factory()->create()->match($this->request($path));
+    }
+
+    private function factory(string $query = '') : RouterFactory
+    {
+        return new RouterFactory(new Request(new UrlScript(self::BASE . $query, '/')));
     }
 
     private function request(string $path) : Request

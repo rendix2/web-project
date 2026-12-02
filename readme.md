@@ -4,7 +4,7 @@ Web Project
 Nette 3.2 application with user management: registration, activation, login ("stay logged in"), password reset, change of
 e-mail and password, administration of users and roles. A fork of `nette/web-project`.
 
-PHP 8.4+, PostgreSQL 17, Redis, Doctrine ORM, Latte, Bootstrap 5, Vite. Everything runs in Docker.
+PHP 8.5+, PostgreSQL 17, Redis, Doctrine ORM, Latte, Bootstrap 5, Vite. Everything runs in Docker.
 
 
 Start

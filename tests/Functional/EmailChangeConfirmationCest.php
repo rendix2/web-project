@@ -249,7 +249,6 @@ class EmailChangeConfirmationCest
     private function sentMail(string $email) : string
     {
         $files = glob(dirname(__DIR__, 2) . '/temp/web/mails/*');
-        $files = $files === false ? [] : $files;
         usort($files, static function (string $a, string $b) : int {
             $byTime = filemtime($b) <=> filemtime($a);
 

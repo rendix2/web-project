@@ -6,10 +6,10 @@ use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
-use App\UI\Web\WebPresenter;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
+use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use stdClass;
@@ -20,7 +20,7 @@ use Tracy\ILogger;
  *
  * @package App\UI\Web\User\Edit
  */
-class EditPresenter extends WebPresenter
+class EditPresenter extends Presenter
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,

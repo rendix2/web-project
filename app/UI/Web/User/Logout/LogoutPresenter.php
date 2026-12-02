@@ -3,11 +3,11 @@
 namespace App\UI\Web\User\Logout;
 
 use App\Core\AutoLoginService;
-use App\UI\Web\WebPresenter;
+use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use stdClass;
 
-class LogoutPresenter extends WebPresenter
+class LogoutPresenter extends Presenter
 {
     public function __construct(
         private readonly Translator       $translator,

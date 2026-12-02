@@ -11,14 +11,14 @@ use App\Forms\UsernameFormControlFactory;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Facade\UserFacade;
 use App\Service\FormAttemptService;
-use App\UI\Web\WebPresenter;
 use Contributte\Translation\Translator;
 use Nette\Application\UI\Form;
+use Nette\Application\UI\Presenter;
 use stdClass;
 use Throwable;
 use Tracy\ILogger;
 
-class RegistrationPresenter extends WebPresenter
+class RegistrationPresenter extends Presenter
 {
     public function __construct(
         private readonly Translator                 $translator,

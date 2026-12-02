@@ -73,7 +73,7 @@ final class PageContract
 
     private function normalize(string $text) : string
     {
-        return trim((string) preg_replace('~\s+~u', ' ', $text));
+        return trim(preg_replace('~\s+~u', ' ', $text));
     }
 
     /**

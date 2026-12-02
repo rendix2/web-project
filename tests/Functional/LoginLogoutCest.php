@@ -39,7 +39,7 @@ class LoginLogoutCest
 
         // Simulate closing and reopening the browser: the session cookie is gone, only the
         // persistent autoLogin cookie survives - exactly what AutoLoginService::tryLogin (wired
-        // onto Application::onPresenter in Bootstrap::runWebApplication()) is meant to handle.
+        // onto Application::onRequest in config/services.neon) is meant to handle.
         $I->resetCookie('PHPSESSID');
 
         $I->amOnPage('/web.user.login/');

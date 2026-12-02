@@ -2,15 +2,17 @@
 
 namespace App\UI\Admin\Role\List;
 
-use App\UI\Admin\AdminBasePresenter;
+use App\Core\Attribute\RequiresRole;
 use Contributte\Datagrid\Datagrid;
+use Nette\Application\UI\Presenter;
 
 /**
  * class ListPresenter
  *
  * @package App\UI\Admin\Role\List
  */
-class ListPresenter extends AdminBasePresenter
+#[RequiresRole('Admin')]
+class ListPresenter extends Presenter
 {
     public function __construct(
         private readonly RoleDataGrid         $roleDataGrid,

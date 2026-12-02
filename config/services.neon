@@ -16,6 +16,19 @@ services:
     routerFactory: App\Core\RouterFactory
     router: @routerFactory::create()
 
+# composition instead of base presenter classes: services that hang on the events of the framework
+decorator:
+    Nette\Application\Application:
+        setup:
+            # "stay logged in", ending of an outdated session: before the presenter exists
+            - '$onRequest[]' = [@App\Core\AutoLoginService, tryLogin]
+            # #[RequiresRole] of the presenter
+            - '$onPresenter[]' = [@App\Core\PresenterAccessService, check]
+    Nette\Bridges\ApplicationLatte\TemplateFactory:
+        setup:
+            # the language and the signed in user for the layouts
+            - '$onCreate[]' = [@App\UI\TemplateVariablesService, add]
+
 includes:
     - ext/console.neon
     - ext/guzzle.neon

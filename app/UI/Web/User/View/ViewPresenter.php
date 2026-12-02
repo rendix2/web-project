@@ -4,14 +4,14 @@ namespace App\UI\Web\User\View;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
-use App\UI\Web\WebPresenter;
+use Nette\Application\UI\Presenter;
 
 /**
  * class ViewPresenter
  *
  * @package App\UI\Web\User\View
  */
-class ViewPresenter extends WebPresenter
+class ViewPresenter extends Presenter
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,

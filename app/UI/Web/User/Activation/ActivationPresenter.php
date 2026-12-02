@@ -5,12 +5,12 @@ namespace App\UI\Web\User\Activation;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
-use App\UI\Web\WebPresenter;
 use DateTimeImmutable;
+use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use stdClass;
 
-class ActivationPresenter extends WebPresenter
+class ActivationPresenter extends Presenter
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,

@@ -35,7 +35,7 @@ class WebPagesSmokeCest
         '/web.user.change-password/' => ['anonymous' => 403, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.change-email/' => ['anonymous' => 403, 'User' => self::OK, 'Admin' => self::OK],
 
-        // AdminBasePresenter: 401 without a login, 403 without the role Admin
+        // #[RequiresRole('Admin')] (PresenterAccessService): 401 without a login, 403 without the role Admin
         '/admin.user.list/' => ['anonymous' => 401, 'User' => 403, 'Admin' => self::OK],
         '/admin.user.create/' => ['anonymous' => 401, 'User' => 403, 'Admin' => self::OK],
         '/admin.user.edit/default/{user}' => ['anonymous' => 401, 'User' => 403, 'Admin' => self::OK],

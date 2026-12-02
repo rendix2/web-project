@@ -37,7 +37,7 @@ class PageContractCest
         $I->seePageIsOk($page);
 
         $contract = (new PageContract($I->grabPageSource()))->toArray();
-        $name = trim((string) preg_replace('~[^a-z0-9]+~i', '-', $page), '-');
+        $name = trim(preg_replace('~[^a-z0-9]+~i', '-', $page), '-');
         $file = dirname(__DIR__) . '/Support/Data/page-contracts/' . ($name === '' ? 'home' : $name) . '.json';
         $json = json_encode($contract, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
 

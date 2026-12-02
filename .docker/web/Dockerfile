@@ -1,4 +1,4 @@
-FROM php:8.4-apache
+FROM php:8.5-apache
 
 # update
 RUN apt update
@@ -22,9 +22,7 @@ RUN docker-php-ext-install -j "$(nproc)" pdo_pgsql
 RUN apt install -y libzip-dev
 RUN docker-php-ext-install zip
 
-# Opcache
-RUN docker-php-ext-configure opcache --enable-opcache
-RUN docker-php-ext-install -j "$(nproc)" opcache
+# Opcache: part of PHP itself since 8.5 (nothing to build), configured by opcache.ini below
 
 # google
 RUN docker-php-ext-install -j "$(nproc)" bcmath

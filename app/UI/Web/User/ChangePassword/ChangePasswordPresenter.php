@@ -10,17 +10,17 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
-use App\UI\Web\WebPresenter;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
+use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
 use stdClass;
 use Tracy\ILogger;
 
-class ChangePasswordPresenter extends WebPresenter
+class ChangePasswordPresenter extends Presenter
 {
     public function __construct(
         private readonly EntityManagerDecorator     $em,

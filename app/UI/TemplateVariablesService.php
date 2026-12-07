@@ -35,6 +35,8 @@ class TemplateVariablesService
         $id = $this->user->getId();
 
         $template->currentLocale = $this->translator->getLocale();
+        // |localDate and the other locale aware filters speak the language of the page, not always Czech
+        $template->getLatte()->setLocale($this->translator->getLocale());
         $template->signedInUser = $this->user->isLoggedIn() && is_scalar($id) ? $this->signedInUser($id) : null;
     }
 

@@ -90,9 +90,9 @@ class WebNavigationCest
 
         $I->seeNumberOfElements('[data-password-history] li', 3);
         $I->seeNumberOfElements('[data-password-history-older] li', 2);
-        $I->see('dnes', '[data-password-history] li:first-child');
+        $I->see('právě teď', '[data-password-history] li:first-child');
         $I->see('současné', '[data-password-history] li:first-child');
-        $I->see('včera', '[data-password-history] li:nth-child(2)');
+        $I->see('před dnem', '[data-password-history] li:nth-child(2)');
         $I->see('Starší změny (2)');
     }
 

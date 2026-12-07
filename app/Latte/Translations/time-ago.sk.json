@@ -1,0 +1,13 @@
+{
+  "now": "práve teraz",
+  "past.minute": "pred minútou|pred %count% minútami|pred %count% minútami",
+  "past.hour": "pred hodinou|pred %count% hodinami|pred %count% hodinami",
+  "past.day": "pred dňom|pred %count% dňami|pred %count% dňami",
+  "past.month": "pred mesiacom|pred %count% mesiacmi|pred %count% mesiacmi",
+  "past.year": "pred rokom|pred %count% rokmi|pred %count% rokmi",
+  "future.minute": "o minútu|o %count% minúty|o %count% minút",
+  "future.hour": "o hodinu|o %count% hodiny|o %count% hodín",
+  "future.day": "o deň|o %count% dni|o %count% dní",
+  "future.month": "o mesiac|o %count% mesiace|o %count% mesiacov",
+  "future.year": "o rok|o %count% roky|o %count% rokov"
+}

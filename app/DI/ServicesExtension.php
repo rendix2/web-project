@@ -8,6 +8,7 @@ use App\Core\AccessAuthorizator;
 use App\Core\MailTemplateDirectories;
 use App\Core\PresenterAccessService;
 use App\Core\SessionIdentityService;
+use App\Latte\TimeAgoFilter;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\CleanupFacade;
 use App\Model\Facade\PasswordChangeFacade;
@@ -81,5 +82,6 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LinkTokenService'), new ServiceDefinition()->setType(LinkTokenService::class));
         $builder->addDefinition($this->prefix('PendingRequestsService'), new ServiceDefinition()->setType(PendingRequestsService::class));
         $builder->addDefinition($this->prefix('MailLogService'), new ServiceDefinition()->setType(MailLogService::class));
+        $builder->addDefinition($this->prefix('TimeAgoFilter'), new ServiceDefinition()->setType(TimeAgoFilter::class));
     }
 }

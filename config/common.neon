@@ -19,7 +19,9 @@ latte:
     debugger: true
     strictParsing: yes
     strictTypes: true
-    locale: cs_CZ
+    locale: cs_CZ # until the language of the page is known (App\UI\TemplateVariablesService)
+    extensions:
+        - App\Latte\AppExtension
 
 di:
     debugger: true

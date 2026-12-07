@@ -1,0 +1,13 @@
+{
+  "now": "just now",
+  "past.minute": "a minute ago|%count% minutes ago",
+  "past.hour": "an hour ago|%count% hours ago",
+  "past.day": "a day ago|%count% days ago",
+  "past.month": "a month ago|%count% months ago",
+  "past.year": "a year ago|%count% years ago",
+  "future.minute": "in a minute|in %count% minutes",
+  "future.hour": "in an hour|in %count% hours",
+  "future.day": "in a day|in %count% days",
+  "future.month": "in a month|in %count% months",
+  "future.year": "in a year|in %count% years"
+}

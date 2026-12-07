@@ -49,8 +49,8 @@
 
 {define timelineItem}
     <li n:class="timeline-item, $current ? timeline-current">
-        <span class="fw-semibold">{$password->createdAt|localDate: date: 'relative-long'}</span>
-        <span class="text-muted small">{$password->createdAt|localDate: time: 'short'}</span>
+        <span class="fw-semibold">{$password->createdAt|timeAgo}</span>
+        <span class="text-muted small">{$password->createdAt|localDate: date: 'long', time: 'short'}</span>
         <span n:if="$current" class="badge text-bg-success ms-auto">{_web-user-changePassword.password-history.current}</span>
     </li>
 {/define}

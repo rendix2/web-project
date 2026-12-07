@@ -7,6 +7,7 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\MailType;
 use Codeception\Attribute\Group;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
@@ -60,14 +61,15 @@ class EmailChangeConfirmationCest
 
         $toNew = $this->mailTo($I, $newEmail);
         $I->assertNotNull($toNew, 'The confirmation was not sent to the NEW address.');
-        $I->assertStringContainsString('web.user.confirm-email/', $toNew->body);
-        $I->assertDoesNotMatchRegularExpression('~key=[0-9a-f]{64}~', $toNew->body, 'The log of the mails holds a working confirmation token.');
+        $I->assertSame(MailType::EmailChangeConfirm, $toNew->type);
         $I->assertMatchesRegularExpression('~web\.user\.confirm-email/\?userId=' . $user->id . '&(?:amp;)?key=[0-9a-f]{64}~', $this->sentMail($newEmail), 'The mail that was sent holds no link.');
 
         $toOld = $this->mailTo($I, $user->email);
         $I->assertNotNull($toOld, 'The OLD address was not warned.');
-        $I->assertStringContainsString($newEmail, $toOld->body);
-        $I->assertStringNotContainsString('confirm-email', $toOld->body, 'The warning to the old address must not hold the confirmation link.');
+        $I->assertSame(MailType::EmailChangeRequested, $toOld->type);
+        $warning = $this->sentMail($user->email);
+        $I->assertStringContainsString($newEmail, $warning);
+        $I->assertStringNotContainsString('confirm-email', $warning, 'The warning to the old address must not hold the confirmation link.');
     }
 
     public function theTokenIsStoredOnlyAsHash(FunctionalTester $I) : void
@@ -147,6 +149,29 @@ class EmailChangeConfirmationCest
         $I->dontSeeInSource('id="tracy-bs"');
 
         $I->assertSame($user->email, $this->reload($I, $user)->email);
+    }
+
+    public function theCurrentAddressCancelsTheRequestByItsLink(FunctionalTester $I) : void
+    {
+        $user = $this->createUserAndLogin($I, 'eccancel');
+        $newEmail = $this->newEmail($user);
+
+        $this->submitChange($I, $newEmail, self::PASSWORD);
+        $key = $this->keyFromMail($I, $newEmail);
+        $I->assertSame(1, preg_match('~cancel-email-change/\?userId=' . $user->id . '&(?:amp;)?key=([0-9a-f]{64})~', $this->sentMail($user->email), $m), 'The warning has no cancel link.');
+        $url = '/web.user.cancel-email-change/?userId=' . $user->id . '&key=' . ($m[1] ?? '');
+
+        // a mail scanner opens every link: that alone cancels nothing
+        $I->amOnPage($url);
+        $I->seeResponseCodeIs(200);
+        $I->assertNotNull($this->request($I, $user), 'Opening the link cancelled the request.');
+
+        $I->amOnPage($url);
+        $I->submitForm('#frm-cancelForm', []);
+        $I->assertNull($this->request($I, $user), 'The button did not cancel the request.');
+
+        $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
+        $I->assertSame($user->email, $this->reload($I, $user)->email, 'The cancelled request changed the e-mail.');
     }
 
     public function aNewRequestReplacesThePreviousOne(FunctionalTester $I) : void

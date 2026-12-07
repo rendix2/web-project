@@ -31,6 +31,8 @@ class WebPagesSmokeCest
         '/web.user.registration/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.resend-activation/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.forget-password.request/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        // the link of the warning about an e-mail change: opening it changes nothing, whatever the key
+        '/web.user.cancel-email-change/?userId=1&key=none' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
         // the public profile of a user
         '/web.user.view/default/{user}' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
 

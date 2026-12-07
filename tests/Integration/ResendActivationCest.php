@@ -5,6 +5,7 @@ namespace Tests\Integration;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\MailType;
 use App\Model\Facade\UserFacade;
 use App\UI\Admin\User\Edit\EditUserValues;
 use DateTimeImmutable;
@@ -26,14 +27,16 @@ class ResendActivationCest
 
         $activation = $this->activation($I, $user->id);
         $I->assertNotNull($activation);
-        $I->assertNotSame('oldkey', $activation->activationKey);
+        $I->assertNotSame(hash('sha256', 'oldkey' . $user->id), $activation->activationKeyHash);
         $I->assertGreaterThan(new DateTimeImmutable('+23 hours'), $activation->validUntil);
 
         $mails = $I->em()->getRepository(MailEntity::class)->findBy(['emailTo' => $user->email]);
         $I->assertCount(1, $mails);
-        $I->assertStringContainsString($activation->activationKey, $mails[0]->body);
+        $I->assertSame(MailType::ActivationResend, $mails[0]->type);
+        $key = $I->keyFromSentMail($user->email, 'key');
+        $I->assertSame(hash('sha256', $key), $activation->activationKeyHash);
 
-        $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $activation->activationKey);
+        $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $key);
         $activated = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($activated);
         $I->assertTrue($activated->isActive);
@@ -98,7 +101,7 @@ class ResendActivationCest
 
         $activation = new UserActivationEntity();
         $activation->user = $user;
-        $activation->activationKey = 'oldkey';
+        $activation->activationKeyHash = hash('sha256', 'oldkey' . $user->id);
         $activation->validUntil = $validUntil;
         $user->addUserActivationEntity($activation);
 

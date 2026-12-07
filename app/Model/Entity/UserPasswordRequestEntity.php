@@ -11,9 +11,11 @@ use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\Table;
+use Doctrine\ORM\Mapping\UniqueConstraint;
 
 #[Entity()]
 #[Table(name: 'user_password_request')]
+#[UniqueConstraint(name: 'UK__User_password_request__Forget_key_hash', columns: ['forget_key_hash'])]
 class UserPasswordRequestEntity
 {
     #[Id()]
@@ -25,8 +27,8 @@ class UserPasswordRequestEntity
     #[JoinColumn(unique: true, nullable: false, onDelete: 'CASCADE', options: ['comment' => 'User ID'])]
     public UserEntity $user;
 
-    #[Column(type: Types::STRING, length: 1024, options: ['comment' => 'Forget password key'])]
-    public string $forgetKey;
+    #[Column(type: Types::STRING, length: 64, options: ['comment' => 'SHA-256 of the key in the link'])]
+    public string $forgetKeyHash;
 
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, options: ['comment' => 'Key is valid until'])]
     public DateTimeImmutable $validUntil;

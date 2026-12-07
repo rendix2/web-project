@@ -7,6 +7,8 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\PasswordResetLinkState;
+use App\Service\LinkTokenService;
+use App\Service\PendingRequestsService;
 use App\Service\UserPasswordService;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
@@ -22,6 +24,8 @@ class PasswordResetFacade
         private readonly EntityManagerDecorator $em,
         private readonly UserPasswordService    $passwords,
         private readonly AutoLoginTokenService  $tokens,
+        private readonly PendingRequestsService $pendingRequests,
+        private readonly LinkTokenService       $linkTokens,
     )
     {
     }
@@ -33,7 +37,7 @@ class PasswordResetFacade
      */
     public function inspect(string $userId, string $forgetKey) : PasswordResetLinkState
     {
-        $request = $this->em->getRepository(UserPasswordRequestEntity::class)->findOneBy(['forgetKey' => $forgetKey, 'user' => $userId]);
+        $request = $this->em->getRepository(UserPasswordRequestEntity::class)->findOneBy(['forgetKeyHash' => $this->linkTokens->hash($forgetKey), 'user' => $userId]);
 
         if ($request === null) {
             return PasswordResetLinkState::Unknown;
@@ -55,7 +59,7 @@ class PasswordResetFacade
     }
 
     /**
-     * The new password; the requests and every "stay logged in" token of the user are gone.
+     * The new password; the waiting links and every "stay logged in" token of the user are gone.
      *
      * @throws DbalException
      */
@@ -65,7 +69,7 @@ class PasswordResetFacade
             function () use ($user, $plain) : void {
                 $this->passwords->apply($user, $plain);
                 $this->tokens->revokeAll($user);
-                $this->forgetRequests($user);
+                $this->pendingRequests->revoke($user);
 
                 $this->em->persist($user);
             }

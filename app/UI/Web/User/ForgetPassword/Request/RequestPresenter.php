@@ -6,17 +6,18 @@ use App\Core\MailTemplateDirectories;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
-use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\FlashType;
+use App\Model\Enum\MailType;
+use App\Service\LinkTokenService;
+use App\Service\MailLogService;
 use Contributte\Mailing\IMailBuilderFactory;
 use Doctrine\DBAL\Exception as DbalException;
 use Exception;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
-use Nette\Utils\Random;
 use stdClass;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Throwable;
@@ -31,6 +32,8 @@ class RequestPresenter extends Presenter
         private readonly UserPasswordRequestAttemptCheckService $attemptCheckService,
         private readonly ILogger                                $logger,
         private readonly MailTemplateDirectories $mailTemplates,
+        private readonly LinkTokenService                       $linkTokens,
+        private readonly MailLogService                         $mailLog,
     )
     {
         parent::__construct();
@@ -114,7 +117,8 @@ class RequestPresenter extends Presenter
 
         $userPasswordRequestEntity = new UserPasswordRequestEntity();
         $userPasswordRequestEntity->user = $userEntity;
-        $userPasswordRequestEntity->forgetKey = Random::generate(256);
+        $forgetKey = $this->linkTokens->generate();
+        $userPasswordRequestEntity->forgetKeyHash = $this->linkTokens->hash($forgetKey);
 
         $userEntity->addUserPasswordRequestEntity($userPasswordRequestEntity);
 
@@ -151,6 +155,7 @@ class RequestPresenter extends Presenter
         $mail->setParameters(
             [
                 'userEntity' => $userEntity,
+                'forgetKey' => $forgetKey,
             ]
         );
 
@@ -169,13 +174,8 @@ class RequestPresenter extends Presenter
             return false;
         }
 
-        $mailEntity = new MailEntity();
-        $mailEntity->emailTo = $userEntity->email;
-        $mailEntity->body = $mail->getMessage()->getHtmlBody();
-        $mailEntity->subject = (string) $this->translator->translate('web-user-forgetPassword-request.subject');
-
         try {
-            $this->em->persist($mailEntity);
+            $this->mailLog->log($userEntity->email, MailType::PasswordReset, (string) $this->translator->translate('web-user-forgetPassword-request.subject'));
             $this->em->flush();
         } catch (Throwable $exception) {
             // E-mail se v tuhle chvíli už odeslal - selhalo jen uložení do auditního logu mailů,

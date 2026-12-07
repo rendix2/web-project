@@ -2,6 +2,7 @@
 
 namespace App\Model\Entity;
 
+use App\Model\Enum\MailType;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
@@ -27,8 +28,8 @@ class MailEntity
     #[Column(type: Types::STRING, length: 1024, nullable: false, options: ['comment' => 'Subject'])]
     public string $subject;
 
-    #[Column(type: Types::TEXT, nullable: false, options: ['comment' => 'Body'])]
-    public string $body;
+    #[Column(type: Types::STRING, length: 32, enumType: MailType::class, options: ['comment' => 'Type'])]
+    public MailType $type;
 
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, options: ['comment' => 'Created at'])]
     public DateTimeImmutable $createdAt;

@@ -4,10 +4,10 @@ namespace App\Service;
 
 use App\Core\MailTemplateDirectories;
 use App\Database\EntityManagerDecorator;
-use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\MailType;
 use Contributte\Mailing\IMailBuilderFactory;
 use DateTimeImmutable;
 use Exception;
@@ -30,6 +30,9 @@ class UserEmailChangeService
         private readonly IMailBuilderFactory    $mailBuilderFactory,
         private readonly Translator             $translator,
         private readonly MailTemplateDirectories $mailTemplates,
+        private readonly LinkTokenService        $linkTokens,
+        private readonly PendingRequestsService  $pendingRequests,
+        private readonly MailLogService          $mailLog,
     )
     {
     }
@@ -49,19 +52,21 @@ class UserEmailChangeService
             ->getQuery()
             ->execute();
 
-        $token = bin2hex(random_bytes(32));
+        $token = $this->linkTokens->generate();
+        $cancelToken = $this->linkTokens->generate();
 
         $request = new UserEmailChangeRequestEntity();
         $request->user = $user;
         $request->newEmail = $newEmail;
-        $request->tokenHash = hash('sha256', $token);
+        $request->tokenHash = $this->linkTokens->hash($token);
+        $request->cancelTokenHash = $this->linkTokens->hash($cancelToken);
 
         $this->em->persist($request);
         $this->em->flush();
 
         try {
-            $this->send($newEmail, $user, 'confirm', ['userEntity' => $user, 'token' => $token, 'newEmail' => $newEmail]);
-            $this->send($user->email, $user, 'requested', ['userEntity' => $user, 'newEmail' => $newEmail]);
+            $this->send($newEmail, $user, MailType::EmailChangeConfirm, 'confirm', ['userEntity' => $user, 'token' => $token, 'newEmail' => $newEmail]);
+            $this->send($user->email, $user, MailType::EmailChangeRequested, 'requested', ['userEntity' => $user, 'newEmail' => $newEmail, 'cancelToken' => $cancelToken]);
         } catch (Throwable $exception) {
             $this->em->remove($request);
             $this->em->flush();
@@ -76,7 +81,7 @@ class UserEmailChangeService
     public function confirm(string $userId, string $token) : UserEntity
     {
         $request = ctype_digit($userId) && preg_match('~^[0-9a-f]{64}$~', $token) === 1
-            ? $this->em->getRepository(UserEmailChangeRequestEntity::class)->findOneBy(['user' => $userId, 'tokenHash' => hash('sha256', $token)])
+            ? $this->em->getRepository(UserEmailChangeRequestEntity::class)->findOneBy(['user' => $userId, 'tokenHash' => $this->linkTokens->hash($token)])
             : null;
 
         if ($request === null) {
@@ -107,15 +112,36 @@ class UserEmailChangeService
 
         $this->em->remove($request);
         $this->em->flush();
+        // a forgotten password link that waits in the old mailbox must not work any more
+        $this->pendingRequests->revoke($user);
 
         try {
-            $this->send($oldEmail, $user, 'changed', ['userEntity' => $user, 'newEmail' => $newEmail]);
+            $this->send($oldEmail, $user, MailType::EmailChanged, 'changed', ['userEntity' => $user, 'newEmail' => $newEmail]);
         } catch (Throwable $exception) {
             // the e-mail IS changed, only the notice failed
             Debugger::log($exception, ILogger::EXCEPTION);
         }
 
         return $user;
+    }
+
+    /**
+     * The link "it was not me" of the warning sent to the current address; false = no such waiting request.
+     */
+    public function cancel(string $userId, string $cancelToken) : bool
+    {
+        $request = ctype_digit($userId)
+            ? $this->em->getRepository(UserEmailChangeRequestEntity::class)->findOneBy(['user' => $userId, 'cancelTokenHash' => $this->linkTokens->hash($cancelToken)])
+            : null;
+
+        if ($request === null) {
+            return false;
+        }
+
+        $this->em->remove($request);
+        $this->em->flush();
+
+        return true;
     }
 
     private function isTakenByAnother(UserEntity $user, string $email) : bool
@@ -148,7 +174,7 @@ class UserEmailChangeService
     /**
      * @param array<string, mixed> $parameters
      */
-    private function send(string $to, UserEntity $user, string $template, array $parameters) : void
+    private function send(string $to, UserEntity $user, MailType $type, string $template, array $parameters) : void
     {
         if (!$this->translator instanceof LocaleAwareInterface) {
             throw new Exception('Unknown translator without locale');
@@ -163,16 +189,7 @@ class UserEmailChangeService
         $mail->setParameters($parameters);
         $mail->send();
 
-        $body = $mail->getMessage()->getHtmlBody();
-        $token = $parameters['token'] ?? null;
-
-        $mailEntity = new MailEntity();
-        $mailEntity->emailTo = $to;
-        $mailEntity->subject = $subject;
-        // the token of the link is the secret of the request: the log of the mails (a table) must not keep a working one
-        $mailEntity->body = is_string($token) ? str_replace($token, '[token]', $body) : $body;
-
-        $this->em->persist($mailEntity);
+        $this->mailLog->log($to, $type, $subject);
         $this->em->flush();
     }
 

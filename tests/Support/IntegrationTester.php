@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use Codeception\Actor;
 use Nette\Application\BadRequestException;
 use Nette\Security\Passwords;
+use PHPUnit\Framework\Assert;
 
 /**
  * Inherited Methods
@@ -122,5 +123,27 @@ class IntegrationTester extends Actor
     public function em() : EntityManagerDecorator
     {
         return $this->grabService(EntityManagerDecorator::class);
+    }
+
+    /**
+     * The secret of the link in the newest mail to the address, as it was sent (the dev mailer writes every mail to a file,
+     * the database keeps only the hash).
+     */
+    public function keyFromSentMail(string $email, string $parameter) : string
+    {
+        // BootstrapParameters: `mails` in the temp directory of the suite (tests/Integration.suite.yml)
+        $files = glob(dirname(__DIR__, 2) . '/temp/codeception/integration/mails/*');
+        usort($files, static fn (string $a, string $b) : int => [filemtime($b), $b] <=> [filemtime($a), $a]);
+
+        foreach ($files as $file) {
+            $content = (string) file_get_contents($file);
+
+            if (preg_match('~^To:[^\r\n]*' . preg_quote($email, '~') . '~mi', $content) === 1
+                && preg_match('~[?&](?:amp;)?' . $parameter . '=([0-9a-f]{64})~', $content, $match) === 1) {
+                return $match[1];
+            }
+        }
+
+        Assert::fail('No link was sent to ' . $email);
     }
 }

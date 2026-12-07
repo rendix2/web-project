@@ -1,0 +1,7 @@
+{
+  "header": "Zrušení změny e-mailu",
+  "explanation": "E-mail účtu zůstane beze změny. Potom si prosím změňte heslo.",
+  "form.submit": "Zrušit žádost",
+  "success": "Žádost o změnu e-mailu byla zrušena. Změňte si prosím heslo.",
+  "invalid": "Tento odkaz je neplatný nebo žádost už neexistuje."
+}

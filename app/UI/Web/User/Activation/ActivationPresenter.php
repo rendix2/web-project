@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
+use App\Service\LinkTokenService;
 use DateTimeImmutable;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
@@ -16,6 +17,7 @@ class ActivationPresenter extends Presenter
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
+        private readonly LinkTokenService       $linkTokens,
     )
     {
         parent::__construct();
@@ -39,7 +41,7 @@ class ActivationPresenter extends Presenter
             ->getRepository(UserActivationEntity::class)
             ->findOneBy(
                 [
-                    'activationKey' => $key,
+                    'activationKeyHash' => $this->linkTokens->hash($key),
                     'user' => $userEntity,
                 ]
             );

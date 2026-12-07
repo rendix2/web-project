@@ -5,11 +5,14 @@ namespace App\Model\Facade;
 use App\Core\MailTemplateDirectories;
 use App\Database\EntityManagerDecorator;
 use App\Forms\Mapper\UserFormMapper;
-use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Enum\MailType;
+use App\Service\LinkTokenService;
+use App\Service\MailLogService;
+use App\Service\PendingRequestsService;
 use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Web\User\Registration\RegistrationValues;
 use Contributte\Mailing\IMailBuilderFactory;
@@ -17,7 +20,6 @@ use DateTimeImmutable;
 use Exception;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
-use Nette\Utils\Random;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 /**
@@ -34,6 +36,9 @@ class UserFacade
         private readonly IMailBuilderFactory    $mailBuilderFactory,
         private readonly Translator             $translator,
         private readonly MailTemplateDirectories $mailTemplates,
+        private readonly LinkTokenService       $linkTokens,
+        private readonly PendingRequestsService $pendingRequests,
+        private readonly MailLogService         $mailLog,
     )
     {
     }
@@ -41,9 +46,10 @@ class UserFacade
     public function register(RegistrationValues $values) : void
     {
         $registerFunction = function () use ($values) : void {
-            $userEntity = $this->registerInternal($values);
+            $activationKey = $this->linkTokens->generate();
+            $userEntity = $this->registerInternal($values, $activationKey);
 
-            $this->sendRegistrationMail($userEntity);
+            $this->sendRegistrationMail($userEntity, $activationKey, MailType::Registration);
         };
 
         $this->em->wrapInTransaction($registerFunction);
@@ -70,15 +76,14 @@ class UserFacade
                     return;
                 }
 
-                $activation->activationKey = Random::generate(256);
+                $activationKey = $this->linkTokens->generate();
+                $activation->activationKeyHash = $this->linkTokens->hash($activationKey);
                 $activation->validUntil = new DateTimeImmutable('+1 day');
                 $activation->updatedAt = new DateTimeImmutable();
 
                 $this->em->flush();
-                // the collection of the user may have been loaded before: the mail reads the key from it
-                $this->em->refresh($userEntity);
 
-                $this->sendRegistrationMail($userEntity);
+                $this->sendRegistrationMail($userEntity, $activationKey, MailType::ActivationResend);
             }
         );
     }
@@ -139,6 +144,10 @@ class UserFacade
 
                 $userEntity->updatedAt = new DateTimeImmutable();
 
+                if ($emailChanged || $values->password !== '' || !$values->isActive) {
+                    $this->pendingRequests->revoke($userEntity);
+                }
+
                 $this->em->persist($userEntity);
                 $this->em->flush();
 
@@ -153,7 +162,7 @@ class UserFacade
             ->getRepository(UserActivationEntity::class)
             ->findOneBy(
                 [
-                    'activationKey' => $key,
+                    'activationKeyHash' => $this->linkTokens->hash($key),
                     'user' => $userId,
                 ]
             );
@@ -170,7 +179,7 @@ class UserFacade
         $this->em->flush();
     }
 
-    private function registerInternal(RegistrationValues $values) : UserEntity
+    private function registerInternal(RegistrationValues $values, string $activationKey) : UserEntity
     {
         $userEntity = new UserEntity();
         $password = $this->passwords->hash($values->password);
@@ -196,7 +205,7 @@ class UserFacade
 
         $userActivationEntity = new UserActivationEntity();
         $userActivationEntity->user = $userEntity;
-        $userActivationEntity->activationKey = Random::generate(256);
+        $userActivationEntity->activationKeyHash = $this->linkTokens->hash($activationKey);
 
         $userEntity->addUserActivationEntity($userActivationEntity);
 
@@ -206,7 +215,7 @@ class UserFacade
         return $userEntity;
     }
 
-    private function sendRegistrationMail(UserEntity $userEntity) : void
+    private function sendRegistrationMail(UserEntity $userEntity, string $activationKey, MailType $type) : void
     {
         $mail = $this->mailBuilderFactory->create();
 
@@ -227,16 +236,12 @@ class UserFacade
                 'surname' => $userEntity->surname,
                 'username' => $userEntity->username,
                 'userEntity' => $userEntity,
+                'activationKey' => $activationKey,
             ]
         );
 
         $mail->send();
 
-        $mailEntity = new MailEntity();
-        $mailEntity->emailTo = $userEntity->email;
-        $mailEntity->subject = $subject;
-        $mailEntity->body = $mail->getMessage()->getHtmlBody();
-
-        $this->em->persist($mailEntity);
+        $this->mailLog->log($userEntity->email, $type, $subject);
     }
 }

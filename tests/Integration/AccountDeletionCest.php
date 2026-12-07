@@ -4,6 +4,7 @@ namespace Tests\Integration;
 
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\MailType;
 use App\Model\Facade\AccountDeletionFacade;
 use Tests\Support\IntegrationTester;
 
@@ -17,7 +18,7 @@ class AccountDeletionCest
         $mail = new MailEntity();
         $mail->emailTo = $user->email;
         $mail->subject = 'subject';
-        $mail->body = 'body';
+        $mail->type = MailType::Registration;
         $I->em()->persist($mail);
         $I->em()->flush();
 

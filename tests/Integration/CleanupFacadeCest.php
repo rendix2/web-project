@@ -26,14 +26,14 @@ class CleanupFacadeCest
 
         $request = new UserPasswordRequestEntity();
         $request->user = $user;
-        $request->forgetKey = 'cleanup';
+        $request->forgetKeyHash = hash('sha256', 'cleanup' . $user->id);
         $request->validUntil = new DateTimeImmutable('-1 minute');
         $I->em()->persist($request);
 
         // expired a day ago: kept, a new activation e-mail must still be possible
         $activation = new UserActivationEntity();
         $activation->user = $user;
-        $activation->activationKey = 'cleanup';
+        $activation->activationKeyHash = hash('sha256', 'cleanup' . $user->id);
         $activation->validUntil = new DateTimeImmutable('-1 day');
         $I->em()->persist($activation);
         $I->em()->flush();

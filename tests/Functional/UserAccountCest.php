@@ -54,12 +54,13 @@ class UserAccountCest
 
         $activationEntity = new UserActivationEntity();
         $activationEntity->user = $userEntity;
-        $activationEntity->activationKey = 'functional-test-activation-key-' . $tag;
+        $key = 'functional-test-activation-key-' . $tag;
+        $activationEntity->activationKeyHash = hash('sha256', $key);
 
         $em->persist($activationEntity);
         $em->flush();
 
-        $I->amOnPage('/web.user.activation/?userId=' . $userEntity->id . '&key=' . $activationEntity->activationKey);
+        $I->amOnPage('/web.user.activation/?userId=' . $userEntity->id . '&key=' . $key);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->see('byl úspěšně aktivován');

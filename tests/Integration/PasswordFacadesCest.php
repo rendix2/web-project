@@ -47,17 +47,17 @@ class PasswordFacadesCest
 
         $request = new UserPasswordRequestEntity();
         $request->user = $user;
-        $request->forgetKey = 'key-' . $user->id;
+        $request->forgetKeyHash = hash('sha256', 'key-' . $user->id);
         $I->em()->persist($request);
         $I->em()->flush();
 
-        $I->assertSame(PasswordResetLinkState::Valid, $facade->inspect((string) $user->id, $request->forgetKey));
+        $I->assertSame(PasswordResetLinkState::Valid, $facade->inspect((string) $user->id, 'key-' . $user->id));
         $I->assertSame(PasswordResetLinkState::Unknown, $facade->inspect((string) $user->id, 'another key'));
 
         $request->validUntil = new DateTimeImmutable('-1 minute');
         $I->em()->flush();
 
-        $I->assertSame(PasswordResetLinkState::Expired, $facade->inspect((string) $user->id, $request->forgetKey));
+        $I->assertSame(PasswordResetLinkState::Expired, $facade->inspect((string) $user->id, 'key-' . $user->id));
         $I->assertSame(0, $I->em()->getRepository(UserPasswordRequestEntity::class)->count(['user' => $user->id]), 'An expired link kept its request.');
     }
 
@@ -69,7 +69,7 @@ class PasswordFacadesCest
 
         $request = new UserPasswordRequestEntity();
         $request->user = $user;
-        $request->forgetKey = 'key-' . $user->id;
+        $request->forgetKeyHash = hash('sha256', 'key-' . $user->id);
         $I->em()->persist($request);
         $I->em()->flush();
 

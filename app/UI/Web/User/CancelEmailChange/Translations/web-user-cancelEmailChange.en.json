@@ -1,0 +1,7 @@
+{
+  "header": "Cancel the e-mail change",
+  "explanation": "The e-mail of the account stays as it is. Please change your password afterwards.",
+  "form.submit": "Cancel the request",
+  "success": "The request to change the e-mail was cancelled. Please change your password.",
+  "invalid": "This link is invalid or the request no longer exists."
+}

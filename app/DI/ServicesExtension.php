@@ -13,6 +13,9 @@ use App\Model\Facade\CleanupFacade;
 use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
 use App\Model\Facade\SignedInDevicesFacade;
+use App\Service\LinkTokenService;
+use App\Service\MailLogService;
+use App\Service\PendingRequestsService;
 use App\Service\UserPasswordService;
 use App\UI\TemplateVariablesService;
 use App\UI\Web\User\Login\UserLoginAttemptCheckService;
@@ -75,5 +78,8 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('AccountDeletionFacade'), new ServiceDefinition()->setType(AccountDeletionFacade::class));
         $builder->addDefinition($this->prefix('CleanupFacade'), new ServiceDefinition()->setType(CleanupFacade::class));
         $builder->addDefinition($this->prefix('PasswordResetFacade'), new ServiceDefinition()->setType(PasswordResetFacade::class));
+        $builder->addDefinition($this->prefix('LinkTokenService'), new ServiceDefinition()->setType(LinkTokenService::class));
+        $builder->addDefinition($this->prefix('PendingRequestsService'), new ServiceDefinition()->setType(PendingRequestsService::class));
+        $builder->addDefinition($this->prefix('MailLogService'), new ServiceDefinition()->setType(MailLogService::class));
     }
 }

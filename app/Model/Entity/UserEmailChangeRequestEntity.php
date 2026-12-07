@@ -11,13 +11,15 @@ use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\Table;
+use Doctrine\ORM\Mapping\UniqueConstraint;
 
 /**
  * A pending change of the e-mail of an account: the new address is saved to the account only when the link sent to it is opened.
- * One request per user (a new one replaces the previous). The token is stored as its SHA-256 hash.
+ * One request per user (a new one replaces the previous). The tokens are stored as their SHA-256 hashes.
  */
 #[Entity()]
 #[Table(name: 'user_email_change_request')]
+#[UniqueConstraint(name: 'UK__User_email_change_request__Cancel_token_hash', columns: ['cancel_token_hash'])]
 class UserEmailChangeRequestEntity
 {
     public const int LIFETIME_HOURS = 24;
@@ -36,6 +38,9 @@ class UserEmailChangeRequestEntity
 
     #[Column(type: Types::STRING, length: 64, unique: true, options: ['comment' => 'SHA-256 of the token in the link'])]
     public string $tokenHash;
+
+    #[Column(type: Types::STRING, length: 64, options: ['comment' => 'SHA-256 of the token of the cancel link'])]
+    public string $cancelTokenHash;
 
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, options: ['comment' => 'Link is valid until'])]
     public DateTimeImmutable $validUntil;

@@ -24,6 +24,8 @@ di:
 # The Integration suite runs NetteDIModule with debugMode: false (a stable container class), so %debugMode% is false there.
 # A 403 / 404 must still be thrown to the test, not turned into the error page:
 services:
+    # as config/env/dev.neon: the mails of a test are files it can read (the database keeps no body), nothing is sent
+    mail.mailer: Contributte\Mail\Mailer\FileMailer(%mailDir%)
     # without the debug mode Nette sets the error presenters and the option `application: catchExceptions` cannot undo that
     application.application:
         setup:

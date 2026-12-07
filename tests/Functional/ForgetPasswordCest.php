@@ -106,13 +106,14 @@ class ForgetPasswordCest
 
         $requestEntity = new UserPasswordRequestEntity();
         $requestEntity->user = $userEntity;
-        $requestEntity->forgetKey = 'functional-test-key-' . $userEntity->username;
+        $key = 'functional-test-key-' . $userEntity->username;
+        $requestEntity->forgetKeyHash = hash('sha256', $key);
         $requestEntity->validUntil = new DateTimeImmutable('+1 day');
 
         $em->persist($requestEntity);
         $em->flush();
 
-        $I->amOnPage('/web.user.forget-password.change/?userId=' . $userEntity->id . '&forgetKey=' . $requestEntity->forgetKey);
+        $I->amOnPage('/web.user.forget-password.change/?userId=' . $userEntity->id . '&forgetKey=' . $key);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->see('Nastavení nového hesla');
@@ -139,7 +140,8 @@ class ForgetPasswordCest
 
         $requestEntity = new UserPasswordRequestEntity();
         $requestEntity->user = $userEntity;
-        $requestEntity->forgetKey = 'functional-test-expired-key-' . $userEntity->username;
+        $key = 'functional-test-expired-key-' . $userEntity->username;
+        $requestEntity->forgetKeyHash = hash('sha256', $key);
         $requestEntity->validUntil = new DateTimeImmutable('-1 day');
 
         $em->persist($requestEntity);
@@ -148,7 +150,7 @@ class ForgetPasswordCest
         // Debug mode is always on in this project (see AGENTS.md "Known caveats"), so Tracy's
         // bluescreen reports every BadRequestException as HTTP 500 regardless of the code passed
         // to $this->error() - the intended 403 only shows up in the page title/content.
-        $I->amOnPage('/web.user.forget-password.change/?userId=' . $userEntity->id . '&forgetKey=' . $requestEntity->forgetKey);
+        $I->amOnPage('/web.user.forget-password.change/?userId=' . $userEntity->id . '&forgetKey=' . $key);
         $I->seeResponseCodeIs(500);
         $I->see('expirovaný');
     }

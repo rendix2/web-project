@@ -10,6 +10,7 @@ use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
+use App\Service\PendingRequestsService;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
@@ -33,6 +34,7 @@ class UserDataGrid
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly ILogger                    $logger,
+        private readonly PendingRequestsService     $pendingRequests,
     )
     {
         $this->grid = new SecuredDatagrid();
@@ -251,7 +253,9 @@ class UserDataGrid
                 $this->grid->getPresenter()->error('user not found');
             }
 
-            if ($userEntity->email !== $values->email) {
+            $emailChanged = $userEntity->email !== $values->email;
+
+            if ($emailChanged) {
                 $userEmailEntity = new UserEmailEntity();
                 $userEmailEntity->email = $values->email;
                 $userEmailEntity->user = $userEntity;
@@ -277,6 +281,10 @@ class UserDataGrid
             $userEntity->updatedAt = new DateTimeImmutable();
 
             try {
+                if ($emailChanged || !$userEntity->isActive) {
+                    $this->pendingRequests->revoke($userEntity);
+                }
+
                 $this->em->persist($userEntity);
                 $this->em->flush();
 

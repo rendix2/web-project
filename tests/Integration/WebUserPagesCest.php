@@ -12,6 +12,7 @@ use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Enum\MailType;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\IntegrationTester;
@@ -72,7 +73,10 @@ class WebUserPagesCest
         $activation = $em->getRepository(UserActivationEntity::class)->findOneBy(['user' => $user->id]);
         $I->assertNotNull($activation);
 
-        $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $activation->activationKey);
+        $key = $I->keyFromSentMail($tag . '@example.com', 'key');
+        $I->assertSame(hash('sha256', $key), $activation->activationKeyHash);
+
+        $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $key);
         $I->seeResponseCodeIs(200);
         $I->see('byl úspěšně aktivován');
 
@@ -131,14 +135,15 @@ class WebUserPagesCest
 
         $activation = new UserActivationEntity();
         $activation->user = $user;
-        $activation->activationKey = 'expired-key-' . $user->username;
+        $key = 'expired-key-' . $user->username;
+        $activation->activationKeyHash = hash('sha256', $key);
         $activation->validUntil = new DateTimeImmutable('-1 minute');
         $I->em()->persist($activation);
         $I->em()->flush();
 
         $I->seePageIsRefused('/web.user.activation/?userId=' . $user->id . '&key=wrong-key', 404);
-        $I->seePageIsRefused('/web.user.activation/?userId=' . $user->id . '&key=' . $activation->activationKey, 404);
-        $I->seePageIsRefused('/web.user.activation/?userId=0&key=' . $activation->activationKey, 404);
+        $I->seePageIsRefused('/web.user.activation/?userId=' . $user->id . '&key=' . $key, 404);
+        $I->seePageIsRefused('/web.user.activation/?userId=0&key=' . $key, 404);
 
         $reloaded = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($reloaded);
@@ -293,7 +298,7 @@ class WebUserPagesCest
 
         $mails = $I->em()->getRepository(MailEntity::class)->findBy(['emailTo' => $newEmail]);
         $I->assertCount(1, $mails, 'The new address got no link.');
-        $I->assertStringContainsString('[token]', $mails[0]->body, 'The log of the mails holds the token.');
+        $I->assertSame(MailType::EmailChangeConfirm, $mails[0]->type);
         $I->assertSame(1, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $user->email]), 'The old address was not warned.');
     }
 
@@ -439,6 +444,7 @@ class WebUserPagesCest
         $request->user = $owner;
         $request->newEmail = $newEmail;
         $request->tokenHash = hash('sha256', $token);
+        $request->cancelTokenHash = hash('sha256', 'cancel' . $token);
         $request->validUntil = $validUntil;
 
         $em->persist($request);
@@ -451,12 +457,13 @@ class WebUserPagesCest
     {
         $request = new UserPasswordRequestEntity();
         $request->user = $user;
-        $request->forgetKey = 'in-process-key-' . $user->username;
+        $key = 'in-process-key-' . $user->username;
+        $request->forgetKeyHash = hash('sha256', $key);
         $request->validUntil = $validUntil;
 
         $I->em()->persist($request);
         $I->em()->flush();
 
-        return $request->forgetKey;
+        return $key;
     }
 }

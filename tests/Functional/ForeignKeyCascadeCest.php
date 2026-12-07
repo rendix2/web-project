@@ -46,7 +46,7 @@ class ForeignKeyCascadeCest
 
         $activation = new UserActivationEntity();
         $activation->user = $user;
-        $activation->activationKey = $tag;
+        $activation->activationKeyHash = hash('sha256', $tag);
         $user->addUserActivationEntity($activation);
 
         $autoLogin = new UserAutoLoginEntity();
@@ -57,13 +57,14 @@ class ForeignKeyCascadeCest
 
         $passwordRequest = new UserPasswordRequestEntity();
         $passwordRequest->user = $user;
-        $passwordRequest->forgetKey = $tag;
+        $passwordRequest->forgetKeyHash = hash('sha256', $tag);
         $user->addUserPasswordRequestEntity($passwordRequest);
 
         $changeRequest = new UserEmailChangeRequestEntity();
         $changeRequest->user = $user;
         $changeRequest->newEmail = 'new.' . $user->email;
         $changeRequest->tokenHash = hash('sha256', 'change' . $tag);
+        $changeRequest->cancelTokenHash = hash('sha256', 'cancel' . $tag);
 
         $role = new RoleEntity();
         $role->name = $tag;

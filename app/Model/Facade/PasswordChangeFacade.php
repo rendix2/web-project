@@ -5,6 +5,7 @@ namespace App\Model\Facade;
 use App\Core\AutoLoginTokenService;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
+use App\Service\PendingRequestsService;
 use App\Service\UserPasswordService;
 use Doctrine\DBAL\Exception as DbalException;
 
@@ -19,6 +20,7 @@ class PasswordChangeFacade
         private readonly EntityManagerDecorator $em,
         private readonly UserPasswordService    $passwords,
         private readonly AutoLoginTokenService  $tokens,
+        private readonly PendingRequestsService $pendingRequests,
     )
     {
     }
@@ -34,7 +36,7 @@ class PasswordChangeFacade
     }
 
     /**
-     * The new password, and every "stay logged in" token of the user is gone (the caller issues a new one for this device).
+     * The new password, and every "stay logged in" token and waiting link of the user is gone (the caller issues a new one for this device).
      *
      * @throws DbalException
      */
@@ -44,6 +46,7 @@ class PasswordChangeFacade
             function () use ($user, $plain) : void {
                 $this->passwords->apply($user, $plain);
                 $this->tokens->revokeAll($user);
+                $this->pendingRequests->revoke($user);
 
                 $this->em->persist($user);
             }

@@ -54,5 +54,19 @@
   "roleGrid.role.name": "Rola",
   "roleGrid.role.search": "Hľadať podľa názvu roly",
   "roleGrid.role.added": "Rola bola pridaná",
-  "roleGrid.role.removed": "Rola bola odobraná"
+  "roleGrid.role.removed": "Rola bola odobraná",
+
+  "logins.header": "História prihlásení",
+  "loginGrid.id": "ID",
+  "loginGrid.createdAt": "Kedy",
+  "loginGrid.method.name": "Spôsob",
+  "loginGrid.method.all": "Všetky",
+  "loginGrid.method.password": "Heslom",
+  "loginGrid.method.rememberMe": "Zostať prihlásený",
+  "loginGrid.ipAddress": "IP adresa",
+  "loginGrid.countryCode": "Krajina",
+  "loginGrid.city": "Mesto",
+  "loginGrid.browser": "Prehliadač",
+  "loginGrid.browserVersion": "Verzia",
+  "loginGrid.platform": "Systém"
 }

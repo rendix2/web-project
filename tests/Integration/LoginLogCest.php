@@ -84,6 +84,22 @@ class LoginLogCest
         $I->dontSee('203.0.113.77', 'table');
     }
 
+    public function theUserPageOfTheAdministrationShowsOnlyTheSignInsOfThatUser(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('inuserpage');
+        $other = $I->createUser('inuserpageother');
+        $this->signIn($I, $user, '203.0.113.11', new DateTimeImmutable('2026-01-15 23:30:00 UTC'));
+        $this->signIn($I, $other, '203.0.113.22', new DateTimeImmutable());
+        $I->em()->flush();
+
+        $I->loginAsAdmin();
+        $I->amOnPage('/admin.user.edit/default/' . $user->uuid->toString());
+
+        $I->see('203.0.113.11', '[data-user-logins]');
+        $I->see('16.01.2026 00:30:00', '[data-user-logins]');
+        $I->dontSee('203.0.113.22', '[data-user-logins]');
+    }
+
     private function signIn(IntegrationTester $I, UserEntity $user, string $ipAddress, DateTimeImmutable $createdAt) : void
     {
         $login = new UserLoginEntity();

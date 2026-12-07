@@ -4,7 +4,8 @@
         "TestName TestSurname",
         "Role",
         "Emaily",
-        "Historie hesel"
+        "Historie hesel",
+        "Historie přihlášení"
     ],
     "breadcrumb": [
         "Uživatelé",
@@ -89,6 +90,49 @@
             "headers": [],
             "sortable": [],
             "filters": [],
+            "perPage": [
+                "10",
+                "20",
+                "50",
+                "all"
+            ],
+            "rowActions": [],
+            "hasSummary": false
+        },
+        "loginsGrid": {
+            "columns": [
+                "createdAt",
+                "method",
+                "ipAddress",
+                "countryCode",
+                "city",
+                "browser",
+                "browserVersion",
+                "platform"
+            ],
+            "headers": [
+                "Kdy Skrýt sloupec",
+                "Způsob Skrýt sloupec",
+                "IP adresa Skrýt sloupec",
+                "Země Skrýt sloupec",
+                "Město Skrýt sloupec",
+                "Prohlížeč Skrýt sloupec",
+                "Verze Skrýt sloupec",
+                "Systém Skrýt sloupec"
+            ],
+            "sortable": [
+                "createdAt",
+                "method",
+                "ipAddress",
+                "countryCode",
+                "city",
+                "browser",
+                "browserVersion",
+                "platform"
+            ],
+            "filters": [
+                "method:select"
+            ],
             "perPage": [
                 "10",
                 "20",

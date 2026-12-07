@@ -6,6 +6,7 @@ use App\Model\Entity\UserEntity;
 use App\UI\Admin\LoginHistory\List\LoginHistoryGrid;
 use App\UI\Admin\Role\List\RoleDataGrid as RoleListGrid;
 use App\UI\Admin\User\Edit\EmailDataGrid;
+use App\UI\Admin\User\Edit\LoginGrid;
 use App\UI\Admin\User\Edit\PasswordHistoryGrid;
 use App\UI\Admin\User\Edit\RoleDataGrid as UserRoleGrid;
 use App\UI\Admin\User\List\UserDataGrid;
@@ -31,6 +32,7 @@ class GridServicesCest
             $I->grabService(UserRoleGrid::class)->setUserEntity($user),
             $I->grabService(EmailDataGrid::class)->setUserEntity($user),
             $I->grabService(PasswordHistoryGrid::class)->setUserEntity($user),
+            $I->grabService(LoginGrid::class)->setUserEntity($user),
         ];
 
         foreach ($grids as $service) {

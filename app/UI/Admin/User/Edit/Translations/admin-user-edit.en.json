@@ -54,5 +54,19 @@
   "roleGrid.role.name": "Role",
   "roleGrid.role.search": "Search by Role name",
   "roleGrid.role.added": "Role was added",
-  "roleGrid.role.removed": "Role was removed"
+  "roleGrid.role.removed": "Role was removed",
+
+  "logins.header": "Sign in history",
+  "loginGrid.id": "ID",
+  "loginGrid.createdAt": "When",
+  "loginGrid.method.name": "Method",
+  "loginGrid.method.all": "All",
+  "loginGrid.method.password": "Password",
+  "loginGrid.method.rememberMe": "Stay signed in",
+  "loginGrid.ipAddress": "IP address",
+  "loginGrid.countryCode": "Country",
+  "loginGrid.city": "City",
+  "loginGrid.browser": "Browser",
+  "loginGrid.browserVersion": "Version",
+  "loginGrid.platform": "System"
 }

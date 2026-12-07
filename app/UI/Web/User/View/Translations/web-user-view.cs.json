@@ -1,3 +1,11 @@
 {
-  "header": "Profil"
+  "header": "Profil",
+  "memberSince": "Členem od",
+  "account.header": "Můj účet",
+  "account.email": "E-mail",
+  "account.passwordChanged": "Heslo naposledy změněno",
+  "account.updated": "Údaje naposledy upraveny",
+  "account.never": "Zatím neupraveny",
+  "account.devices": "Zapamatovaná zařízení",
+  "account.lastLogin": "Poslední přihlášení"
 }

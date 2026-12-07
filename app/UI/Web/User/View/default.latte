@@ -9,11 +9,50 @@
 
         <div class="card-body text-center">
             <span class="badge rounded-pill text-bg-light border fs-6">@{$userEntity->username}</span>
+            <p class="mt-3 mb-0 text-muted" data-member-since>
+                {_web-user-view.memberSince} <strong>{$userEntity->createdAt|timeAgo}</strong> ({$userEntity->createdAt|localDate: date: 'long'})
+            </p>
         </div>
     </div>
 
+    <div n:if="$isOwner" class="card account-card border-0 mt-3" data-my-account>
+        <div class="card-header">
+            <h2 class="h6 mb-0 fw-bold"><i class="fas fa-user-lock"></i> {_web-user-view.account.header}</h2>
+        </div>
+        <dl class="list-group list-group-flush mb-0">
+            <div class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                <dt class="fw-normal text-muted">{_web-user-view.account.email}</dt>
+                <dd class="mb-0 fw-semibold text-break">{$userEntity->email}</dd>
+            </div>
+            <div class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                <dt class="fw-normal text-muted">{_web-user-view.account.passwordChanged}</dt>
+                <dd class="mb-0 fw-semibold" title="{$passwordChangedAt|localDate: date: 'long', time: 'short'}">{$passwordChangedAt|timeAgo}</dd>
+            </div>
+            <div class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                <dt class="fw-normal text-muted">{_web-user-view.account.updated}</dt>
+                <dd class="mb-0 fw-semibold">
+                    {if $userEntity->updatedAt === null}{_web-user-view.account.never}{else}{$userEntity->updatedAt|timeAgo}{/if}
+                </dd>
+            </div>
+            <div class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                <dt class="fw-normal text-muted">{_web-user-view.account.devices}</dt>
+                <dd class="mb-0 fw-semibold"><a n:href=":Web:User:Devices:default" data-devices-count>{$deviceCount} <i class="fas fa-arrow-right"></i></a></dd>
+            </div>
+            <div n:if="$lastLogin !== null" class="list-group-item d-flex flex-wrap justify-content-between gap-2" data-last-login>
+                <dt class="fw-normal text-muted">{_web-user-view.account.lastLogin}</dt>
+                <dd class="mb-0 text-end">
+                    <span class="fw-semibold">{$lastLogin->createdAt|timeAgo}</span>
+                    <span class="d-block small text-muted text-break">
+                        {$lastLogin->ipAddress}{if $lastLogin->city !== null && $lastLogin->city !== 'Local'}, {$lastLogin->city} ({$lastLogin->countryCode}){/if}
+                    </span>
+                    <span n:if="$lastLogin->browser !== null" class="d-block small text-muted">{$lastLogin->browser} {$lastLogin->browserVersion}, {$lastLogin->platform}</span>
+                </dd>
+            </div>
+        </dl>
+    </div>
+
     {* the profile is public: the pages of the account only for its owner *}
-    {if $signedInUser !== null && $signedInUser->id === $userEntity->id}
+    {if $isOwner}
         {include '../@accountTabs.latte', active: 'view'}
     {/if}
 </div>

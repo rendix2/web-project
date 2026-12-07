@@ -1,3 +1,11 @@
 {
-  "header": "Profile"
+  "header": "Profile",
+  "memberSince": "Member since",
+  "account.header": "My account",
+  "account.email": "E-mail",
+  "account.passwordChanged": "Password last changed",
+  "account.updated": "Details last updated",
+  "account.never": "Not updated yet",
+  "account.devices": "Remembered devices",
+  "account.lastLogin": "Last sign in"
 }

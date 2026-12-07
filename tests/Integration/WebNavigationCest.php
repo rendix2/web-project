@@ -77,7 +77,7 @@ class WebNavigationCest
         $user = $I->createUser('intimeline');
 
         // saved in a mixed order: the page orders them itself
-        foreach (['-400 days', 'now', '-1 day', '-800 days', '-600 days'] as $when) {
+        foreach (['-400 days', 'now', '-25 hours', '-800 days', '-600 days'] as $when) {
             $password = new UserPasswordEntity();
             $password->user = $user;
             $password->password = $user->password;
@@ -103,7 +103,7 @@ class WebNavigationCest
         $other = $I->createUser('inmailother');
         $user = $I->createUser('inmailline');
 
-        foreach (['-400 days' => 'second', '-800 days' => 'first', '-1 day' => 'third', '-900 days' => 'zeroth'] as $when => $address) {
+        foreach (['-400 days' => 'second', '-800 days' => 'first', '-25 hours' => 'third', '-900 days' => 'zeroth'] as $when => $address) {
             $this->emailInHistory($I, $user, $address . '-' . $user->email, new DateTimeImmutable($when));
         }
 
@@ -121,6 +121,28 @@ class WebNavigationCest
         $I->see('third-' . $user->email, '[data-email-history] li:nth-child(2)');
         $I->see('před dnem', '[data-email-history] li:nth-child(2)');
         $I->dontSee('secret-' . $other->email);
+    }
+
+    public function theProfileShowsTheAccountOnlyToItsOwner(IntegrationTester $I) : void
+    {
+        $owner = $I->createUser('inprofileowner');
+        $other = $I->createUser('inprofileother');
+        $page = '/web.user.view/default/' . $owner->uuid->toString();
+
+        $I->amOnPage($page);
+        $I->see('Členem od', '[data-member-since]');
+        $I->dontSeeElement('[data-my-account]');
+        $I->dontSee($owner->email);
+
+        $I->login($other->username, IntegrationTester::PASSWORD);
+        $I->amOnPage($page);
+        $I->dontSeeElement('[data-my-account]');
+        $I->dontSee($owner->email);
+
+        $I->amOnPage('/web.user.view/default/' . $other->uuid->toString());
+        $I->see($other->email, '[data-my-account]');
+        $I->see('právě teď', '[data-last-login]');
+        $I->see('0', '[data-devices-count]');
     }
 
     public function theEmailPageShowsTheCurrentEmail(IntegrationTester $I) : void

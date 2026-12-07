@@ -4,6 +4,9 @@ namespace App\UI\Web\User\View;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
+use App\Model\Entity\UserLoginEntity;
+use App\Model\Entity\UserPasswordEntity;
+use App\Model\Facade\SignedInDevicesFacade;
 use Nette\Application\UI\Presenter;
 
 /**
@@ -15,6 +18,7 @@ class ViewPresenter extends Presenter
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly SignedInDevicesFacade  $devices,
     )
     {
         parent::__construct();
@@ -34,5 +38,19 @@ class ViewPresenter extends Presenter
         }
 
         $this->getTemplate()->userEntity = $userEntity;
+
+        // the profile is public: what only the owner may see is not even given to the template for anybody else
+        $isOwner = $this->getUser()->isLoggedIn() && (int) $this->getUser()->getId() === $userEntity->id;
+        $this->getTemplate()->isOwner = $isOwner;
+
+        if ($isOwner) {
+            $newest = ['createdAt' => 'DESC', 'id' => 'DESC'];
+            $password = $this->em->getRepository(UserPasswordEntity::class)->findOneBy(['user' => $userEntity], $newest);
+
+            // an account without a history has the password it was created with
+            $this->getTemplate()->passwordChangedAt = $password === null ? $userEntity->createdAt : $password->createdAt;
+            $this->getTemplate()->deviceCount = count($this->devices->devicesOf($userEntity));
+            $this->getTemplate()->lastLogin = $this->em->getRepository(UserLoginEntity::class)->findOneBy(['user' => $userEntity], $newest);
+        }
     }
 }

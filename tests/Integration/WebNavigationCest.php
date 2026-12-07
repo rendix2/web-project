@@ -43,6 +43,40 @@ class WebNavigationCest
         $I->dontSee('Odhlásit se', self::NAVIGATION);
     }
 
+    // Regression (2026-12-07): the navigation did not mark the page that is shown
+    public function thePageThatIsShownIsMarkedInTheNavigation(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('inactive');
+        $I->login($user->username, IntegrationTester::PASSWORD);
+
+        $pages = [
+            '/web.user.edit/' => 'Upravit údaje',
+            '/web.user.change-password/' => 'Změnit heslo',
+            '/web.user.change-email/' => 'Změnit e-mail',
+            '/web.user.view/default/' . $user->uuid->toString() => 'Zobrazit profil',
+        ];
+
+        foreach ($pages as $page => $item) {
+            $I->amOnPage($page);
+            $I->see($item, self::NAVIGATION . ' .dropdown-item.active');
+            $I->seeElement(self::NAVIGATION . ' .dropdown-toggle.active');
+        }
+
+        $I->amOnPage('/web.user.devices/');
+        $I->see('Zařízení', self::NAVIGATION . ' .nav-link.active');
+        $I->dontSeeElement(self::NAVIGATION . ' .dropdown-toggle.active');
+        $I->dontSeeElement(self::NAVIGATION . ' .dropdown-item.active');
+    }
+
+    public function theEmailPageShowsTheCurrentEmail(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('inshowmail');
+        $I->login($user->username, IntegrationTester::PASSWORD);
+
+        $I->amOnPage('/web.user.change-email/');
+        $I->see($user->email, '[data-current-email]');
+    }
+
     public function anAdminHasTheLinkToTheAdministration(IntegrationTester $I) : void
     {
         $I->loginAsAdmin();

@@ -15,6 +15,7 @@ use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
 use App\Model\Facade\SignedInDevicesFacade;
 use App\Service\LinkTokenService;
+use App\Service\LoginLogService;
 use App\Service\MailLogService;
 use App\Service\PendingRequestsService;
 use App\Service\UserPasswordService;
@@ -82,6 +83,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LinkTokenService'), new ServiceDefinition()->setType(LinkTokenService::class));
         $builder->addDefinition($this->prefix('PendingRequestsService'), new ServiceDefinition()->setType(PendingRequestsService::class));
         $builder->addDefinition($this->prefix('MailLogService'), new ServiceDefinition()->setType(MailLogService::class));
+        $builder->addDefinition($this->prefix('LoginLogService'), new ServiceDefinition()->setType(LoginLogService::class));
         $builder->addDefinition($this->prefix('TimeAgoFilter'), new ServiceDefinition()->setType(TimeAgoFilter::class));
     }
 }

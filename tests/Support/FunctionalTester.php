@@ -33,7 +33,7 @@ class FunctionalTester extends Actor
     public const ROLE_USER = 'User';
     public const ROLE_ADMIN = 'Admin';
 
-    private const string PASSWORD = 'Abcdefgh1234!x';
+    public const string PASSWORD = 'Abcdefgh1234!x';
 
     /**
      * Logs in as the role: the admin is the fixture user TestUsername; the plain user is created for the test (role Normal, removed
@@ -105,7 +105,7 @@ class FunctionalTester extends Actor
         $this->assertStringNotContainsString(BadRequestException::class, $source, $what);
     }
 
-    private function createPlainUser() : UserEntity
+    public function createPlainUser() : UserEntity
     {
         $em = $this->grabService(EntityManagerDecorator::class);
         $role = $em->getRepository(RoleEntity::class)->findOneBy(['name' => 'Normal']);

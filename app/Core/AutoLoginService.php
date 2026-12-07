@@ -4,7 +4,9 @@ namespace App\Core;
 
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\LoginMethod;
 use App\Service\BrowserNameService;
+use App\Service\LoginLogService;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\Application;
 use Nette\Application\Request;
@@ -49,6 +51,7 @@ class AutoLoginService
         private readonly IRequest               $httpRequest,
         private readonly IResponse              $httpResponse,
         private readonly Session                $session,
+        private readonly LoginLogService        $loginLog,
     )
     {
     }
@@ -186,6 +189,7 @@ class AutoLoginService
         $entity = $this->tokens->find($cookie);
 
         if ($entity !== null) {
+            $this->loginLog->record($entity->user->id, LoginMethod::RememberMe);
             $this->httpResponse->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $this->tokens->rotate($entity), $this->lifetime());
         }
 

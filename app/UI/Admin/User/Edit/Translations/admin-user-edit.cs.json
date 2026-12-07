@@ -13,7 +13,7 @@
   "form.password.label": "Heslo",
   "form.password.required": "Heslo je povinné",
   "form.password.ruleMinLength": "Heslo musí mít alespoň %minChars% znaků",
-  "form.password.ruleAtLeastNumber": "Heslo musí obsahovat číslicí",
+  "form.password.ruleAtLeastNumber": "Heslo musí obsahovat číslici",
   "form.password.ruleNotStartNumber": "Heslo nesmí začínat číslicí",
   "form.password.ruleNotFinishNumber": "Heslo nesmí končit číslicí",
   "form.password.ruleAtLeastLowerChar": "Heslo musí obsahovat malé písmeno",

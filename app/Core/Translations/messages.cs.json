@@ -6,6 +6,6 @@
 
   "operationFailed": "Operace se nezdařila.",
 
-  "Please enter a valid email address." : "Prosím vložte validní emailovou andresu",
+  "Please enter a valid email address." : "Zadejte prosím platnou e-mailovou adresu.",
   "This field is required.": "Tato položka je povinná."
 }

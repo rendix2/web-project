@@ -1,12 +1,17 @@
 {block content}
-    <div class="d-flex justify-content-center mt-1">
-        <div class="card col-3">
-            <div class="card-header">
-                <h1 class="h5 mb-0"><i class="fas fa-envelope"></i> {_web-user-changeEmail.form.header}</h1>
-            </div>
-            <div class="card-body">
-                {control changeEmailForm}
-            </div>
+<div class="account-page">
+    <div class="card account-card border-0">
+        <div class="card-header account-hero">
+            <div class="account-avatar"><i class="fas fa-envelope"></i></div>
+            <h1 class="h4 fw-bold mb-1">{_web-user-changeEmail.form.header}</h1>
+            <p class="mb-0 opacity-75">{_web-user-changeEmail.form.subtitle}</p>
+        </div>
+
+        <div class="card-body">
+            {control changeEmailForm}
         </div>
     </div>
+
+    {include '../@accountTabs.latte', active: 'email'}
+</div>
 {/block}

@@ -1,4 +1,5 @@
 {
+  "form.subtitle": "You confirm the new address by a link in an e-mail",
   "form.header": "Email change",
   "form.submit.name": "Change email",
   "form.submit.success": "We sent a confirmation link to the new address. The e-mail changes when you open it. We sent a warning to your current address.",

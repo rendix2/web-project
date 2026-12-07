@@ -10,5 +10,7 @@
   "login": "Log in",
   "registration": "Sign up",
   "language": "Language",
-  "signedOutPasswordChanged": "You have been signed out because the password of the account has changed. Please log in with the new password."
+  "signedOutPasswordChanged": "You have been signed out because the password of the account has changed. Please log in with the new password.",
+  "showProfile": "Show profile",
+  "toggle": "Menu"
 }

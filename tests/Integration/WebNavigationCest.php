@@ -32,7 +32,7 @@ class WebNavigationCest
 
         $I->dontSee('Administrace', self::NAVIGATION);
 
-        foreach (['Profil' => '/web.user.view/', 'Upravit údaje' => '/web.user.edit/', 'Změnit heslo' => '/web.user.change-password/', 'Změnit e-mail' => '/web.user.change-email/'] as $link => $url) {
+        foreach (['Zobrazit profil' => '/web.user.view/', 'Upravit údaje' => '/web.user.edit/', 'Změnit heslo' => '/web.user.change-password/', 'Změnit e-mail' => '/web.user.change-email/'] as $link => $url) {
             $I->click($link, self::NAVIGATION);
             $I->seeResponseCodeIs(200);
             $I->seeInCurrentUrl($url);

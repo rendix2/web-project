@@ -1,4 +1,5 @@
 {
+  "form.subtitle": "Novou adresu potvrdíte odkazem z e-mailu",
   "form.header": "Změna emailu",
   "form.submit.name": "Změnit email",
   "form.submit.success": "Na novou adresu jsme poslali odkaz pro potvrzení. E-mail se změní, až ho otevřete. Na současnou adresu jsme poslali upozornění.",

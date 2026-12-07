@@ -113,6 +113,72 @@ body {
     }
 }
 
+/* A wide grid scrolls inside itself, the page does not get wider than the window. `position: relative` is needed too, without it
+   the absolutely positioned parts of the grid still widen the page. Measured by tests/Acceptance/MobileLayoutCest. */
+@media (max-width: 991.98px) {
+    .datagrid {
+        position: relative;
+        overflow-x: auto;
+    }
+}
+
+/* The pages of the own account (profile, details, password, e-mail): one centred column, a coloured head with an avatar.
+   Corners and shadow stay those of every `.card`. */
+.account-page {
+    width: 100%;
+    max-width: 34rem;
+    margin: 2rem auto;
+}
+
+.account-card {
+    overflow: hidden;
+    text-align: left;
+}
+
+.account-card .account-hero {
+    padding: 2rem 1.5rem 1.5rem;
+    border: 0;
+    color: #fff;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(135deg, #0d6efd 0%, #6610f2 55%, #d63384 100%);
+}
+
+.account-avatar {
+    order: -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 5rem;
+    height: 5rem;
+    margin: 0 auto 1rem;
+    border: 3px solid rgba(255, 255, 255, .55);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .18);
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.account-card .card-body {
+    padding: 1.5rem;
+}
+
+.account-card [type="submit"] {
+    width: 100%;
+    margin-top: .5rem;
+}
+
+.account-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.account-tabs .nav-link {
+    font-size: .875rem;
+}
+
 .item-detail-content {
     padding: 1em 0;
 }

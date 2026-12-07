@@ -18,6 +18,7 @@ import {
 } from '../vendor/ublaboo/datagrid/assets/index.ts';
 import { NajaAjax } from '../vendor/ublaboo/datagrid/assets/ajax/index.ts';
 import Select from 'tom-select';
+// the import of the package also starts the data-api of Collapse (the menus fold on a phone)
 import { Dropdown } from 'bootstrap';
 
 // Styles

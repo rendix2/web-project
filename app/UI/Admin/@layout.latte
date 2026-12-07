@@ -15,18 +15,24 @@
 
         <nav id="admin-navigation" class="navbar navbar-expand-lg navbar-light bg-light">
             <div class="container-fluid">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link{if $isUsers} active{/if}" href="{link :Admin:User:List:default}" n:attr="aria-current => $isUsers ? 'page'">
-                            <i class="fas fa-users"></i> {_admin-menu.users}
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link{if $isRoles} active{/if}" href="{link :Admin:Role:List:default}" n:attr="aria-current => $isRoles ? 'page'">
-                            <i class="fas fa-user-tag"></i> {_admin-menu.roles}
-                        </a>
-                    </li>
-                </ul>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#admin-menu" aria-controls="admin-menu" aria-expanded="false" aria-label="{_admin-menu.toggle}">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div id="admin-menu" class="collapse navbar-collapse">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link{if $isUsers} active{/if}" data-menu="admin-first" href="{link :Admin:User:List:default}" n:attr="aria-current => $isUsers ? 'page'">
+                                <i class="fas fa-users"></i> {_admin-menu.users}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{if $isRoles} active{/if}" href="{link :Admin:Role:List:default}" n:attr="aria-current => $isRoles ? 'page'">
+                                <i class="fas fa-user-tag"></i> {_admin-menu.roles}
+                            </a>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </nav>
 

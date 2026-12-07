@@ -1,0 +1,29 @@
+{
+    "title": "",
+    "headings": [
+        "Historie přihlášení"
+    ],
+    "breadcrumb": [],
+    "navigation": [
+        "Úvod",
+        "Profil (TestUsername)",
+        "Zobrazit profil",
+        "Upravit údaje",
+        "Změnit heslo",
+        "Změnit e-mail",
+        "Historie přihlášení",
+        "Zařízení",
+        "Administrace",
+        "Odhlásit se",
+        "CS",
+        "EN",
+        "SK"
+    ],
+    "forms": [],
+    "buttons": [
+        "CS",
+        "EN",
+        "SK"
+    ],
+    "grids": []
+}

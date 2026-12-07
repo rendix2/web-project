@@ -1,0 +1,10 @@
+{
+  "header": "Sign in history",
+  "subtitle": "If you do not recognise a sign in, change your password",
+  "none": "No sign in yet.",
+  "method.password": "Password",
+  "method.rememberMe": "Stay signed in",
+  "pages": "Pages",
+  "newer": "Newer",
+  "older": "Older"
+}

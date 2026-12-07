@@ -2,8 +2,10 @@
 
 namespace Tests\Integration;
 
+use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginEntity;
 use App\Model\Enum\LoginMethod;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -31,5 +33,64 @@ class LoginLogCest
         $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => 'wrong-Password-1']);
 
         $I->assertSame(0, $I->em()->getRepository(UserLoginEntity::class)->count(['user' => $user->id]));
+    }
+
+    public function theHistoryShowsOnlyTheOwnSignInsInPages(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('inhistory');
+        $other = $I->createUser('inhistoryother');
+
+        for ($i = 1; $i <= 24; $i++) {
+            $this->signIn($I, $user, '198.51.100.' . $i, new DateTimeImmutable('-' . $i . ' days -1 hour'));
+        }
+
+        $this->signIn($I, $other, '203.0.113.200', new DateTimeImmutable());
+        $I->em()->flush();
+
+        $I->login($user->username, IntegrationTester::PASSWORD);
+        $I->amOnPage('/web.user.login-history/');
+        // 24 saved + the sign in of the test
+        $I->seeNumberOfElements('[data-login-history] li', 20);
+        $I->see('198.51.100.1', '[data-login-history] li:nth-child(2)');
+        $I->dontSee('203.0.113.200');
+        $I->dontSeeElement('[data-newer]');
+
+        $I->amOnPage('/web.user.login-history/?page=2');
+        $I->seeNumberOfElements('[data-login-history] li', 5);
+        $I->see('198.51.100.24');
+        $I->dontSeeElement('[data-older]');
+    }
+
+    public function theAdministratorFiltersTheSignInsOfEverybody(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('inadminhistory');
+        // given in UTC, shown in the time zone of the application
+        $this->signIn($I, $user, '203.0.113.77', new DateTimeImmutable('2026-01-15 23:30:00 UTC'));
+        $I->em()->flush();
+
+        $I->loginAsAdmin();
+        $I->amOnPage('/admin.login-history.list/?' . http_build_query(['grid-filter' => ['username' => $user->username]]));
+        $I->see('203.0.113.77', 'table');
+        $I->see('16.01.2026 00:30:00', 'table');
+        // the items of the select filter are texts, not translation keys
+        $I->see('Zůstat přihlášen', 'select');
+        $I->dontSee('admin-loginHistory-list.');
+
+        $I->amOnPage('/admin.login-history.list/?' . http_build_query(['grid-filter' => ['ipAddress' => '203.0.113.77', 'method' => 'password']]));
+        $I->see($user->username, 'table');
+
+        // not an address: nothing, not an error of the database
+        $I->amOnPage('/admin.login-history.list/?' . http_build_query(['grid-filter' => ['ipAddress' => '203.0', 'username' => $user->username]]));
+        $I->dontSee('203.0.113.77', 'table');
+    }
+
+    private function signIn(IntegrationTester $I, UserEntity $user, string $ipAddress, DateTimeImmutable $createdAt) : void
+    {
+        $login = new UserLoginEntity();
+        $login->user = $user;
+        $login->method = LoginMethod::Password;
+        $login->ipAddress = $ipAddress;
+        $login->createdAt = $createdAt;
+        $I->em()->persist($login);
     }
 }

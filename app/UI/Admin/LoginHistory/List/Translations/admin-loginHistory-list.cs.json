@@ -1,0 +1,18 @@
+{
+  "title": "Přihlášení",
+  "header": "Historie přihlášení",
+  "id.name": "ID",
+  "createdAt": "Kdy",
+  "user": "Uživatel",
+  "method.name": "Způsob",
+  "method.all": "Všechny",
+  "method.password": "Heslem",
+  "method.rememberMe": "Zůstat přihlášen",
+  "ipAddress": "IP adresa",
+  "countryCode": "Země",
+  "city": "Město",
+  "browser": "Prohlížeč",
+  "browserVersion": "Verze",
+  "platform": "Systém",
+  "userAgent": "User-Agent"
+}

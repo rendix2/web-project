@@ -11,7 +11,7 @@
     <body>
         {var $page = $presenter->getName()}
         {var $isOwnProfile = $page === 'Web:User:View' && $signedInUser !== null && $presenter->getParameter('uuid') === $signedInUser->uuid->toString()}
-        {var $isAccount = $isOwnProfile || in_array($page, ['Web:User:Edit', 'Web:User:ChangePassword', 'Web:User:ChangeEmail', 'Web:User:DeleteAccount'], true)}
+        {var $isAccount = $isOwnProfile || in_array($page, ['Web:User:Edit', 'Web:User:ChangePassword', 'Web:User:ChangeEmail', 'Web:User:LoginHistory', 'Web:User:DeleteAccount'], true)}
 
         <nav id="web-navigation" class="navbar navbar-expand-lg navbar-light bg-light mb-2">
             <div class="container-fluid">
@@ -31,6 +31,7 @@
                                     <li><a n:class="dropdown-item, $page === 'Web:User:Edit' ? active" n:attr="aria-current: $page === 'Web:User:Edit' ? 'page'" data-account="edit" n:href=":Web:User:Edit:default"><i class="fas fa-user-pen"></i> {_web-menu.edit}</a></li>
                                     <li><a n:class="dropdown-item, $page === 'Web:User:ChangePassword' ? active" n:attr="aria-current: $page === 'Web:User:ChangePassword' ? 'page'" data-account="password" n:href=":Web:User:ChangePassword:default"><i class="fas fa-key"></i> {_web-menu.changePassword}</a></li>
                                     <li><a n:class="dropdown-item, $page === 'Web:User:ChangeEmail' ? active" n:attr="aria-current: $page === 'Web:User:ChangeEmail' ? 'page'" data-account="email" n:href=":Web:User:ChangeEmail:default"><i class="fas fa-envelope"></i> {_web-menu.changeEmail}</a></li>
+                                    <li><a n:class="dropdown-item, $page === 'Web:User:LoginHistory' ? active" n:attr="aria-current: $page === 'Web:User:LoginHistory' ? 'page'" data-account="logins" n:href=":Web:User:LoginHistory:default"><i class="fas fa-clock-rotate-left"></i> {_web-menu.loginHistory}</a></li>
                                 </ul>
                             </li>
                             <li class="nav-item"><a n:class="nav-link, $page === 'Web:User:Devices' ? active" n:attr="aria-current: $page === 'Web:User:Devices' ? 'page'" n:href=":Web:User:Devices:default"><i class="fas fa-laptop"></i> {_web-menu.devices}</a></li>

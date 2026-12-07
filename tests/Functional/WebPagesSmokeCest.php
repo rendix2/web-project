@@ -40,12 +40,14 @@ class WebPagesSmokeCest
         '/web.user.change-password/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.change-email/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.delete-account/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.login-history/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
         '/web.user.devices/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
 
         // #[RequiresPermission] (PresenterAccessService): the login page without a login, 403 without the permission
         '/admin.user.list/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
         '/admin.user.create/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
         '/admin.user.edit/default/{user}' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
+        '/admin.login-history.list/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
         '/admin.role.list/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
         '/admin.role.create/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
         '/admin.role.edit/default/{role}' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],

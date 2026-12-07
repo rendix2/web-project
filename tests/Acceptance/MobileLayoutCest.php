@@ -46,6 +46,8 @@ class MobileLayoutCest
             '/web.user.change-password/',
             '/web.user.change-email/',
             '/web.user.devices/',
+            '/web.user.login-history/',
+            '/admin.login-history.list/',
             '/web.user.cancel-email-change/?userId=' . $user->id . '&key=none',
         ];
 

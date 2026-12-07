@@ -12,5 +12,6 @@
   "language": "Jazyk",
   "signedOutPasswordChanged": "Boli ste odhlásení, pretože sa zmenilo heslo k účtu. Prihláste sa prosím novým heslom.",
   "showProfile": "Zobraziť profil",
-  "toggle": "Menu"
+  "toggle": "Menu",
+  "loginHistory": "História prihlásení"
 }

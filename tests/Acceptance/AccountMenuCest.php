@@ -21,7 +21,7 @@ class AccountMenuCest
 
         $toggle = Locator::find('a', ['data-account-toggle' => '1']);
 
-        foreach (['view' => 'web.user.view', 'edit' => 'web.user.edit', 'password' => 'web.user.change-password', 'email' => 'web.user.change-email'] as $item => $url) {
+        foreach (['view' => 'web.user.view', 'edit' => 'web.user.edit', 'password' => 'web.user.change-password', 'email' => 'web.user.change-email', 'logins' => 'web.user.login-history'] as $item => $url) {
             $link = Locator::find('a', ['data-account' => $item]);
 
             $I->amOnPage('/');
@@ -39,7 +39,7 @@ class AccountMenuCest
             $I->seeInCurrentUrl($url);
         }
 
-        foreach (['/web.user.edit/', '/web.user.change-password/', '/web.user.change-email/'] as $page) {
+        foreach (['/web.user.edit/', '/web.user.change-password/', '/web.user.change-email/', '/web.user.login-history/'] as $page) {
             $this->seeCentredCard($I, $page);
         }
 

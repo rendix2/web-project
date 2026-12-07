@@ -1,0 +1,42 @@
+<?php declare(strict_types=1);
+
+namespace App\UI\Web\User\LoginHistory;
+
+use App\Core\Attribute\RequiresLogin;
+use App\Database\EntityManagerDecorator;
+use App\Model\Entity\UserLoginEntity;
+use Nette\Application\UI\Presenter;
+use Nette\Utils\Paginator;
+
+/**
+ * The own sign ins of the signed in user, the newest first. There is no id in the address: nobody else's can be asked for.
+ *
+ * @package App\UI\Web\User\LoginHistory
+ */
+#[RequiresLogin]
+class LoginHistoryPresenter extends Presenter
+{
+    public const int PER_PAGE = 20;
+
+    public function __construct(
+        private readonly EntityManagerDecorator $em,
+    )
+    {
+        parent::__construct();
+    }
+
+    public function renderDefault(int $page = 1) : void
+    {
+        $logins = $this->em->getRepository(UserLoginEntity::class);
+        $own = ['user' => $this->getUser()->getId()];
+
+        $paginator = new Paginator();
+        $paginator->setItemsPerPage(self::PER_PAGE);
+        $paginator->setItemCount($logins->count($own));
+        // out of the range is the first / the last page
+        $paginator->setPage($page);
+
+        $this->getTemplate()->paginator = $paginator;
+        $this->getTemplate()->logins = $logins->findBy($own, ['createdAt' => 'DESC', 'id' => 'DESC'], $paginator->getLength(), $paginator->getOffset());
+    }
+}

@@ -11,6 +11,7 @@
     <body>
         {var $isUsers = str_starts_with($presenter->getName(), 'Admin:User:')}
         {var $isRoles = str_starts_with($presenter->getName(), 'Admin:Role:')}
+        {var $isLogins = str_starts_with($presenter->getName(), 'Admin:LoginHistory:')}
         {var $isList = str_ends_with($presenter->getName(), ':List')}
 
         <nav id="admin-navigation" class="navbar navbar-expand-lg navbar-light bg-light">
@@ -31,6 +32,11 @@
                                 <i class="fas fa-user-tag"></i> {_admin-menu.roles}
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link{if $isLogins} active{/if}" href="{link :Admin:LoginHistory:List:default}" n:attr="aria-current => $isLogins ? 'page'">
+                                <i class="fas fa-clock-rotate-left"></i> {_admin-menu.loginHistory}
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -42,6 +48,8 @@
                     <li class="breadcrumb-item{if $isList} active{/if}" n:attr="aria-current => $isList ? 'page'"><a href="{link :Admin:User:List:default}">{_admin-menu.users}</a></li>
                 {elseif $isRoles}
                     <li class="breadcrumb-item{if $isList} active{/if}" n:attr="aria-current => $isList ? 'page'"><a href="{link :Admin:Role:List:default}">{_admin-menu.roles}</a></li>
+                {elseif $isLogins}
+                    <li class="breadcrumb-item active" aria-current="page"><a href="{link :Admin:LoginHistory:List:default}">{_admin-menu.loginHistory}</a></li>
                 {/if}
                 {if !$isList}
                     {ifset title}<li class="breadcrumb-item active" aria-current="page">{include title|stripHtml}</li>{/ifset}

@@ -1,5 +1,6 @@
 {
   "users": "Users",
   "roles": "Roles",
-  "toggle": "Menu"
+  "toggle": "Menu",
+  "loginHistory": "Sign ins"
 }

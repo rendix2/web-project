@@ -1,0 +1,37 @@
+{block content}
+<div class="account-page">
+    <div class="card account-card border-0">
+        <div class="card-header account-hero">
+            <div class="account-avatar"><i class="fas fa-clock-rotate-left"></i></div>
+            <h1 class="h4 fw-bold mb-1">{_web-user-loginHistory.header}</h1>
+            <p class="mb-0 opacity-75">{_web-user-loginHistory.subtitle}</p>
+        </div>
+
+        <div class="card-body">
+            <p n:if="$logins === []" class="mb-0">{_web-user-loginHistory.none}</p>
+
+            <ol n:if="$logins !== []" class="timeline" data-login-history>
+                <li n:foreach="$logins as $login" class="timeline-item">
+                    <span class="fw-semibold">{$login->createdAt|timeAgo}</span>
+                    <span class="text-muted small">{$login->createdAt|localDate: date: 'long', time: 'short'}</span>
+                    <span class="badge text-bg-light border ms-auto">{_'web-user-loginHistory.method.' . $login->method->value}</span>
+                    <span class="w-100 small text-break">
+                        {$login->ipAddress}{if $login->city !== null && $login->city !== 'Local' && $login->city !== '??'}, {$login->city} ({$login->countryCode}){/if}
+                    </span>
+                    <span n:if="$login->browser !== null" class="w-100 small text-muted">{$login->browser} {$login->browserVersion}, {$login->platform}</span>
+                </li>
+            </ol>
+
+            <nav n:if="$paginator->getPageCount() > 1" aria-label="{_web-user-loginHistory.pages}">
+                <ul class="pagination pagination-sm justify-content-center align-items-center gap-2 mb-0">
+                    <li n:if="!$paginator->isFirst()" class="page-item"><a class="page-link" n:href="this, page: $paginator->getPage() - 1" data-newer><i class="fas fa-chevron-left"></i> {_web-user-loginHistory.newer}</a></li>
+                    <li class="text-muted small">{$paginator->getPage()} / {$paginator->getPageCount()}</li>
+                    <li n:if="!$paginator->isLast()" class="page-item"><a class="page-link" n:href="this, page: $paginator->getPage() + 1" data-older>{_web-user-loginHistory.older} <i class="fas fa-chevron-right"></i></a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    {include '../@accountTabs.latte', active: 'logins'}
+</div>
+{/block}

@@ -19,6 +19,7 @@ use App\Service\LoginLogService;
 use App\Service\MailLogService;
 use App\Service\PendingRequestsService;
 use App\Service\UserPasswordService;
+use App\UI\Admin\LoginHistory\List\LoginHistoryGrid;
 use App\UI\TemplateVariablesService;
 use App\UI\Web\User\Login\UserLoginAttemptCheckService;
 use Contributte\FormsBootstrap\BootstrapForm;
@@ -84,6 +85,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('PendingRequestsService'), new ServiceDefinition()->setType(PendingRequestsService::class));
         $builder->addDefinition($this->prefix('MailLogService'), new ServiceDefinition()->setType(MailLogService::class));
         $builder->addDefinition($this->prefix('LoginLogService'), new ServiceDefinition()->setType(LoginLogService::class));
+        $builder->addDefinition($this->prefix('LoginHistoryGrid'), new ServiceDefinition()->setType(LoginHistoryGrid::class));
         $builder->addDefinition($this->prefix('TimeAgoFilter'), new ServiceDefinition()->setType(TimeAgoFilter::class));
     }
 }

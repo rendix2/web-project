@@ -3,6 +3,7 @@
 namespace Tests\Integration;
 
 use App\Model\Entity\UserEntity;
+use App\UI\Admin\LoginHistory\List\LoginHistoryGrid;
 use App\UI\Admin\Role\List\RoleDataGrid as RoleListGrid;
 use App\UI\Admin\User\Edit\EmailDataGrid;
 use App\UI\Admin\User\Edit\PasswordHistoryGrid;
@@ -25,6 +26,7 @@ class GridServicesCest
 
         $grids = [
             $I->grabService(UserDataGrid::class),
+            $I->grabService(LoginHistoryGrid::class),
             $I->grabService(RoleListGrid::class),
             $I->grabService(UserRoleGrid::class)->setUserEntity($user),
             $I->grabService(EmailDataGrid::class)->setUserEntity($user),

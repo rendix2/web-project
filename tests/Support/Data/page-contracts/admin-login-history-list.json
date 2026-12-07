@@ -1,0 +1,71 @@
+{
+    "title": "Přihlášení",
+    "headings": [
+        "Historie přihlášení"
+    ],
+    "breadcrumb": [
+        "Přihlášení"
+    ],
+    "navigation": [
+        "Uživatelé",
+        "Role",
+        "Přihlášení"
+    ],
+    "forms": [],
+    "buttons": [],
+    "grids": {
+        "grid": {
+            "columns": [
+                "createdAt",
+                "username",
+                "method",
+                "ipAddress",
+                "countryCode",
+                "city",
+                "browser",
+                "browserVersion",
+                "platform"
+            ],
+            "headers": [
+                "Kdy Skrýt sloupec",
+                "Uživatel Skrýt sloupec",
+                "Způsob Skrýt sloupec",
+                "IP adresa Skrýt sloupec",
+                "Země Skrýt sloupec",
+                "Město Skrýt sloupec",
+                "Prohlížeč Skrýt sloupec",
+                "Verze Skrýt sloupec",
+                "Systém Skrýt sloupec"
+            ],
+            "sortable": [
+                "createdAt",
+                "username",
+                "method",
+                "ipAddress",
+                "countryCode",
+                "city",
+                "browser",
+                "browserVersion",
+                "platform"
+            ],
+            "filters": [
+                "username:text",
+                "method:select",
+                "ipAddress:text",
+                "countryCode:text",
+                "city:text",
+                "browser:text",
+                "browserVersion:text",
+                "platform:text"
+            ],
+            "perPage": [
+                "10",
+                "20",
+                "50",
+                "all"
+            ],
+            "rowActions": [],
+            "hasSummary": false
+        }
+    }
+}

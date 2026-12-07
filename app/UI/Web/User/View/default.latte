@@ -39,7 +39,7 @@
                 <dd class="mb-0 fw-semibold"><a n:href=":Web:User:Devices:default" data-devices-count>{$deviceCount} <i class="fas fa-arrow-right"></i></a></dd>
             </div>
             <div n:if="$lastLogin !== null" class="list-group-item d-flex flex-wrap justify-content-between gap-2" data-last-login>
-                <dt class="fw-normal text-muted">{_web-user-view.account.lastLogin}</dt>
+                <dt class="fw-normal text-muted"><a n:href=":Web:User:LoginHistory:default">{_web-user-view.account.lastLogin}</a></dt>
                 <dd class="mb-0 text-end">
                     <span class="fw-semibold">{$lastLogin->createdAt|timeAgo}</span>
                     <span class="d-block small text-muted text-break">

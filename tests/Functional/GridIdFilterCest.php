@@ -76,6 +76,7 @@ class GridIdFilterCest
         return [
             '/admin.user.list/' => ['/admin.user.list/'],
             '/admin.role.list/' => ['/admin.role.list/'],
+            '/admin.login-history.list/' => ['/admin.login-history.list/'],
         ];
     }
 

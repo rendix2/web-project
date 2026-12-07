@@ -2,6 +2,7 @@
 
 namespace Tests\Integration;
 
+use App\Database\Fixtures\DemoUserFixture;
 use App\Database\Fixtures\RoleFixture;
 use App\Database\Fixtures\UserFixture;
 use Nettrine\Fixtures\Loader\FixturesLoader;
@@ -20,6 +21,6 @@ class FixturesCest
 
         $classes = array_map(static fn (object $fixture) : string => $fixture::class, array_values($loader->getFixtures()));
 
-        $I->assertSame([RoleFixture::class, UserFixture::class], $classes);
+        $I->assertSame([RoleFixture::class, UserFixture::class, DemoUserFixture::class], $classes);
     }
 }

@@ -53,7 +53,7 @@ docker compose exec web-project-web php bin/console doctrine:fixtures:load --no-
 # `make db` = create DB + DROP the whole schema + migrate + fixtures (destructive)
 docker compose exec web-project-web make db
 ```
-Fixtures: `app/Database/Fixtures/` (`RoleFixture`, `UserFixture`).
+Fixtures: `app/Database/Fixtures/` (`RoleFixture`, `UserFixture` = the admin the tests use, `DemoUserFixture` = `DemoUsername` / `secret` with a long history to look at; the tests do not rely on it).
 
 ### Cache
 ```bash

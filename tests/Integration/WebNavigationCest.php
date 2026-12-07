@@ -2,6 +2,8 @@
 
 namespace Tests\Integration;
 
+use App\Model\Entity\UserPasswordEntity;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -66,6 +68,32 @@ class WebNavigationCest
         $I->see('Zařízení', self::NAVIGATION . ' .nav-link.active');
         $I->dontSeeElement(self::NAVIGATION . ' .dropdown-toggle.active');
         $I->dontSeeElement(self::NAVIGATION . ' .dropdown-item.active');
+    }
+
+    public function thePasswordHistoryIsTimelineWithFoldedOlderChanges(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('intimeline');
+
+        // saved in a mixed order: the page orders them itself
+        foreach (['-400 days', 'now', '-1 day', '-800 days', '-600 days'] as $when) {
+            $password = new UserPasswordEntity();
+            $password->user = $user;
+            $password->password = $user->password;
+            $password->createdAt = new DateTimeImmutable($when);
+            $user->addUserPasswordEntity($password);
+            $I->em()->persist($password);
+        }
+
+        $I->em()->flush();
+        $I->login($user->username, IntegrationTester::PASSWORD);
+        $I->amOnPage('/web.user.change-password/');
+
+        $I->seeNumberOfElements('[data-password-history] li', 3);
+        $I->seeNumberOfElements('[data-password-history-older] li', 2);
+        $I->see('dnes', '[data-password-history] li:first-child');
+        $I->see('současné', '[data-password-history] li:first-child');
+        $I->see('včera', '[data-password-history] li:nth-child(2)');
+        $I->see('Starší změny (2)');
     }
 
     public function theEmailPageShowsTheCurrentEmail(IntegrationTester $I) : void

@@ -179,6 +179,50 @@ body {
     font-size: .875rem;
 }
 
+/* A list of events, the newest first: a line with a dot for each (the password history) */
+.timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.timeline-item {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    padding: 0 0 1rem 1.75rem;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    top: .35rem;
+    left: .25rem;
+    width: .75rem;
+    height: .75rem;
+    border: 2px solid var(--bs-secondary-border-subtle);
+    border-radius: 50%;
+    background: #fff;
+    z-index: 1;
+}
+
+.timeline-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: .35rem;
+    bottom: -.35rem;
+    left: calc(.625rem - 1px);
+    width: 2px;
+    background: var(--bs-secondary-border-subtle);
+}
+
+.timeline-current::before {
+    border-color: var(--bs-success);
+    background: var(--bs-success);
+}
+
 .item-detail-content {
     padding: 1em 0;
 }

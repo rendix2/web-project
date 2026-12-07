@@ -9,6 +9,7 @@ use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
+use App\Model\Entity\UserPasswordEntity;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\PasswordChangeFacade;
 use Doctrine\DBAL\Exception as DbalException;
@@ -35,13 +36,11 @@ class ChangePasswordPresenter extends Presenter
 
     public function renderDefault() : void
     {
-        $this->getTemplate()->userEntity = $this->em
-            ->getRepository(UserEntity::class)
-            ->findOneBy(
-                [
-                    'id' => $this->getUser()->getId(),
-                ]
-            );
+        $history = $this->signedInUser()->passwords->toArray();
+        // the newest first: the order of the association is the one of the database, which promises none
+        usort($history, static fn (UserPasswordEntity $a, UserPasswordEntity $b) : int => [$b->createdAt, $b->id] <=> [$a->createdAt, $a->id]);
+
+        $this->getTemplate()->passwordHistory = $history;
     }
 
     public function createComponentChangePasswordForm() : IconBootstrapForm

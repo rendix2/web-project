@@ -18,14 +18,39 @@
         <div class="card-header">
             <h2 class="h6 mb-0 fw-bold"><i class="fas fa-history"></i> {_web-user-changePassword.password-history.header}</h2>
         </div>
-        <ul class="list-group list-group-flush">
-            {foreach $userEntity->passwords as $password}
-                <li class="list-group-item {if $iterator->isLast()}active{/if}"
-                    {if $iterator->isLast()}aria-current="true"{/if}>{$password->createdAt|localDate:yMd}</li>
-            {/foreach}
-        </ul>
+        <div class="card-body">
+            {* the first three are shown, the older ones are folded *}
+            <ol class="timeline" data-password-history>
+                {foreach array_slice($passwordHistory, 0, 3) as $password}
+                    {include timelineItem, password: $password, current: $iterator->isFirst()}
+                {/foreach}
+            </ol>
+
+            {var $older = array_slice($passwordHistory, 3)}
+            {if $older !== []}
+                <div id="password-history-older" class="collapse">
+                    <ol class="timeline" data-password-history-older>
+                        {foreach $older as $password}
+                            {include timelineItem, password: $password, current: false}
+                        {/foreach}
+                    </ol>
+                </div>
+
+                <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" data-bs-toggle="collapse" data-bs-target="#password-history-older" aria-controls="password-history-older" aria-expanded="false">
+                    <i class="fas fa-chevron-down me-1"></i> {_web-user-changePassword.password-history.older} ({count($older)})
+                </button>
+            {/if}
+        </div>
     </div>
 
     {include '../@accountTabs.latte', active: 'password'}
 </div>
 {/block}
+
+{define timelineItem}
+    <li n:class="timeline-item, $current ? timeline-current">
+        <span class="fw-semibold">{$password->createdAt|localDate: date: 'relative-long'}</span>
+        <span class="text-muted small">{$password->createdAt|localDate: time: 'short'}</span>
+        <span n:if="$current" class="badge text-bg-success ms-auto">{_web-user-changePassword.password-history.current}</span>
+    </li>
+{/define}

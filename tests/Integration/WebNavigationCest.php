@@ -2,6 +2,8 @@
 
 namespace Tests\Integration;
 
+use App\Model\Entity\UserEmailEntity;
+use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
@@ -96,6 +98,31 @@ class WebNavigationCest
         $I->see('Starší změny (2)');
     }
 
+    public function theEmailHistoryIsTimelineOfOnlyTheOwnAddresses(IntegrationTester $I) : void
+    {
+        $other = $I->createUser('inmailother');
+        $user = $I->createUser('inmailline');
+
+        foreach (['-400 days' => 'second', '-800 days' => 'first', '-1 day' => 'third', '-900 days' => 'zeroth'] as $when => $address) {
+            $this->emailInHistory($I, $user, $address . '-' . $user->email, new DateTimeImmutable($when));
+        }
+
+        $this->emailInHistory($I, $user, $user->email, new DateTimeImmutable());
+        $this->emailInHistory($I, $other, 'secret-' . $other->email, new DateTimeImmutable());
+        $I->em()->flush();
+
+        $I->login($user->username, IntegrationTester::PASSWORD);
+        $I->amOnPage('/web.user.change-email/');
+
+        $I->seeNumberOfElements('[data-email-history] li', 3);
+        $I->seeNumberOfElements('[data-email-history-older] li', 2);
+        $I->see($user->email, '[data-email-history] li:first-child');
+        $I->see('současný', '[data-email-history] li:first-child');
+        $I->see('third-' . $user->email, '[data-email-history] li:nth-child(2)');
+        $I->see('před dnem', '[data-email-history] li:nth-child(2)');
+        $I->dontSee('secret-' . $other->email);
+    }
+
     public function theEmailPageShowsTheCurrentEmail(IntegrationTester $I) : void
     {
         $user = $I->createUser('inshowmail');
@@ -112,5 +139,15 @@ class WebNavigationCest
         $I->click('Administrace', self::NAVIGATION);
         $I->seeResponseCodeIs(200);
         $I->seeInCurrentUrl('/admin.user.list/');
+    }
+
+    private function emailInHistory(IntegrationTester $I, UserEntity $user, string $email, DateTimeImmutable $createdAt) : void
+    {
+        $history = new UserEmailEntity();
+        $history->user = $user;
+        $history->email = $email;
+        $history->createdAt = $createdAt;
+        $user->addUserEmailEntity($history);
+        $I->em()->persist($history);
     }
 }

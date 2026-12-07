@@ -8,6 +8,7 @@ use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
+use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
 use App\Service\UserEmailChangeService;
@@ -40,6 +41,15 @@ class ChangeEmailPresenter extends Presenter
     )
     {
         parent::__construct();
+    }
+
+    public function renderDefault() : void
+    {
+        $history = $this->signedInUser()->emails->toArray();
+        // the newest first: the order of the association is the one of the database, which promises none
+        usort($history, static fn (UserEmailEntity $a, UserEmailEntity $b) : int => [$b->createdAt, $b->id] <=> [$a->createdAt, $a->id]);
+
+        $this->getTemplate()->emailHistory = $history;
     }
 
     public function createComponentChangeEmailForm() : IconBootstrapForm
@@ -142,5 +152,16 @@ class ChangeEmailPresenter extends Presenter
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
         }
+    }
+
+    private function signedInUser() : UserEntity
+    {
+        $userEntity = $this->em->getRepository(UserEntity::class)->findOneBy(['id' => $this->getUser()->getId()]);
+
+        if ($userEntity === null) {
+            $this->error('user not found');
+        }
+
+        return $userEntity;
     }
 }

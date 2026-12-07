@@ -14,6 +14,44 @@
         </div>
     </div>
 
+    <div n:if="$emailHistory !== []" class="card account-card border-0 mt-3">
+        <div class="card-header">
+            <h2 class="h6 mb-0 fw-bold"><i class="fas fa-history"></i> {_web-user-changeEmail.email-history.header}</h2>
+        </div>
+        <div class="card-body">
+            {* the first three are shown, the older ones are folded *}
+            <ol class="timeline" data-email-history>
+                {foreach array_slice($emailHistory, 0, 3) as $email}
+                    {include timelineItem, email: $email, current: $iterator->isFirst()}
+                {/foreach}
+            </ol>
+
+            {var $older = array_slice($emailHistory, 3)}
+            {if $older !== []}
+                <div id="email-history-older" class="collapse">
+                    <ol class="timeline" data-email-history-older>
+                        {foreach $older as $email}
+                            {include timelineItem, email: $email, current: false}
+                        {/foreach}
+                    </ol>
+                </div>
+
+                <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" data-bs-toggle="collapse" data-bs-target="#email-history-older" aria-controls="email-history-older" aria-expanded="false">
+                    <i class="fas fa-chevron-down me-1"></i> {_web-user-changeEmail.email-history.older} ({count($older)})
+                </button>
+            {/if}
+        </div>
+    </div>
+
     {include '../@accountTabs.latte', active: 'email'}
 </div>
 {/block}
+
+{define timelineItem}
+    <li n:class="timeline-item, $current ? timeline-current">
+        <span class="fw-semibold">{$email->createdAt|timeAgo}</span>
+        <span class="text-muted small">{$email->createdAt|localDate: date: 'long', time: 'short'}</span>
+        <span n:if="$current" class="badge text-bg-success ms-auto">{_web-user-changeEmail.email-history.current}</span>
+        <span class="w-100 text-break">{$email->email}</span>
+    </li>
+{/define}

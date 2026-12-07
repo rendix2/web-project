@@ -32,8 +32,8 @@ nettrine.dbal:
             password: %database.default.password%
             dbname: %database.default.database%
             charset: %database.default.charset%
-            defaultTableOptions:
-                charset: %database.default.charset%
+            # without it DBAL asks the server for its version at every connection; the major of web-project-postgres
+            serverVersion: '17.0'
 
 nettrine.orm:
     managers:

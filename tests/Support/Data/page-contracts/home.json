@@ -1,11 +1,15 @@
 {
-    "title": "Congratulations!",
+    "title": "Webová šablona",
     "headings": [
-        "Congratulations!",
-        "Backend Core",
-        "Persistence",
-        "Frontend",
-        "Components"
+        "Webová šablona",
+        "Uživatelské účty",
+        "Zabezpečení",
+        "Administrace",
+        "Na čem stojí",
+        "Pro vývojáře",
+        "Ukázkové účty",
+        "Příkazy v kontejneru",
+        "Formuláře"
     ],
     "breadcrumb": [],
     "navigation": [
@@ -21,12 +25,22 @@
         "CS",
         "EN",
         "SK",
-        "Quick Start",
-        "Documentation",
-        "Forum",
-        "Blog",
-        "Login",
-        "Sign up"
+        "Přihlášení",
+        "Registrace",
+        "Nette",
+        "Latte",
+        "Doctrine (Nettrine)",
+        "Contributte",
+        "Datagrid",
+        "PostgreSQL",
+        "Redis",
+        "Bootstrap 5",
+        "Font Awesome",
+        "Vite",
+        "Codeception",
+        "PHPStan",
+        "Docker",
+        "Adminer"
     ],
     "grids": []
 }

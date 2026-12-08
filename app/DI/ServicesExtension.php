@@ -5,6 +5,7 @@ namespace App\DI;
 use App\ConsoleModule\Commands\CleanupCommand;
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\Core\AccessAuthorizator;
+use App\Core\DevelopmentMode;
 use App\Core\MailTemplateDirectories;
 use App\Core\PresenterAccessService;
 use App\Core\SessionIdentityService;
@@ -103,6 +104,9 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('UserDetailsControlFactory'), new ServiceDefinition()->setType(UserDetailsControlFactory::class));
         $builder->addDefinition($this->prefix('UserEmailControlFactory'), new ServiceDefinition()->setType(UserEmailControlFactory::class));
         $builder->addDefinition($this->prefix('UserPasswordControlFactory'), new ServiceDefinition()->setType(UserPasswordControlFactory::class));
+        $builder->addDefinition($this->prefix('DevelopmentMode'), new ServiceDefinition()->setType(DevelopmentMode::class)->setArguments([
+            $builder->parameters['debugMode'],
+        ]));
         $builder->addDefinition($this->prefix('TimeAgoFilter'), new ServiceDefinition()->setType(TimeAgoFilter::class));
     }
 }

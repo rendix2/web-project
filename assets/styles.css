@@ -265,3 +265,10 @@ body {
     line-height: 1.5;
     border-radius: .19rem;
 }
+
+/* The hero of the home page; corners and shadow stay those of every `.card`. */
+.home-page .home-hero {
+    border: 0;
+    color: #fff;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}

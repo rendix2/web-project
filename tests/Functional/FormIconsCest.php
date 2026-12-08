@@ -19,7 +19,7 @@ class FormIconsCest
         $I->amOnPage('/');
 
         $I->see('IconBootstrapRenderer');
-        $I->see('input group', 'li');
+        $I->see('setOption(IconBootstrapRenderer::ICON', 'li');
     }
 
     public function loginForm(FunctionalTester $I) : void

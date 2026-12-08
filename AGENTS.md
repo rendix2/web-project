@@ -26,7 +26,7 @@ docker compose exec web-project-web php bin/console
 
 # Static analysis (phpstan.neon: level 10, strict rules, doctrine + nette extensions)
 docker compose exec web-project-web php vendor/bin/phpstan analyse
-docker compose exec web-project-web make phpstan   # NB: the `dirs-build` prerequisite deletes temp/, vendor/, node_modules/!
+docker compose exec web-project-web make phpstan   # codecept build + phpstan, deletes nothing
 
 # Coding standard (ruleset.xml, contributte/qa adjusted; see "Coding standard (phpcs)")
 docker compose exec web-project-web make qa       # parallel-lint + phpcs
@@ -70,7 +70,7 @@ nothing needs `orm:generate-proxies`.
 a target, a direct command that writes there as `sh -c 'umask 000; php ...'` (otherwise Apache answers 500 "Permission denied").
 
 ### Careful with the Makefile
-`make` / `make dirs-build` / `make php` / `make phpstan` start with `create-dirs`, which runs
+`make` / `make dirs-build` / `make php` start with `create-dirs`, which runs
 `rm temp -r -f; rm vendor -r -f; rm node_modules -r -f`. Do not run these mid-session unless a full reinstall is intended.
 
 ## Architecture & Conventions

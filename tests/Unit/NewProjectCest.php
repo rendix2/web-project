@@ -53,12 +53,10 @@ class NewProjectCest
         $I->assertStringContainsString('if [ -f package-lock.json ]; then npm ci; else npm install; fi', $dockerfile);
     }
 
-    // Regression (2026-12-08): every page of the production image was a 500, the search of services loaded a class that implements
-    // an interface of PHPStan, a development dependency
+    // Regression (2026-12-08): every page of the production image was a 500, the application loaded a class that implements an
+    // interface of PHPStan, a development dependency (see ServicesAreRegisteredByHandCest)
     public function theProductionImageNeedsNoDevelopmentPackage(UnitTester $I) : void
     {
-        $I->assertMatchesRegularExpression('~exclude:\\s+(?:#.*\\s+)*files:\\s+- PHPStan\\b~', $this->read('config/services.neon'));
-
         $app = dirname(__DIR__, 2) . '/app';
         $problems = [];
 

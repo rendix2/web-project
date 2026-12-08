@@ -5,35 +5,55 @@ namespace App\DI;
 use App\ConsoleModule\Commands\CleanupCommand;
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\Core\AccessAuthorizator;
+use App\Core\AutoLoginService;
+use App\Core\AutoLoginTokenService;
 use App\Core\DevelopmentMode;
+use App\Core\IdentityFactory;
 use App\Core\MailTemplateDirectories;
 use App\Core\PresenterAccessService;
 use App\Core\SessionIdentityService;
+use App\Forms\EmailFormControlFactory;
+use App\Forms\Mapper\RoleFormMapper;
+use App\Forms\Mapper\UserFormMapper;
+use App\Forms\PasswordFormControlFactory;
+use App\Forms\UsernameFormControlFactory;
 use App\Latte\TimeAgoFilter;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\CleanupFacade;
 use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
 use App\Model\Facade\SignedInDevicesFacade;
+use App\Model\Facade\UserFacade;
+use App\Service\BrowserNameService;
 use App\Service\CurrentPasswordCheckService;
+use App\Service\FormAttemptService;
+use App\Service\GeoIpService;
 use App\Service\LastAdministratorService;
 use App\Service\LinkTokenService;
 use App\Service\LoginLogService;
 use App\Service\MailLogService;
 use App\Service\PasswordChangedMailService;
 use App\Service\PendingRequestsService;
+use App\Service\UserEmailChangeService;
 use App\Service\UserPasswordService;
 use App\UI\Admin\LoginHistory\List\LoginHistoryGrid;
+use App\UI\Admin\Role\List\RoleDataGrid;
+use App\UI\Admin\User\Edit\EmailDataGrid;
 use App\UI\Admin\User\Edit\LoginGrid;
+use App\UI\Admin\User\Edit\PasswordHistoryGrid;
+use App\UI\Admin\User\Edit\RoleDataGrid as UserRoleDataGrid;
 use App\UI\Admin\User\Edit\UserDetailsControlFactory;
 use App\UI\Admin\User\Edit\UserEmailControlFactory;
 use App\UI\Admin\User\Edit\UserPasswordControlFactory;
+use App\UI\Admin\User\List\UserDataGrid;
 use App\UI\Grid\GridTimeFormatter;
 use App\UI\TemplateVariablesService;
+use App\UI\Web\User\ForgetPassword\Request\UserPasswordRequestAttemptCheckService;
 use App\UI\Web\User\Login\UserLoginAttemptCheckService;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\DI\CompilerExtension;
+use Nette\DI\Definitions\FactoryDefinition;
 use Nette\DI\Definitions\ServiceDefinition;
 use Nette\PhpGenerator\ClassType;
 use Nette\PhpGenerator\Literal;
@@ -74,7 +94,7 @@ class ServicesExtension extends CompilerExtension
 
         $builder->addDefinition($this->prefix('LoginAttemptCheckService'), new ServiceDefinition()->setType(UserLoginAttemptCheckService::class));
 
-        // registered by hand, not found by `search:` (which is being phased out): every new service gets its own line here
+        // there is no `search:`: every service of the application gets its own line here
         $builder->addDefinition($this->prefix('MailTemplateDirectories'), new ServiceDefinition()->setType(MailTemplateDirectories::class)->setArguments([
             $builder->parameters['registrationMailDir'],
             $builder->parameters['changeEmailMailDir'],
@@ -108,5 +128,27 @@ class ServicesExtension extends CompilerExtension
             $builder->parameters['debugMode'],
         ]));
         $builder->addDefinition($this->prefix('TimeAgoFilter'), new ServiceDefinition()->setType(TimeAgoFilter::class));
+
+        $builder->addDefinition($this->prefix('AutoLoginService'), new ServiceDefinition()->setType(AutoLoginService::class));
+        $builder->addDefinition($this->prefix('AutoLoginTokenService'), new ServiceDefinition()->setType(AutoLoginTokenService::class));
+        $builder->addDefinition($this->prefix('IdentityFactory'), new ServiceDefinition()->setType(IdentityFactory::class));
+        $builder->addDefinition($this->prefix('RoleFormMapper'), new ServiceDefinition()->setType(RoleFormMapper::class));
+        $builder->addDefinition($this->prefix('UserFormMapper'), new ServiceDefinition()->setType(UserFormMapper::class));
+        $builder->addDefinition($this->prefix('UserFacade'), new ServiceDefinition()->setType(UserFacade::class));
+        $builder->addDefinition($this->prefix('BrowserNameService'), new ServiceDefinition()->setType(BrowserNameService::class));
+        $builder->addDefinition($this->prefix('FormAttemptService'), new ServiceDefinition()->setType(FormAttemptService::class));
+        $builder->addDefinition($this->prefix('GeoIpService'), new ServiceDefinition()->setType(GeoIpService::class));
+        $builder->addDefinition($this->prefix('UserEmailChangeService'), new ServiceDefinition()->setType(UserEmailChangeService::class));
+        $builder->addDefinition($this->prefix('RoleDataGrid'), new ServiceDefinition()->setType(RoleDataGrid::class));
+        $builder->addDefinition($this->prefix('EmailDataGrid'), new ServiceDefinition()->setType(EmailDataGrid::class));
+        $builder->addDefinition($this->prefix('PasswordHistoryGrid'), new ServiceDefinition()->setType(PasswordHistoryGrid::class));
+        $builder->addDefinition($this->prefix('UserDataGrid'), new ServiceDefinition()->setType(UserDataGrid::class));
+        $builder->addDefinition($this->prefix('UserPasswordRequestAttemptCheckService'), new ServiceDefinition()->setType(UserPasswordRequestAttemptCheckService::class));
+        $builder->addDefinition($this->prefix('UserRoleDataGrid'), new ServiceDefinition()->setType(UserRoleDataGrid::class));
+
+        // generated factories of the form controls
+        $builder->addDefinition($this->prefix('EmailFormControlFactory'), new FactoryDefinition()->setImplement(EmailFormControlFactory::class));
+        $builder->addDefinition($this->prefix('PasswordFormControlFactory'), new FactoryDefinition()->setImplement(PasswordFormControlFactory::class));
+        $builder->addDefinition($this->prefix('UsernameFormControlFactory'), new FactoryDefinition()->setImplement(UsernameFormControlFactory::class));
     }
 }

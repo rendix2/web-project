@@ -35,7 +35,8 @@ FROM php-base AS composer-build
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
-COPY composer.json composer.lock ./
+# a project made from the template has a lock file (exact versions), the template itself does not (`*` = may be missing)
+COPY composer.json composer.lock* ./
 RUN composer install --no-dev --no-scripts --no-autoloader --no-progress --prefer-dist
 
 COPY . .
@@ -47,8 +48,8 @@ RUN composer dump-autoload --optimize --classmap-authoritative --no-dev
 FROM node:22 AS frontend-build
 
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json package-lock.json* ./
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 COPY . .
 COPY --from=composer-build /app/vendor ./vendor

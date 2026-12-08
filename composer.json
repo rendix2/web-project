@@ -94,6 +94,7 @@
     }
   },
   "scripts": {
+    "post-create-project-cmd": "@php bin/post-create-project.php",
     "phpstan": "phpstan analyse",
     "tester": "tester tests -s",
     "qa": [

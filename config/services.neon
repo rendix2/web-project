@@ -8,6 +8,10 @@ search:
 			- *Mapper
 		# the datagrid component itself (`new SecuredDatagrid()` in every grid), no shared service
 		exclude:
+			# not read at all: its classes implement interfaces of PHPStan, which the production image does not have (the search
+			# loads every class it reads, `exclude: classes` comes too late)
+			files:
+				- PHPStan
 			classes:
 				- App\UI\Grid\*
 

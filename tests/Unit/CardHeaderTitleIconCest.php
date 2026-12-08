@@ -194,6 +194,7 @@ class CardHeaderTitleIconCest
     {
         preg_match_all('/<div\b[^>]*>|<\/div>|<h1\b/', $content, $matches, PREG_OFFSET_CAPTURE);
 
+        /** @var list<array{header: int|null, offset: int}> $stack */
         $stack = [];
         /** @var array<int, array{line: int, html: string}> $headers */
         $headers = [];

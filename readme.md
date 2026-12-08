@@ -75,7 +75,20 @@ Architecture and conventions: [AGENTS.md](AGENTS.md).
 A new project from this template
 --------------------------------
 
-Copy the repository without its history, then go through the list. This finds most of the places:
+Create it without installing (the computer does not need PHP 8.5, the dependencies are installed in Docker):
+
+	composer create-project --no-install rendix2/web-project my-project
+	cd my-project
+	docker compose up -d --build
+	docker compose exec web-project-web composer install
+	docker compose exec web-project-web sh -c 'npm install && npm run build'
+	docker compose exec web-project-web make db
+	git init
+
+`create-project` removes `composer.lock` and `package-lock.json` from `.gitignore`: **commit them**, the new project then does not
+depend on the template and production gets the tested versions. A fix made later in the template has to be carried over by hand.
+
+Then go through the list. This finds most of the places:
 
 	git grep -nE "web-project|9180|9182|5532|6379|4544|5901|7901"
 
@@ -92,7 +105,7 @@ Copy the repository without its history, then go through the list. This finds mo
 | `app/UI/Web/Home/` | the home page and its texts; the Adminer link has the port in it |
 | `app/UI/**/Mailing/`, `Translations/` | wording of the e-mails and pages |
 | `app/Database/Fixtures/` | demo accounts and their passwords (`tests/Integration/FixturesCest` lists the fixtures, the tests sign in as `TestUsername`) |
-| `.claude/memory/`, `AGENTS.md`, this file | notes of the template: delete or rewrite |
+| `AGENTS.md`, this file | notes of the template: rewrite |
 
 After the changes start the containers as above and run `make test`.
 
@@ -116,7 +129,5 @@ Expired records are deleted by `app:cleanup`. Run a second container of the same
 
 - **E-mails:** the `mail:` section in `config/common.neon` is commented out, so the SMTP values of `prod.neon` are not used, and
   no sender address (From) is set.
-- **Image build:** `prod.Dockerfile` copies `composer.lock` and `package-lock.json`, which this repository does not have. A project
-  made from the template either commits them or changes the Dockerfile.
 - **Behind a reverse proxy:** configure the trusted proxy (`http: proxy:`), otherwise every visitor has the IP address of the proxy
   and shares its limits of attempts.

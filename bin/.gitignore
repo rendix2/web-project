@@ -1,3 +1,4 @@
 *
 !.gitignore
 !scheduler.sh
+!post-create-project.php

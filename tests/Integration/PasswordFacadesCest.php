@@ -9,6 +9,7 @@ use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\PasswordResetLinkState;
 use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
+use App\Service\UserPasswordService;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\IntegrationTester;
@@ -26,8 +27,8 @@ class PasswordFacadesCest
         $I->grabService(AutoLoginTokenService::class)->issue($user, '127.0.0.1', null, null);
         $facade = $I->grabService(PasswordChangeFacade::class);
 
-        $I->assertTrue($facade->isCurrentPassword($user, IntegrationTester::PASSWORD));
-        $I->assertFalse($facade->isCurrentPassword($user, 'something else'));
+        $I->assertTrue($I->grabService(UserPasswordService::class)->isCurrent($user, IntegrationTester::PASSWORD));
+        $I->assertFalse($I->grabService(UserPasswordService::class)->isCurrent($user, 'something else'));
 
         $facade->change($user, self::NEW_PASSWORD);
 

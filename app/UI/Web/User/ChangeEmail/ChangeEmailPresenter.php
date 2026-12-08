@@ -10,13 +10,14 @@ use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Enum\FlashType;
+use App\Service\CurrentPasswordCheckService;
 use App\Service\UserEmailChangeService;
 use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
-use Nette\Security\Passwords;
 use stdClass;
 use Throwable;
 use Tracy\Debugger;
@@ -33,7 +34,7 @@ class ChangeEmailPresenter extends Presenter
     public function __construct(
         private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
-        private readonly Passwords                  $passwords,
+        private readonly CurrentPasswordCheckService $currentPasswords,
         private readonly UserEmailChangeService     $emailChangeService,
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
@@ -93,8 +94,10 @@ class ChangeEmailPresenter extends Presenter
             $this->error('user not found');
         }
 
-        if (!$this->passwords->verify($values->currentPassword, $userEntity->password)) {
-            $form->addError($this->translator->translate('web-user-changePassword.form.currentPassword.notMatch'));
+        $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
+
+        if ($current !== CurrentPasswordResult::Correct) {
+            $form->addError($this->translator->translate($current === CurrentPasswordResult::Blocked ? 'web-user-changePassword.form.currentPassword.blocked' : 'web-user-changePassword.form.currentPassword.notMatch'));
         }
     }
 

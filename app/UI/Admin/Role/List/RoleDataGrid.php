@@ -4,6 +4,7 @@ namespace App\UI\Admin\Role\List;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
+use App\Model\Enum\BuiltInRole;
 use App\Model\Enum\FlashType;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
@@ -150,6 +151,9 @@ class RoleDataGrid
             ->setTitle('admin-role-list.delete.title')
             ->setIcon('trash')
             ->onClick[] = $onClick;
+
+        // without the role Admin nobody is an administrator: it stays, under its name
+        $this->grid->allowRowsAction('delete', fn (RoleEntity $roleEntity) : bool => $roleEntity->name !== BuiltInRole::Admin->value);
     }
 
     private function createInlineEdit() : void
@@ -213,6 +217,8 @@ class RoleDataGrid
             $container->addText('name')
                 ->setRequired();
         };
+
+        $this->grid->allowRowsInlineEdit(fn (RoleEntity $roleEntity) : bool => $roleEntity->name !== BuiltInRole::Admin->value);
 
         $inlineEdit->onSetDefaults[] = $setDefaultsCallback;
         $inlineEdit->onSubmit[] = $onSubmitEdit;

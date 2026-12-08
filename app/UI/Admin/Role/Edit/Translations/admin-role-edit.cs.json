@@ -3,5 +3,6 @@
 
   "form.name.label": "Role",
   "form.name.required": "Role je povinná",
-  "form.name.exists": "Role už existuje"
+  "form.name.exists": "Role už existuje",
+  "adminRole": "Roli Admin nelze přejmenovat."
 }

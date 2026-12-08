@@ -11,6 +11,7 @@ final readonly class MailTemplateDirectories
         public string $registration,
         public string $changeEmail,
         public string $forgetPassword,
+        public string $changePassword,
     )
     {
     }

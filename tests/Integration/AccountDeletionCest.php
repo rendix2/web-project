@@ -5,7 +5,7 @@ namespace Tests\Integration;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\MailType;
-use App\Model\Facade\AccountDeletionFacade;
+use App\Service\LastAdministratorService;
 use Tests\Support\IntegrationTester;
 
 class AccountDeletionCest
@@ -42,14 +42,13 @@ class AccountDeletionCest
     {
         $admin = $I->em()->getRepository(UserEntity::class)->findOneByUsername('TestUsername');
         $I->assertNotNull($admin);
-        $facade = $I->grabService(AccountDeletionFacade::class);
 
-        $I->assertTrue($facade->isLastAdministrator($admin));
+        $I->assertTrue($I->grabService(LastAdministratorService::class)->isLast($admin));
 
         $second = $I->createUser('indeladmin', true, 'Admin');
-        $I->assertFalse($facade->isLastAdministrator($admin));
-        $I->assertFalse($facade->isLastAdministrator($second));
+        $I->assertFalse($I->grabService(LastAdministratorService::class)->isLast($admin));
+        $I->assertFalse($I->grabService(LastAdministratorService::class)->isLast($second));
 
-        $I->assertFalse($facade->isLastAdministrator($I->createUser('indelplain', true, 'Normal')));
+        $I->assertFalse($I->grabService(LastAdministratorService::class)->isLast($I->createUser('indelplain', true, 'Normal')));
     }
 }

@@ -15,6 +15,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\AccessResource;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\UserFacade;
+use App\Service\LastAdministratorService;
 use Contributte\Datagrid\Datagrid;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -42,6 +43,7 @@ class EditPresenter extends Presenter
         private readonly UserFacade                 $userFacade,
         private readonly UserFormMapper             $userFormMapper,
         private readonly AutoLoginService           $autoLoginService,
+        private readonly LastAdministratorService   $administrators,
         private readonly ILogger                    $logger,
     )
     {
@@ -121,9 +123,21 @@ class EditPresenter extends Presenter
         $form->addSubmit('send', 'admin-user-edit.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-save');
 
+        $form->onValidate[] = $this->editFormValidate(...);
         $form->onSuccess[] = $this->editFormSuccess(...);
 
         return $form;
+    }
+
+    public function editFormValidate(Form $form) : void
+    {
+        $values = $form->getUntrustedValues(EditUserValues::class);
+
+        if (!$values->isActive && $this->administrators->isLast($this->userEntity)) {
+            $form->addError($this->translator->translate('admin-user-edit.lastAdministrator'));
+            $this->redrawControl('editFormWrapper');
+            $this->redrawControl('editForm');
+        }
     }
 
     public function editFormSuccess(Form $form) : void

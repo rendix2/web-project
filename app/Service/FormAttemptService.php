@@ -30,6 +30,22 @@ class FormAttemptService
         $this->em->flush();
     }
 
+    /**
+     * Forgets the attempts of an e-mail (the right password ends the counting of the wrong ones).
+     */
+    public function clear(FormAttemptType $type, string $email) : void
+    {
+        $this->em
+            ->createQueryBuilder()
+            ->delete(FormAttemptEntity::class, '_attempt')
+            ->where('_attempt.type = :type')
+            ->setParameter('type', $type)
+            ->andWhere('_attempt.email = :email')
+            ->setParameter('email', mb_strtolower(trim($email)))
+            ->getQuery()
+            ->execute();
+    }
+
     public function isIpBlocked(FormAttemptType $type, string $ipAddress) : bool
     {
         return $this->isBlocked($type, '_attempt.ipAddress', $ipAddress);

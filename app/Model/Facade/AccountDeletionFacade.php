@@ -8,7 +8,6 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
-use App\Model\Enum\BuiltInRole;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Exception as DbalException;
 
@@ -24,38 +23,6 @@ class AccountDeletionFacade
         private readonly EntityManagerDecorator $em,
     )
     {
-    }
-
-    /**
-     * The last active administrator stays: without one nobody can administer the application.
-     */
-    public function isLastAdministrator(UserEntity $user) : bool
-    {
-        $isAdministrator = false;
-
-        foreach ($user->roles as $role) {
-            $isAdministrator = $isAdministrator || $role->name === BuiltInRole::Admin->value;
-        }
-
-        if (!$isAdministrator) {
-            return false;
-        }
-
-        $others = $this->em
-            ->getRepository(UserEntity::class)
-            ->createQueryBuilder('_user')
-            ->select('COUNT(_user.id)')
-            ->join('_user.roles', '_role')
-            ->where('_role.name = :admin')
-            ->andWhere('_user.isActive = :active')
-            ->andWhere('_user.id <> :id')
-            ->setParameter('admin', BuiltInRole::Admin->value)
-            ->setParameter('active', true)
-            ->setParameter('id', $user->id)
-            ->getQuery()
-            ->getSingleScalarResult();
-
-        return (int) $others === 0;
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Forms\Mapper\RoleFormMapper;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\RoleEntity;
 use App\Model\Enum\AccessResource;
+use App\Model\Enum\BuiltInRole;
 use App\Model\Enum\FlashType;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -77,9 +78,22 @@ class EditPresenter extends Presenter
         $form->addSubmit('send', 'admin-role-edit.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-save');
 
+        $form->onValidate[] = $this->editFormValidate(...);
         $form->onSuccess[] = $this->editFormSuccess(...);
 
         return $form;
+    }
+
+    public function editFormValidate(Form $form) : void
+    {
+        $values = $form->getUntrustedValues(EditRoleValues::class);
+
+        // without the role Admin nobody is an administrator: it keeps its name
+        if ($this->roleEntity->name === BuiltInRole::Admin->value && $values->name !== BuiltInRole::Admin->value) {
+            $form->addError($this->translator->translate('admin-role-edit.adminRole'));
+            $this->redrawControl('editFormWrapper');
+            $this->redrawControl('editForm');
+        }
     }
 
     public function editFormSuccess(Form $form) : void

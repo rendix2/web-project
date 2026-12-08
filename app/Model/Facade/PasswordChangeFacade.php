@@ -5,6 +5,7 @@ namespace App\Model\Facade;
 use App\Core\AutoLoginTokenService;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
+use App\Service\PasswordChangedMailService;
 use App\Service\PendingRequestsService;
 use App\Service\UserPasswordService;
 use Doctrine\DBAL\Exception as DbalException;
@@ -21,13 +22,9 @@ class PasswordChangeFacade
         private readonly UserPasswordService    $passwords,
         private readonly AutoLoginTokenService  $tokens,
         private readonly PendingRequestsService $pendingRequests,
+        private readonly PasswordChangedMailService $changedMail,
     )
     {
-    }
-
-    public function isCurrentPassword(UserEntity $user, string $plain) : bool
-    {
-        return $this->passwords->isCurrent($user, $plain);
     }
 
     public function wasUsedBefore(UserEntity $user, string $plain) : bool
@@ -51,5 +48,7 @@ class PasswordChangeFacade
                 $this->em->persist($user);
             }
         );
+
+        $this->changedMail->send($user);
     }
 }

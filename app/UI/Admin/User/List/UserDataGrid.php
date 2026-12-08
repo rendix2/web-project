@@ -10,6 +10,7 @@ use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
+use App\Service\LastAdministratorService;
 use App\Service\PendingRequestsService;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
@@ -35,6 +36,7 @@ class UserDataGrid
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly ILogger                    $logger,
         private readonly PendingRequestsService     $pendingRequests,
+        private readonly LastAdministratorService $administrators,
     )
     {
         $this->grid = new SecuredDatagrid();
@@ -251,6 +253,18 @@ class UserDataGrid
 
             if ($userEntity === null) {
                 $this->grid->getPresenter()->error('user not found');
+            }
+
+            if (!(bool) $values->isActive && $this->administrators->isLast($userEntity)) {
+                $flash = new stdClass();
+                $flash->place = 'general';
+                $flash->type = FlashType::Danger;
+                $flash->message = $this->translator->translate('admin-user-edit.lastAdministrator');
+
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
+
+                return;
             }
 
             $emailChanged = $userEntity->email !== $values->email;

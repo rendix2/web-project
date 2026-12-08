@@ -10,8 +10,10 @@ use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\PasswordChangeFacade;
+use App\Service\CurrentPasswordCheckService;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -29,6 +31,7 @@ class ChangePasswordPresenter extends Presenter
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly ILogger                    $logger,
         private readonly AutoLoginService           $autoLoginService,
+        private readonly CurrentPasswordCheckService $currentPasswords,
     )
     {
         parent::__construct();
@@ -81,8 +84,10 @@ class ChangePasswordPresenter extends Presenter
         $values = $form->getUntrustedValues(ChangePasswordValues::class);
         $userEntity = $this->signedInUser();
 
-        if (!$this->passwordChangeFacade->isCurrentPassword($userEntity, $values->currentPassword)) {
-            $form->addError($this->translator->translate('web-user-changePassword.form.currentPassword.notMatch'));
+        $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
+
+        if ($current !== CurrentPasswordResult::Correct) {
+            $form->addError($this->translator->translate($current === CurrentPasswordResult::Blocked ? 'web-user-changePassword.form.currentPassword.blocked' : 'web-user-changePassword.form.currentPassword.notMatch'));
 
             return;
         }

@@ -68,5 +68,6 @@
   "loginGrid.city": "City",
   "loginGrid.browser": "Browser",
   "loginGrid.browserVersion": "Version",
-  "loginGrid.platform": "System"
+  "loginGrid.platform": "System",
+  "lastAdministrator": "The last active administrator must stay active and keep the role Admin."
 }

@@ -5,7 +5,9 @@ namespace App\UI\Admin\User\Edit;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\BuiltInRole;
 use App\Model\Enum\FlashType;
+use App\Service\LastAdministratorService;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
@@ -26,6 +28,7 @@ class RoleDataGrid
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
         private readonly ILogger                $logger,
+        private readonly LastAdministratorService $administrators,
     )
     {
         $this->grid = new SecuredDatagrid();
@@ -162,6 +165,18 @@ class RoleDataGrid
 
             if ($roleEntity === null) {
                 $this->grid->error('role not found');
+            }
+
+            if ($roleEntity->name === BuiltInRole::Admin->value && $this->administrators->isLast($this->userEntity)) {
+                $flash = new stdClass();
+                $flash->place = 'general';
+                $flash->type = FlashType::Danger;
+                $flash->message = $this->translator->translate('admin-user-edit.lastAdministrator');
+
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
+
+                return;
             }
 
             $this->userEntity->removeRoleEntity($roleEntity);

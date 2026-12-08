@@ -8,9 +8,11 @@ use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\AccountDeletionFacade;
-use App\Service\UserPasswordService;
+use App\Service\CurrentPasswordCheckService;
+use App\Service\LastAdministratorService;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -30,7 +32,8 @@ class DeleteAccountPresenter extends Presenter
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
         private readonly AccountDeletionFacade  $accountDeletionFacade,
-        private readonly UserPasswordService    $userPasswords,
+        private readonly CurrentPasswordCheckService $currentPasswords,
+        private readonly LastAdministratorService $administrators,
         private readonly AutoLoginService       $autoLoginService,
         private readonly ILogger                $logger,
     )
@@ -65,9 +68,13 @@ class DeleteAccountPresenter extends Presenter
         $values = $form->getUntrustedValues(DeleteAccountValues::class);
         $userEntity = $this->signedInUser();
 
-        if (!$this->userPasswords->isCurrent($userEntity, $values->currentPassword)) {
+        $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
+
+        if ($current === CurrentPasswordResult::Blocked) {
+            $form->addError($this->translator->translate('web-user-changePassword.form.currentPassword.blocked'));
+        } elseif ($current === CurrentPasswordResult::Wrong) {
             $form->addError($this->translator->translate('web-user-deleteAccount.form.currentPassword.notMatch'));
-        } elseif ($this->accountDeletionFacade->isLastAdministrator($userEntity)) {
+        } elseif ($this->administrators->isLast($userEntity)) {
             $form->addError($this->translator->translate('web-user-deleteAccount.lastAdministrator'));
         }
     }

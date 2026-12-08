@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\PasswordResetLinkState;
 use App\Service\LinkTokenService;
+use App\Service\PasswordChangedMailService;
 use App\Service\PendingRequestsService;
 use App\Service\UserPasswordService;
 use DateTimeImmutable;
@@ -25,6 +26,7 @@ class PasswordResetFacade
         private readonly UserPasswordService    $passwords,
         private readonly AutoLoginTokenService  $tokens,
         private readonly PendingRequestsService $pendingRequests,
+        private readonly PasswordChangedMailService $changedMail,
         private readonly LinkTokenService       $linkTokens,
     )
     {
@@ -74,6 +76,8 @@ class PasswordResetFacade
                 $this->em->persist($user);
             }
         );
+
+        $this->changedMail->send($user);
     }
 
     private function forgetRequests(UserEntity $user) : void

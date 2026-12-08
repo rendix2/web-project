@@ -9,6 +9,8 @@ enum FormAttemptType : string
 {
     case Registration = 'registration';
     case ActivationResend = 'activation_resend';
+    /** the current password asked again of a signed in user (a stolen session must not guess it) */
+    case CurrentPassword = 'current_password';
 
     /**
      * How many attempts are allowed within windowSeconds().
@@ -18,6 +20,7 @@ enum FormAttemptType : string
         return match ($this) {
             self::Registration => 5,
             self::ActivationResend => 3,
+            self::CurrentPassword => 5,
         };
     }
 
@@ -25,7 +28,7 @@ enum FormAttemptType : string
     {
         return match ($this) {
             self::Registration => 3600,
-            self::ActivationResend => 900,
+            self::ActivationResend, self::CurrentPassword => 900,
         };
     }
 }

@@ -14,9 +14,12 @@ use App\Model\Facade\CleanupFacade;
 use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
 use App\Model\Facade\SignedInDevicesFacade;
+use App\Service\CurrentPasswordCheckService;
+use App\Service\LastAdministratorService;
 use App\Service\LinkTokenService;
 use App\Service\LoginLogService;
 use App\Service\MailLogService;
+use App\Service\PasswordChangedMailService;
 use App\Service\PendingRequestsService;
 use App\Service\UserPasswordService;
 use App\UI\Admin\LoginHistory\List\LoginHistoryGrid;
@@ -72,6 +75,7 @@ class ServicesExtension extends CompilerExtension
             $builder->parameters['registrationMailDir'],
             $builder->parameters['changeEmailMailDir'],
             $builder->parameters['forgetPasswordMailDir'],
+            $builder->parameters['changePasswordMailDir'],
         ]));
         $builder->addDefinition($this->prefix('PresenterAccessService'), new ServiceDefinition()->setType(PresenterAccessService::class));
         $builder->addDefinition($this->prefix('SessionIdentityService'), new ServiceDefinition()->setType(SessionIdentityService::class));
@@ -90,6 +94,9 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LoginHistoryGrid'), new ServiceDefinition()->setType(LoginHistoryGrid::class));
         $builder->addDefinition($this->prefix('LoginGrid'), new ServiceDefinition()->setType(LoginGrid::class));
         $builder->addDefinition($this->prefix('GridTimeFormatter'), new ServiceDefinition()->setType(GridTimeFormatter::class));
+        $builder->addDefinition($this->prefix('CurrentPasswordCheckService'), new ServiceDefinition()->setType(CurrentPasswordCheckService::class));
+        $builder->addDefinition($this->prefix('LastAdministratorService'), new ServiceDefinition()->setType(LastAdministratorService::class));
+        $builder->addDefinition($this->prefix('PasswordChangedMailService'), new ServiceDefinition()->setType(PasswordChangedMailService::class));
         $builder->addDefinition($this->prefix('TimeAgoFilter'), new ServiceDefinition()->setType(TimeAgoFilter::class));
     }
 }

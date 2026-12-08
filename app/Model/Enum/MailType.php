@@ -10,4 +10,5 @@ enum MailType : string
     case EmailChangeConfirm = 'emailChangeConfirm';
     case EmailChangeRequested = 'emailChangeRequested';
     case EmailChanged = 'emailChanged';
+    case PasswordChanged = 'passwordChanged';
 }

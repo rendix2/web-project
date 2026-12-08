@@ -12,6 +12,7 @@ use App\Model\Entity\UserPasswordEntity;
 use App\Model\Enum\MailType;
 use App\Service\LinkTokenService;
 use App\Service\MailLogService;
+use App\Service\PasswordChangedMailService;
 use App\Service\PendingRequestsService;
 use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Web\User\Registration\RegistrationValues;
@@ -39,6 +40,7 @@ class UserFacade
         private readonly LinkTokenService       $linkTokens,
         private readonly PendingRequestsService $pendingRequests,
         private readonly MailLogService         $mailLog,
+        private readonly PasswordChangedMailService $passwordChangedMail,
     )
     {
     }
@@ -90,7 +92,7 @@ class UserFacade
 
     public function update(string $uuid, EditUserValues $values) : UserEntity
     {
-        return $this->em->wrapInTransaction(
+        $updated = $this->em->wrapInTransaction(
             function () use ($uuid, $values) {
                 $userRepository = $this->em->getRepository(UserEntity::class);
 
@@ -154,6 +156,12 @@ class UserFacade
                 return $userEntity;
             }
         );
+
+        if ($values->password !== '') {
+            $this->passwordChangedMail->send($updated);
+        }
+
+        return $updated;
     }
 
     public function activate(string $userId, string $key) : void

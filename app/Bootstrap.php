@@ -59,6 +59,7 @@ final readonly class Bootstrap
             'entityDir' => $appDir . '/Model/Entity',
             'registrationMailDir' => $webUserDir . '/Registration/Mailing',
             'changeEmailMailDir' => $webUserDir . '/ChangeEmail/Mailing',
+            'changePasswordMailDir' => $webUserDir . '/ChangePassword/Mailing',
             'forgetPasswordMailDir' => $webUserDir . '/ForgetPassword/Request/Mailing',
         ];
     }

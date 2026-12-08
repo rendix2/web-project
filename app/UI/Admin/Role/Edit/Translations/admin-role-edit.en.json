@@ -3,5 +3,6 @@
 
   "form.name.label": "Role",
   "form.name.required": "Role is required",
-  "form.name.exists": "Role already exists"
+  "form.name.exists": "Role already exists",
+  "adminRole": "The role Admin cannot be renamed."
 }

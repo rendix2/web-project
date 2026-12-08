@@ -68,5 +68,6 @@
   "loginGrid.city": "Mesto",
   "loginGrid.browser": "Prehliadač",
   "loginGrid.browserVersion": "Verzia",
-  "loginGrid.platform": "Systém"
+  "loginGrid.platform": "Systém",
+  "lastAdministrator": "Posledný aktívny správca musí zostať aktívny a mať rolu Admin."
 }

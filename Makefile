@@ -90,7 +90,6 @@ cached:
 
 migration:
 	$(PHP) bin/console migrations:generate
-	chmod 777 /var/www/html/app/Database/Migrations -R
 
 migrate: guard-not-production
 	$(PHP) bin/console migrations:migrate --no-interaction

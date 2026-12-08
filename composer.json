@@ -80,8 +80,7 @@
     "phpstan/phpstan-nette": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
     "rector/rector": "^2.9",
-    "roave/security-advisories": "dev-latest",
-    "symfony/thanks": "^1"
+    "roave/security-advisories": "dev-latest"
   },
   "conflict": {
     "contributte/codeception": "1.6.1",
@@ -113,8 +112,7 @@
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true,
       "dg/composer-frontline": true,
-      "phpstan/extension-installer": true,
-      "symfony/thanks": true
+      "phpstan/extension-installer": true
     },
     "optimize-autoloader": true,
     "sort-packages": true,

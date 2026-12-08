@@ -49,6 +49,20 @@ class ErrorPagesCest
         $I->assertNotSame($page404, $page418);
     }
 
+    // Regression (2026-12-08): the pages were the English ones of nette/web-project, without any layout
+    public function theErrorPageIsWholeTranslatedPageWithWayHome(IntegrationTester $I) : void
+    {
+        foreach ([403 => 'Přístup odepřen', 404 => 'Stránka nenalezena', 405 => 'Nepovolený požadavek', 410 => 'Stránka byla odstraněna', 418 => 'Požadavek nelze zpracovat'] as $code => $title) {
+            $page = $this->render($I, $code);
+
+            $I->assertStringStartsWith('<!DOCTYPE html>', $page);
+            $I->assertStringContainsString('<title>' . $title . '</title>', $page);
+            $I->assertStringContainsString('Zpět na úvod', $page);
+            $I->assertStringContainsString('Chyba ' . $code, $page);
+            $I->assertStringNotContainsString('#error', $page);
+        }
+    }
+
     private function render(IntegrationTester $I, int $code) : string
     {
         $presenter = $I->grabService(IPresenterFactory::class)->createPresenter('Error:Error4xx');

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="{$currentLocale}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <meta name="robots" content="noindex">
+        <title>{include title|stripHtml}</title>
+
+        {asset app.js}
+    </head>
+
+    <body>
+        <div class="container py-5">
+            {include content}
+        </div>
+    </body>
+</html>

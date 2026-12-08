@@ -1,0 +1,14 @@
+{
+  "code": "Chyba",
+  "home": "Späť na úvod",
+  "403.title": "Prístup odmietnutý",
+  "403.text": "Na túto stránku nemáte oprávnenie. Ak ho mať máte, obráťte sa na správcu.",
+  "404.title": "Stránka nenájdená",
+  "404.text": "Požadovaná stránka neexistuje. Skontrolujte adresu, prípadne začnite z úvodnej stránky.",
+  "405.title": "Nepovolená požiadavka",
+  "405.text": "Týmto spôsobom sa k adrese pristupovať nedá.",
+  "410.title": "Stránka bola odstránená",
+  "410.text": "Táto stránka už na webe nie je.",
+  "other.title": "Požiadavku nemožno spracovať",
+  "other.text": "Server požiadavke neporozumel. Skúste to prosím znova."
+}

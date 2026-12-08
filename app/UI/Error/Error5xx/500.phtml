@@ -1,27 +1,29 @@
-<!DOCTYPE html><!-- "' --></textarea></script></style></pre></xmp></a></audio></button></canvas></datalist></details></dialog></iframe></listing></meter></noembed></noframes></noscript></optgroup></option></progress></rp></select></table></template></title></video>
+<?php declare(strict_types=1);
+
+// Stands alone on purpose: no framework, no translator, no assets - it must show when the application is broken.
+[$language, $title, $text] = match (filter_input(INPUT_GET, 'locale')) {
+    'en' => ['en', 'Something went wrong', 'The server met an error (500) and could not finish your request. Please try again in a while.'],
+    'sk' => ['sk', 'Niečo sa pokazilo', 'Na serveri nastala chyba (500) a požiadavku sa nepodarilo dokončiť. Skúste to prosím o chvíľu znova.'],
+    default => ['cs', 'Něco se pokazilo', 'Na serveru nastala chyba (500) a požadavek se nepodařilo dokončit. Zkuste to prosím za chvíli znovu.'],
+};
+
+?>
+<!DOCTYPE html>
+<html lang="<?= $language ?>">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
 <meta name="robots" content="noindex">
-<title>Server Error</title>
+<title><?= $title ?></title>
 
 <style>
-	#nette-error { all: initial; position: absolute; top: 0; left: 0; right: 0; height: 70vh; min-height: 400px; display: flex; align-items: center; justify-content: center; z-index: 1000 }
-	#nette-error div { all: initial; max-width: 550px; background: white; color: #333; display: block }
-	#nette-error h1 { all: initial; font: bold 50px/1.1 sans-serif; display: block; margin: 40px }
-	#nette-error p { all: initial; font: 20px/1.4 sans-serif; margin: 40px; display: block }
-	#nette-error small { color: gray }
+    body { margin: 0; padding: 3rem 1rem; background: #f8f9fa; color: #212529; font: 1rem/1.5 system-ui, -apple-system, sans-serif; }
+    main { max-width: 34rem; margin: 0 auto; background: #fff; border: 1px solid #dee2e6; border-radius: .5rem; overflow: hidden; box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075); text-align: center; }
+    h1 { margin: 0; padding: 1rem; font-size: 1.5rem; color: #fff; background: #0f172a; }
+    p { margin: 0; padding: 1.5rem; }
 </style>
 
-<div id=nette-error>
-	<div>
-		<h1>Server Error</h1>
-
-		<p>We're sorry! The server encountered an internal error and
-		was unable to complete your request. Please try again later.</p>
-
-		<p><small>error 500</small></p>
-	</div>
-</div>
-
-<script>
-	document.body.insertBefore(document.getElementById('nette-error'), document.body.firstChild);
-</script>
+<main>
+    <h1><?= $title ?></h1>
+    <p><?= $text ?></p>
+</main>
+</html>

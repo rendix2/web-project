@@ -15,18 +15,13 @@ final class Error4xxPresenter extends Presenter
 {
     public function renderDefault(BadRequestException $exception) : void
     {
-        // renders the appropriate error template based on the HTTP status code
-        $code = $exception->getCode();
-        $file = is_file($file = __DIR__ . "/$code.latte")
-            ? $file
-            : __DIR__ . '/4xx.latte';
-
+        // one template for every code, the texts are chosen by the code
         $template = $this->getTemplate();
 
         if ($template instanceof DefaultTemplate) {
-            $template->setFile($file);
+            $template->setFile(__DIR__ . '/4xx.latte');
         }
 
-        $template->httpCode = $code;
+        $template->httpCode = $exception->getCode();
     }
 }

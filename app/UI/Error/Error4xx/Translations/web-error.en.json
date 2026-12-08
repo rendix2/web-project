@@ -1,0 +1,14 @@
+{
+  "code": "Error",
+  "home": "Back to the home page",
+  "403.title": "Access denied",
+  "403.text": "You are not allowed to see this page. If you should be, contact the administrator.",
+  "404.title": "Page not found",
+  "404.text": "The page does not exist. Check the address or start from the home page.",
+  "405.title": "Method not allowed",
+  "405.text": "The address cannot be reached this way.",
+  "410.title": "The page was removed",
+  "410.text": "This page is not on the site any more.",
+  "other.title": "The request cannot be processed",
+  "other.text": "The server did not understand the request. Please try again."
+}

@@ -1,7 +1,19 @@
+{layout '../@layout.latte'}
+
+{var $type = in_array($httpCode, [403, 404, 405, 410], true) ? (string) $httpCode : 'other'}
+{var $icon = ['403' => 'fa-lock', '404' => 'fa-magnifying-glass', '405' => 'fa-ban', '410' => 'fa-trash-can', 'other' => 'fa-triangle-exclamation'][$type]}
+
+{block title}{_"web-error.$type.title"}{/block}
+
 {block content}
-<h1 n:block=title>Oops...</h1>
-
-<p>Your browser sent a request that this server could not understand or process.</p>
-
-<p><small>error {$httpCode}</small></p>
+<div class="card mx-auto" style="max-width: 34rem">
+    <div class="card-header py-3">
+        <h1 class="h4 mb-0"><i class="fas {$icon} me-2"></i>{_"web-error.$type.title"}</h1>
+    </div>
+    <div class="card-body p-4">
+        <p>{_"web-error.$type.text"}</p>
+        <p class="text-muted small" data-error-code>{_web-error.code} {$httpCode}</p>
+        <a class="btn btn-primary" n:href=":Web:Home:default"><i class="fas fa-house me-1"></i>{_web-error.home}</a>
+    </div>
+</div>
 {/block}

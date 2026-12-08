@@ -90,7 +90,7 @@ class EditPresenter extends Presenter
 
         // without the role Admin nobody is an administrator: it keeps its name
         if ($this->roleEntity->name === BuiltInRole::Admin->value && $values->name !== BuiltInRole::Admin->value) {
-            $form->addError($this->translator->translate('admin-role-edit.adminRole'));
+            $form->addError('admin-role-edit.adminRole');
             $this->redrawControl('editFormWrapper');
             $this->redrawControl('editForm');
         }

@@ -12,7 +12,7 @@
 
   "form.password.label": "Heslo",
   "form.password.required": "Heslo je povinné",
-  "form.password.ruleMinLength": "Heslo musí mít alespoň %minChars% znaků",
+  "form.password.ruleMinLength": "Heslo musí mít alespoň %d znaků",
   "form.password.ruleAtLeastNumber": "Heslo musí obsahovat číslici",
   "form.password.ruleNotStartNumber": "Heslo nesmí začínat číslicí",
   "form.password.ruleNotFinishNumber": "Heslo nesmí končit číslicí",
@@ -24,7 +24,7 @@
 
   "form.password2.label": "Heslo pro kontrolu",
   "form.password2.required": "Heslo pro kontrolu je povinné",
-  "form.password2.ruleMinLength": "Heslo pro kontrolu musí mít alespoň %minChars% znaků",
+  "form.password2.ruleMinLength": "Heslo pro kontrolu musí mít alespoň %d znaků",
   "form.password2.ruleEqual": "Heslo pro kontrolu musí být stejné jako heslo",
 
   "form.name.label": "Jméno",
@@ -78,5 +78,6 @@
   "emailForm.same": "To je současný e-mail.",
   "passwordForm.header": "Nové heslo",
   "passwordForm.submit": "Nastavit heslo",
-  "passwordForm.success": "Heslo bylo změněno, uživatel dostal upozornění."
+  "passwordForm.success": "Heslo bylo změněno, uživatel dostal upozornění.",
+  "form.password.pwnedError": "Toto heslo uniklo na internet, zvolte jiné."
 }

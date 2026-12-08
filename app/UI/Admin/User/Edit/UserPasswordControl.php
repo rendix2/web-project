@@ -91,7 +91,7 @@ class UserPasswordControl extends Control
         $form->setTranslator($this->translator);
         $form->setAjax(true);
 
-        $password = $this->passwords->create((string) $this->translator->translate('admin-user-edit.form.password.label'));
+        $password = $this->passwords->create('admin-user-edit.form.password.label');
         $password->setHistoryUser($this->userEntity);
 
         $form->addComponent($password, 'password');

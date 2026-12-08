@@ -12,7 +12,7 @@
 
   "form.password.label": "Password",
   "form.password.required": "Password is required",
-  "form.password.ruleMinLength": "Password must be at least %minChars% chars long",
+  "form.password.ruleMinLength": "Password must be at least %d chars long",
   "form.password.ruleAtLeastNumber": "Password must contain number",
   "form.password.ruleNotStartNumber": "Password must not start with number",
   "form.password.ruleNotFinishNumber": "Password must not finish with number",
@@ -24,7 +24,7 @@
 
   "form.password2.label": "Password for check",
   "form.password2.required": "Password for check is required",
-  "form.password2.ruleMinLength": "Password for check must be at least %minChars% chars long",
+  "form.password2.ruleMinLength": "Password for check must be at least %d chars long",
   "form.password2.ruleEqual": "Password for check must be same as Password",
 
   "form.name.label": "Name",
@@ -78,5 +78,6 @@
   "emailForm.same": "That is the current e-mail.",
   "passwordForm.header": "New password",
   "passwordForm.submit": "Set password",
-  "passwordForm.success": "The password was changed, the user was told."
+  "passwordForm.success": "The password was changed, the user was told.",
+  "form.password.pwnedError": "This password has leaked on the internet, choose another one."
 }

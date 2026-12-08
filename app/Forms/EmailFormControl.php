@@ -52,7 +52,7 @@ class EmailFormControl extends TextInput
 
                     if ($this->checkEmailExists($email)) {
                         $this->taken = true;
-                        $this->addError($this->translator->translate('admin-user-edit.form.email.exists', ['email' => $email]));
+                        $this->addError($this->translator->translate('admin-user-edit.form.email.exists', ['email' => $email]), false);
 
                         return true;
                     }

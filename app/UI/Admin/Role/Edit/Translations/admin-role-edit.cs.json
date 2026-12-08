@@ -4,5 +4,7 @@
   "form.name.label": "Role",
   "form.name.required": "Role je povinná",
   "form.name.exists": "Role už existuje",
-  "adminRole": "Roli Admin nelze přejmenovat."
+  "adminRole": "Roli Admin nelze přejmenovat.",
+  "form.submit.label": "Uložit",
+  "form.submit.success": "Role %name% byla uložena."
 }

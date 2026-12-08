@@ -53,7 +53,7 @@ class UserDetailsControl extends Control
         $values = $form->getUntrustedValues(EditUserValues::class);
 
         if (!$values->isActive && $this->administrators->isLast($this->userEntity)) {
-            $form->addError($this->translator->translate('admin-user-edit.lastAdministrator'));
+            $form->addError('admin-user-edit.lastAdministrator');
         }
     }
 
@@ -106,7 +106,7 @@ class UserDetailsControl extends Control
             ->setMaxLength(512)
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-id-card');
 
-        $username = $this->usernames->create((string) $this->translator->translate('admin-user-edit.form.username.label'));
+        $username = $this->usernames->create('admin-user-edit.form.username.label');
         $username->setExcludeUserId($this->userEntity->id);
 
         $form->addComponent($username, 'username');

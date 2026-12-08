@@ -12,7 +12,7 @@
 
   "form.password.label": "Heslo",
   "form.password.required": "Heslo je povinné",
-  "form.password.ruleMinLength": "Heslo musí mať aspoň %minChars% znakov",
+  "form.password.ruleMinLength": "Heslo musí mať aspoň %d znakov",
   "form.password.ruleAtLeastNumber": "Heslo musí obsahovať číslicu",
   "form.password.ruleNotStartNumber": "Heslo nesmie začínať číslicou",
   "form.password.ruleNotFinishNumber": "Heslo nesmie končiť číslicou",
@@ -24,7 +24,7 @@
 
   "form.password2.label": "Heslo na kontrolu",
   "form.password2.required": "Heslo na kontrolu je povinné",
-  "form.password2.ruleMinLength": "Heslo na kontrolu musí mať aspoň %minChars% znakov",
+  "form.password2.ruleMinLength": "Heslo na kontrolu musí mať aspoň %d znakov",
   "form.password2.ruleEqual": "Heslo na kontrolu sa musí zhodovať s heslom",
 
   "form.name.label": "Meno",
@@ -78,5 +78,6 @@
   "emailForm.same": "To je súčasný e-mail.",
   "passwordForm.header": "Nové heslo",
   "passwordForm.submit": "Nastaviť heslo",
-  "passwordForm.success": "Heslo bolo zmenené, používateľ dostal upozornenie."
+  "passwordForm.success": "Heslo bolo zmenené, používateľ dostal upozornenie.",
+  "form.password.pwnedError": "Toto heslo uniklo na internet, zvoľte iné."
 }

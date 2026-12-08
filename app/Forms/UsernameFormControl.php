@@ -39,7 +39,7 @@ class UsernameFormControl extends TextInput
                         $message = $this->translator
                             ->translate('admin-user-edit.form.username.exists', ['username' => $username]);
 
-                        $this->addError($message);
+                        $this->addError($message, false);
 
                         return true;
                     }

@@ -17,6 +17,8 @@ contributte.console:
 # Integration/ContainerIsReleasedCest).
 translation:
     debugger: false
+    # every key that is not found, see Support/Helper/EveryTextIsTranslated
+    logger: Tests\Support\Translation\MissingTranslationLogger
 
 di:
     debugger: false

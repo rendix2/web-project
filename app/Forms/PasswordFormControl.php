@@ -8,7 +8,6 @@ use Jgxvx\Cilician\Service\Cilician;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Forms\Control;
-use Nette\Localization\Translator;
 use Nette\Security\Passwords;
 use Nette\Utils\Html;
 
@@ -27,7 +26,6 @@ class PasswordFormControl extends TextInput
 
     public function __construct(
         string                      $label,
-        private readonly Translator $translator,
         private readonly Cilician   $cilician,
         private readonly Passwords  $passwords,
     )
@@ -38,7 +36,7 @@ class PasswordFormControl extends TextInput
 
         $this
             ->setRequired('admin-user-edit.form.password.required')
-            ->addRule(Form::MinLength, (string) $this->translator->translate('admin-user-edit.form.password.ruleMinLength', ['minChars' => self::MIN_LENGTH]), self::MIN_LENGTH)
+            ->addRule(Form::MinLength, 'admin-user-edit.form.password.ruleMinLength', self::MIN_LENGTH)
             ->addRule(
                 function (Control $control) : bool {
                     $password = $control->getValue();

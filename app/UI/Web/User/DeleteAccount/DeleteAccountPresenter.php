@@ -71,11 +71,11 @@ class DeleteAccountPresenter extends Presenter
         $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
 
         if ($current === CurrentPasswordResult::Blocked) {
-            $form->addError($this->translator->translate('web-user-changePassword.form.currentPassword.blocked'));
+            $form->addError('web-user-changePassword.form.currentPassword.blocked');
         } elseif ($current === CurrentPasswordResult::Wrong) {
-            $form->addError($this->translator->translate('web-user-deleteAccount.form.currentPassword.notMatch'));
+            $form->addError('web-user-deleteAccount.form.currentPassword.notMatch');
         } elseif ($this->administrators->isLast($userEntity)) {
-            $form->addError($this->translator->translate('web-user-deleteAccount.lastAdministrator'));
+            $form->addError('web-user-deleteAccount.lastAdministrator');
         }
     }
 

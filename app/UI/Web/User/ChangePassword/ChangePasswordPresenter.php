@@ -53,18 +53,18 @@ class ChangePasswordPresenter extends Presenter
         $form->setTranslator($this->translator);
 
         $form->addComponent(
-            $this->passwordFormControlFactory->create((string) $this->translator->translate('web-user-changePassword.form.currentPassword.label')),
+            $this->passwordFormControlFactory->create('web-user-changePassword.form.currentPassword.label'),
             'currentPassword'
         );
 
-        $passwordControl = $this->passwordFormControlFactory->create((string) $this->translator->translate('web-user-changePassword.form.newPassword.label'));
+        $passwordControl = $this->passwordFormControlFactory->create('web-user-changePassword.form.newPassword.label');
         $form->addComponent($passwordControl, 'password');
 
         $form->addPassword('password2', 'admin-user-edit.form.password2.label')
             ->setOmitted()
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->setRequired('admin-user-edit.form.password2.required')
-            ->addRule(Form::MinLength, (string) $this->translator->translate('admin-user-edit.form.password2.ruleMinLength', ['minChars' => 8]), 8)
+            ->addRule(Form::MinLength, 'admin-user-edit.form.password2.ruleMinLength', 8)
 
             ->addConditionOn($passwordControl, Form::Filled, true)
             ->addRule(Form::Equal, 'admin-user-edit.form.password2.ruleEqual', $passwordControl)
@@ -87,13 +87,13 @@ class ChangePasswordPresenter extends Presenter
         $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
 
         if ($current !== CurrentPasswordResult::Correct) {
-            $form->addError($this->translator->translate($current === CurrentPasswordResult::Blocked ? 'web-user-changePassword.form.currentPassword.blocked' : 'web-user-changePassword.form.currentPassword.notMatch'));
+            $form->addError($current === CurrentPasswordResult::Blocked ? 'web-user-changePassword.form.currentPassword.blocked' : 'web-user-changePassword.form.currentPassword.notMatch');
 
             return;
         }
 
         if ($this->passwordChangeFacade->wasUsedBefore($userEntity, $values->password)) {
-            $form->addError($this->translator->translate('admin-user-edit.form.password.alreadyUsed'));
+            $form->addError('admin-user-edit.form.password.alreadyUsed');
             $this->redrawControl('changePasswordFormWrapper');
             $this->redrawControl('changePasswordForm');
             $this->redrawControl('flashes');

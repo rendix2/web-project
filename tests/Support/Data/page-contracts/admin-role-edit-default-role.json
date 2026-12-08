@@ -27,12 +27,12 @@
                 "Role"
             ],
             "submit": [
-                "admin-role-edit.form.submit.label"
+                "Uložit"
             ]
         }
     ],
     "buttons": [
-        "admin-role-edit.form.submit.label"
+        "Uložit"
     ],
     "grids": []
 }

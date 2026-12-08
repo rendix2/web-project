@@ -96,7 +96,7 @@ class UserEmailControl extends Control
         $form->setTranslator($this->translator);
         $form->setAjax(true);
 
-        $email = $this->emails->create((string) $this->translator->translate('admin-user-edit.emailForm.new'));
+        $email = $this->emails->create('admin-user-edit.emailForm.new');
         $email->setExcludeUserId($this->userEntity->id);
 
         $form->addComponent($email, 'email');

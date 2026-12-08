@@ -60,11 +60,11 @@ class ChangeEmailPresenter extends Presenter
         $form->setTranslator($this->translator);
 
         $form->addComponent(
-            $this->passwordFormControlFactory->create((string) $this->translator->translate('web-user-changePassword.form.currentPassword.label')),
+            $this->passwordFormControlFactory->create('web-user-changePassword.form.currentPassword.label'),
             'currentPassword',
         );
 
-        $emailControl = $this->emailFormControlFactory->create((string) $this->translator->translate('admin-user-edit.form.email.label'));
+        $emailControl = $this->emailFormControlFactory->create('admin-user-edit.form.email.label');
         $emailControl->setExcludeUserId($this->getUser()->getId());
 
         $form->addComponent($emailControl, 'email');
@@ -97,7 +97,7 @@ class ChangeEmailPresenter extends Presenter
         $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
 
         if ($current !== CurrentPasswordResult::Correct) {
-            $form->addError($this->translator->translate($current === CurrentPasswordResult::Blocked ? 'web-user-changePassword.form.currentPassword.blocked' : 'web-user-changePassword.form.currentPassword.notMatch'));
+            $form->addError($current === CurrentPasswordResult::Blocked ? 'web-user-changePassword.form.currentPassword.blocked' : 'web-user-changePassword.form.currentPassword.notMatch');
         }
     }
 

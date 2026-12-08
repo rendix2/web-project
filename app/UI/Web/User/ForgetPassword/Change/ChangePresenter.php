@@ -46,14 +46,14 @@ class ChangePresenter extends Presenter
 
         $form->setTranslator($this->translator);
 
-        $passwordControl = $this->passwordFactory->create((string) $this->translator->translate('web-user-changePassword.form.newPassword.label'));
+        $passwordControl = $this->passwordFactory->create('web-user-changePassword.form.newPassword.label');
         $form->addComponent($passwordControl, 'password');
 
         $form->addPassword('password2', 'admin-user-edit.form.password2.label')
             ->setOmitted()
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->setRequired('admin-user-edit.form.password2.required')
-            ->addRule(Form::MinLength, $this->translator->translate('admin-user-edit.form.password2.ruleMinLength', ['minChars' => 8]), 8)
+            ->addRule(Form::MinLength, 'admin-user-edit.form.password2.ruleMinLength', 8)
 
             ->addConditionOn($passwordControl, Form::Filled, true)
             ->addRule(Form::Equal, 'admin-user-edit.form.password2.ruleEqual', $passwordControl)
@@ -73,7 +73,7 @@ class ChangePresenter extends Presenter
         $values = $form->getUntrustedValues(ChangePasswordValues::class);
 
         if ($this->passwordResetFacade->wasUsedBefore($this->userOfTheLink(), $values->password)) {
-            $form->addError($this->translator->translate('admin-user-edit.form.password.alreadyUsed'));
+            $form->addError('admin-user-edit.form.password.alreadyUsed');
             $this->redrawControl('editFormWrapper');
             $this->redrawControl('editForm');
             $this->redrawControl('flashes');

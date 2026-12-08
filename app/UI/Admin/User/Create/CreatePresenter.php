@@ -55,16 +55,16 @@ class CreatePresenter extends Presenter
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-id-card');
 
         $form->addComponent(
-            $this->usernameFormControlFactory->create((string) $this->translator->translate('admin-user-edit.form.username.label')),
+            $this->usernameFormControlFactory->create('admin-user-edit.form.username.label'),
             'username'
         );
 
         $form->addComponent(
-            $this->emailFormControlFactory->create((string) $this->translator->translate('admin-user-edit.form.email.label')),
+            $this->emailFormControlFactory->create('admin-user-edit.form.email.label'),
             'email'
         );
 
-        $passwordControl = $this->passwordFormControlFactory->create((string) $this->translator->translate('admin-user-edit.form.password.label'));
+        $passwordControl = $this->passwordFormControlFactory->create('admin-user-edit.form.password.label');
         $form->addComponent($passwordControl, 'password');
 
         $form->addPassword('password2', 'admin-user-edit.form.password2.label')
@@ -72,7 +72,7 @@ class CreatePresenter extends Presenter
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->addConditionOn($passwordControl, Form::Filled, true)
             ->setRequired('admin-user-edit.form.password2.required')
-            ->addRule(Form::MinLength, (string) $this->translator->translate('admin-user-edit.form.password2.ruleMinLength', ['minChars' => 8]), 8)
+            ->addRule(Form::MinLength, 'admin-user-edit.form.password2.ruleMinLength', 8)
             ->addRule(Form::Equal, 'admin-user-edit.form.password2.ruleEqual', $passwordControl)
             ->endCondition();
 

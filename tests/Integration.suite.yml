@@ -27,4 +27,6 @@ modules:
         - Tests\Support\Helper\BootstrapParameters
         # after NetteDIModule: needs the container created for the test
         - Tests\Support\Helper\CleanupTestData
+        # a test fails when a page shows a text the translator does not know
+        - Tests\Support\Helper\EveryTextIsTranslated
 step_decorators: ~

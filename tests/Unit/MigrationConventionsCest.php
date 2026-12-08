@@ -15,7 +15,7 @@ use Tests\Support\UnitTester;
  * The conventions of the migrations (AGENTS.md, "Migrations"), read from the source of app/Database/Migrations - nothing runs:
  *
  * - the structure changes through the Schema API, `addSql()` / `executeStatement()` only for data (INSERT / UPDATE / DELETE)
- *   and for what the Schema API cannot express (`CREATE / DROP EXTENSION`, an expression or partial index, an
+ *   and for what the Schema API cannot express (`CREATE / DROP EXTENSION`, `FUNCTION`, `TRIGGER`, an expression or partial index, an
  *   `ALTER ... TYPE ... USING` conversion), such a statement with a comment saying why;
  * - indexes and foreign keys have an explicit name `K__<Table>__<Columns>` (`K__User_password_request_attempt__Email_created_at`),
  *   `UK__...` (unique), `FK__...`;
@@ -295,6 +295,11 @@ class MigrationConventionsCest
      */
     private function isSpecialSql(string $statement) : bool
     {
+        // the Schema API knows no functions and triggers
+        if (preg_match('~^(?:CREATE(?:\s+OR\s+REPLACE)?|DROP)\s+(?:FUNCTION|TRIGGER)\b~', $statement) === 1) {
+            return true;
+        }
+
         if (preg_match('~^(?:CREATE|DROP)\s+EXTENSION\b~', $statement) === 1 || preg_match('~^DROP\s+INDEX\b~', $statement) === 1) {
             return true;
         }

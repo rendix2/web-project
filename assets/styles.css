@@ -257,3 +257,11 @@ body {
 .language-php {
     font-size: 0.9em !important;
 }
+/* One size of every button of the action column of a grid: the datagrid draws its own ones "btn-xs", ours (delete) were
+   "btn-sm" and stood out (tests/Acceptance/GridActionButtonsCest) */
+[data-datagrid-name] .col-action .btn {
+    padding: .063rem .313rem;
+    font-size: 12px;
+    line-height: 1.5;
+    border-radius: .19rem;
+}

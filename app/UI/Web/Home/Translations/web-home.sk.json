@@ -26,7 +26,7 @@
   "development.test": "všetky testy",
   "development.checks": "štýl kódu a statická analýza",
   "development.migration": "nová migrácia",
-  "development.cleanup": "zmazanie expirovaných záznamov (cron)",
+  "development.cleanup": "zmazanie expirovaných záznamov (denne ho spúšťa scheduler)",
   "development.forms": "Formuláre",
   "development.icons": "ikona v poli aj na tlačidle:"
 }

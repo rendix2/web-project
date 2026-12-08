@@ -17,6 +17,19 @@ services:
       - web-project-redis
     tty: true
 
+  # app:cleanup once a day (bin/scheduler.sh)
+  web-project-scheduler:
+    build:
+      context: ./
+      dockerfile: ./.docker/web/Dockerfile
+    command: ["sh", "/var/www/html/bin/scheduler.sh"]
+    restart: unless-stopped
+    volumes:
+      - ./:/var/www/html/
+    depends_on:
+      - web-project-postgres
+      - web-project-redis
+
   selenium-chrome:
     image: selenium/standalone-chrome:latest
     volumes:

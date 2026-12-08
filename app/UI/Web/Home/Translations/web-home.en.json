@@ -26,7 +26,7 @@
   "development.test": "all tests",
   "development.checks": "coding standard and static analysis",
   "development.migration": "a new migration",
-  "development.cleanup": "delete expired records (cron)",
+  "development.cleanup": "delete expired records (the scheduler runs it daily)",
   "development.forms": "Forms",
   "development.icons": "an icon in an input and on a button:"
 }

@@ -10,7 +10,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(
     name: 'app:cleanup',
-    description: 'Delete expired records (run it from cron, once a day)',
+    description: 'Delete expired records (bin/scheduler.sh runs it once a day)',
 )]
 class CleanupCommand extends Command
 {

@@ -65,7 +65,7 @@ Run the commands in the web container (`docker compose exec web-project-web <com
 | `make migration` | a new empty migration |
 | `make cached` | clears the web cache |
 | `npm run build` | builds the front-end after a change in `assets/` |
-| `php bin/console app:cleanup` | deletes expired records |
+| `php bin/console app:cleanup` | deletes expired records; the service `web-project-scheduler` runs it once a day (`docker compose logs web-project-scheduler`) |
 
 `make`, `make dirs-build` and `make php` delete or reinstall dependencies: read the `Makefile` before running them.
 
@@ -104,7 +104,13 @@ Production
 `config/env/prod.neon.dist`). Debug mode is off only inside that image. The image never migrates the database by itself.
 `.github/workflows/docker-publish.yml` writes `prod.neon` from the secret `PRODUCTION_NEON` and publishes the image.
 
-Run `php bin/console app:cleanup` once a day (cron).
+Expired records are deleted by `app:cleanup`. Run a second container of the same image for it, with the user `www-data`:
+
+	scheduler:
+	    image: <the published image>
+	    command: ["sh", "/var/www/html/bin/scheduler.sh"]
+	    user: www-data
+	    restart: unless-stopped
 
 **Not ready yet, finish before the first deployment:**
 

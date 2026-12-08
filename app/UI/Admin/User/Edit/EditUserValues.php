@@ -15,9 +15,5 @@ final class EditUserValues
 
     public string $username;
 
-    public string $email;
-
-    public string $password;
-
     public bool $isActive;
 }

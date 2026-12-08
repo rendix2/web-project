@@ -126,6 +126,18 @@ class UserEmailChangeService
     }
 
     /**
+     * An administrator has changed the e-mail: the old address is told. Never throws, the e-mail IS changed.
+     */
+    public function tellAboutChangeByAdministrator(UserEntity $user, string $oldEmail) : void
+    {
+        try {
+            $this->send($oldEmail, $user, MailType::EmailChanged, 'changedByAdmin', ['userEntity' => $user, 'newEmail' => $user->email]);
+        } catch (Throwable $exception) {
+            Debugger::log($exception, ILogger::EXCEPTION);
+        }
+    }
+
+    /**
      * The link "it was not me" of the warning sent to the current address; false = no such waiting request.
      */
     public function cancel(string $userId, string $cancelToken) : bool

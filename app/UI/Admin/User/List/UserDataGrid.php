@@ -3,11 +3,8 @@
 namespace App\UI\Admin\User\List;
 
 use App\Database\EntityManagerDecorator;
-use App\Forms\EmailFormControl;
-use App\Forms\EmailFormControlFactory;
 use App\Forms\UsernameFormControl;
 use App\Forms\UsernameFormControlFactory;
-use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
 use App\Service\LastAdministratorService;
@@ -33,7 +30,6 @@ class UserDataGrid
         private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
-        private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly ILogger                    $logger,
         private readonly PendingRequestsService     $pendingRequests,
         private readonly LastAdministratorService $administrators,
@@ -210,18 +206,15 @@ class UserDataGrid
 
         $setDefaultsCallback = function (Container $container, UserEntity $userEntity) : void {
             $usernameControl = $container->getComponent('username');
-            $emailControl = $container->getComponent('email');
 
-            if ($usernameControl instanceof UsernameFormControl && $emailControl instanceof EmailFormControl) {
+            if ($usernameControl instanceof UsernameFormControl) {
                 $usernameControl->setExcludeUserId($userEntity->id);
-                $emailControl->setExcludeUserId($userEntity->id);
             }
 
             $container->setDefaults(
                 [
                     'fullName' => $userEntity->name . ' ' . $userEntity->surname,
                     'username' => $userEntity->username,
-                    'email' => $userEntity->email,
                     'isActive' => (int) $userEntity->isActive,
                 ]
             );
@@ -267,22 +260,11 @@ class UserDataGrid
                 return;
             }
 
-            $emailChanged = $userEntity->email !== $values->email;
-
-            if ($emailChanged) {
-                $userEmailEntity = new UserEmailEntity();
-                $userEmailEntity->email = $values->email;
-                $userEmailEntity->user = $userEntity;
-
-                $userEntity->addUserEmailEntity($userEmailEntity);
-            }
-
             [$name, $surname] = explode(' ', $values->fullName, 2);
 
             $userEntity->name = $name;
             $userEntity->surname = $surname;
             $userEntity->username = $values->username;
-            $userEntity->email = $values->email;
             $wasActive = $userEntity->isActive;
             $userEntity->isActive = (bool) $values->isActive;
             $userEntity->forgetActivationDecidedByAdmin($wasActive);
@@ -295,7 +277,7 @@ class UserDataGrid
             $userEntity->updatedAt = new DateTimeImmutable();
 
             try {
-                if ($emailChanged || !$userEntity->isActive) {
+                if (!$userEntity->isActive) {
                     $this->pendingRequests->revoke($userEntity);
                 }
 
@@ -346,21 +328,15 @@ class UserDataGrid
             }
 
             $username = $this->usernameFormControlFactory->create('Username');
-            $email = $this->emailFormControlFactory->create('Email');
 
             if ($userId !== null) {
                 $username->setExcludeUserId($userId);
-            }
-
-            if ($userId !== null) {
-                $email->setExcludeUserId($userId);
             }
 
             $container->addText('fullName')
                 ->setRequired();
 
             $container->addComponent($username, 'username');
-            $container->addComponent($email, 'email');
 
             $container->addSelect(
                 'isActive',

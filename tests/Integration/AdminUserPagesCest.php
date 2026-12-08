@@ -3,11 +3,13 @@
 namespace Tests\Integration;
 
 use App\Core\AutoLoginTokenService;
+use App\Model\Entity\MailEntity;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Enum\MailType;
 use Nette\Security\Passwords;
 use Tests\Support\Grid\DatagridPage;
 use Tests\Support\IntegrationTester;
@@ -92,9 +94,10 @@ class AdminUserPagesCest
         $I->assertNotNull($saved);
         $I->assertSame('Grid', $saved->name);
         $I->assertSame('Renamed', $saved->surname);
-        $I->assertSame($newEmail, $saved->email);
+        // the e-mail is not part of the quick edit, a forged one is ignored
+        $I->assertSame($user->email, $saved->email);
         $I->assertFalse($saved->isActive);
-        $I->assertSame(1, $I->em()->getRepository(UserEmailEntity::class)->count(['user' => $user->id, 'email' => $newEmail]));
+        $I->assertSame(0, $I->em()->getRepository(UserEmailEntity::class)->count(['user' => $user->id, 'email' => $newEmail]));
         $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]), 'A deactivated user kept his auto logins.');
     }
 
@@ -163,8 +166,8 @@ class AdminUserPagesCest
 
         $I->amOnPage($url);
         $I->seeResponseCodeIs(200);
-        $I->assertSame($user->username, $I->grabValueFrom('#frm-editForm-username'));
-        $I->seeCheckboxIsChecked('#frm-editForm-isActive');
+        $I->assertSame($user->username, $I->grabValueFrom('#frm-userDetails-form-username'));
+        $I->seeCheckboxIsChecked('#frm-userDetails-form-isActive');
 
         $grids = new DatagridPage($I->grabPageSource())->gridNames();
         foreach (['rolesGrid', 'emailsGrid', 'passwordHistoryGrid'] as $grid) {
@@ -172,16 +175,24 @@ class AdminUserPagesCest
         }
 
         $newEmail = 'edited.' . strtolower($user->username) . '@example.com';
-        $I->uncheckOption('#frm-editForm-isActive');
-        $I->submitForm('#frm-editForm', [
-            'name' => 'Edited',
-            'surname' => 'User',
-            'username' => $user->username,
-            'email' => $newEmail,
-            'password' => IntegrationTester::PASSWORD . 'N',
-            'password2' => IntegrationTester::PASSWORD . 'N',
-        ]);
+        // read it now: the entity is shared with the application of the test and changes with the request
+        $oldEmail = $user->email;
+
+        // three forms, each saves only its own part
+        $I->submitForm('#frm-userEmail-form', ['email' => $newEmail]);
         $I->seeResponseCodeIs(200);
+
+        $I->amOnPage($url);
+        $I->submitForm('#frm-userPassword-form', ['password' => IntegrationTester::PASSWORD . 'N', 'password2' => IntegrationTester::PASSWORD . 'N']);
+        $I->seeResponseCodeIs(200);
+
+        $I->amOnPage($url);
+        $I->uncheckOption('#frm-userDetails-form-isActive');
+        $I->submitForm('#frm-userDetails-form', ['name' => 'Edited', 'surname' => 'User', 'username' => $user->username]);
+        $I->seeResponseCodeIs(200);
+
+        // the old address is told about the new one
+        $I->assertSame(1, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $oldEmail, 'type' => MailType::EmailChanged]));
 
         $saved = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($saved);

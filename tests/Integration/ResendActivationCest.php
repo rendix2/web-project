@@ -74,8 +74,6 @@ class ResendActivationCest
             $values->name = $user->name;
             $values->surname = $user->surname;
             $values->username = $user->username;
-            $values->email = $user->email;
-            $values->password = '';
             $values->isActive = $isActive;
             $facade->update($user->uuid->toString(), $values);
         }

@@ -69,5 +69,14 @@
   "loginGrid.browser": "Browser",
   "loginGrid.browserVersion": "Version",
   "loginGrid.platform": "System",
-  "lastAdministrator": "The last active administrator must stay active and keep the role Admin."
+  "lastAdministrator": "The last active administrator must stay active and keep the role Admin.",
+  "emailForm.header": "Change of e-mail",
+  "emailForm.current": "Current e-mail",
+  "emailForm.new": "New e-mail",
+  "emailForm.submit": "Change e-mail",
+  "emailForm.success": "The e-mail was changed, the old address was told.",
+  "emailForm.same": "That is the current e-mail.",
+  "passwordForm.header": "New password",
+  "passwordForm.submit": "Set password",
+  "passwordForm.success": "The password was changed, the user was told."
 }

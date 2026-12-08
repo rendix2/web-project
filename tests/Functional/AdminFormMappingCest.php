@@ -71,14 +71,15 @@ class AdminFormMappingCest
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
-        $I->assertSame('MapName', $I->grabValueFrom('#frm-editForm-name'));
-        $I->assertSame('MapSurname', $I->grabValueFrom('#frm-editForm-surname'));
-        $I->assertSame($user->username, $I->grabValueFrom('#frm-editForm-username'));
-        $I->assertSame($user->email, $I->grabValueFrom('#frm-editForm-email'));
-        $I->seeCheckboxIsChecked('#frm-editForm-isActive');
+        $I->assertSame('MapName', $I->grabValueFrom('#frm-userDetails-form-name'));
+        $I->assertSame('MapSurname', $I->grabValueFrom('#frm-userDetails-form-surname'));
+        $I->assertSame($user->username, $I->grabValueFrom('#frm-userDetails-form-username'));
+        $I->seeCheckboxIsChecked('#frm-userDetails-form-isActive');
+        $I->see($user->email, '[data-current-email]');
+        $I->assertSame('', $I->grabValueFrom('#frm-userEmail-form-email'));
     }
 
-    public function theUserEditFormWritesTheFieldsAndKeepsThePasswordWhenEmpty(FunctionalTester $I) : void
+    public function theDetailsFormWritesOnlyTheDetails(FunctionalTester $I) : void
     {
         $user = $this->user($I, 'edit', true);
         $oldHash = $user->password;
@@ -86,13 +87,10 @@ class AdminFormMappingCest
         $this->login($I);
 
         $I->amOnPage('/admin.user.edit/default/' . $user->uuid);
-        $I->submitForm('#frm-editForm', [
+        $I->submitForm('#frm-userDetails-form', [
             'name' => 'NewName',
             'surname' => 'NewSurname',
             'username' => 'mapnew' . $tag,
-            'email' => 'mapnew' . $tag . '@example.com',
-            'password' => '',
-            'password2' => '',
             'isActive' => '1',
         ]);
         $I->seeResponseCodeIs(200);
@@ -108,34 +106,39 @@ class AdminFormMappingCest
         $I->assertSame('NewName', $saved->name);
         $I->assertSame('NewSurname', $saved->surname);
         $I->assertSame('mapnew' . $tag, $saved->username);
-        $I->assertSame('mapnew' . $tag . '@example.com', $saved->email);
+        $I->assertSame($user->email, $saved->email);
         $I->assertTrue($saved->isActive);
-        $I->assertSame($oldHash, $saved->password, 'An empty password keeps the password.');
+        $I->assertSame($oldHash, $saved->password, 'The details never touch the password.');
         $I->assertNotNull($saved->updatedAt);
-
-        // a changed e-mail is remembered in the e-mail history
-        $emails = array_map(
-            static fn (UserEmailEntity $e) : string => $e->email,
-            $em->getRepository(UserEmailEntity::class)->findBy(['user' => $saved->id]),
-        );
-        $I->assertContains('mapnew' . $tag . '@example.com', $emails);
     }
 
-    public function theUserEditFormDeactivatesAndChangesThePassword(FunctionalTester $I) : void
+    public function theEmailFormChangesTheEmailAndRemembersIt(FunctionalTester $I) : void
+    {
+        $user = $this->user($I, 'mail', true);
+        $newEmail = 'mapmail' . random_int(100000, 999999) . '@example.com';
+        $this->login($I);
+
+        $I->amOnPage('/admin.user.edit/default/' . $user->uuid);
+        $I->submitForm('#frm-userEmail-form', ['email' => $newEmail]);
+        $I->seeResponseCodeIs(200);
+        $I->dontSeeInSource('id="tracy-bs"');
+
+        $em = $this->em($I);
+        $I->assertSame($newEmail, $em->getRepository(UserEntity::class)->find($user->id)?->email);
+        $I->assertSame(1, $em->getRepository(UserEmailEntity::class)->count(['user' => $user->id, 'email' => $newEmail]));
+    }
+
+    public function thePasswordFormChangesThePasswordAndRemembersIt(FunctionalTester $I) : void
     {
         $user = $this->user($I, 'pass', true);
         $oldHash = $user->password;
         $this->login($I);
 
-        // posted as a browser does it: an unchecked box is simply not sent (the test client would keep the checked state of the page)
+        // posted as the browser does it
         $I->amOnPage('/admin.user.edit/default/' . $user->uuid);
         $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
         $I->haveHttpHeader('X-Requested-With', 'XMLHttpRequest');
-        $I->sendAjaxPostRequest('/admin.user.edit/default/' . $user->uuid . '?do=editForm-submit', [
-            'name' => 'MapName',
-            'surname' => 'MapSurname',
-            'username' => $user->username,
-            'email' => $user->email,
+        $I->sendAjaxPostRequest('/admin.user.edit/default/' . $user->uuid . '?do=userPassword-form-submit', [
             'password' => self::PASSWORD . 'N',
             'password2' => self::PASSWORD . 'N',
             'send' => 'x',
@@ -150,11 +153,10 @@ class AdminFormMappingCest
             $I->fail('The user is gone.');
         }
 
-        $I->assertFalse($saved->isActive, 'An unchecked box deactivates the user.');
+        $I->assertTrue($saved->isActive, 'The password form never touches the account being active.');
         $I->assertNotSame($oldHash, $saved->password);
         $I->assertTrue($I->grabService(Passwords::class)->verify(self::PASSWORD . 'N', $saved->password));
 
-        // the password history keeps both
         $hashes = array_map(
             static fn (UserPasswordEntity $p) : string => $p->password,
             $em->getRepository(UserPasswordEntity::class)->findBy(['user' => $saved->id]),

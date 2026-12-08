@@ -16,7 +16,5 @@ final class UserInlineEditValues
 
     public string $username;
 
-    public string $email;
-
     public int|string|bool|null $isActive;
 }

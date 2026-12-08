@@ -10,8 +10,6 @@ use App\Forms\Mapper\UserFormMapper;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
-use App\Model\Entity\UserEmailEntity;
-use App\Model\Entity\UserPasswordEntity;
 use App\Model\Enum\AccessResource;
 use App\Model\Enum\FlashType;
 use Doctrine\DBAL\Exception as DbalException;
@@ -95,19 +93,9 @@ class CreatePresenter extends Presenter
 
         $passwordHash = $this->passwords->hash($values->password);
 
-        $userEntity->password = $passwordHash;
-
-        $userPasswordEntity = new UserPasswordEntity();
-        $userPasswordEntity->user = $userEntity;
-        $userPasswordEntity->password = $passwordHash;
-
-        $userEntity->addUserPasswordEntity($userPasswordEntity);
-
-        $userEmailEntity = new UserEmailEntity();
-        $userEmailEntity->email = $values->email;
-        $userEmailEntity->user = $userEntity;
-
-        $userEntity->addUserEmailEntity($userEmailEntity);
+        // both remember themselves in the history
+        $userEntity->changePassword($passwordHash);
+        $userEntity->changeEmail($values->email);
 
         try {
             $this->em->persist($userEntity);

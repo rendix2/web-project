@@ -10,7 +10,7 @@ use Nette\Forms\Container;
 /**
  * The admin user forms (create + edit) <-> UserEntity, written out field by field.
  *
- * Only the plain fields are mapped here. The password (hash, history, auto-logins) and the e-mail history are not fields but
+ * Only the plain fields are mapped here. The password (hash, history, auto-logins) and a change of the e-mail are not fields but
  * domain rules: they stay in `UserFacade` / the create presenter, which call `apply()` for the rest.
  */
 class UserFormMapper
@@ -21,7 +21,6 @@ class UserFormMapper
             'name' => $user->name,
             'surname' => $user->surname,
             'username' => $user->username,
-            'email' => $user->email,
             'isActive' => $user->isActive,
         ]);
     }
@@ -36,7 +35,12 @@ class UserFormMapper
         $user->name = $values->name;
         $user->surname = $values->surname;
         $user->username = $values->username;
-        $user->email = $values->email;
+
+        // an existing e-mail is changed only by UserFacade::changeEmail() (history, notice)
+        if ($values instanceof CreateUserValues) {
+            $user->email = $values->email;
+        }
+
         $user->isActive = $values->isActive;
 
         return $user;

@@ -80,11 +80,16 @@ class PendingRequestsCest
         $values->name = $user->name;
         $values->surname = $user->surname;
         $values->username = $user->username;
-        $values->email = $email;
-        $values->password = $password;
         $values->isActive = $isActive;
 
-        $I->grabService(UserFacade::class)->update($user->uuid->toString(), $values);
+        $facade = $I->grabService(UserFacade::class);
+        $uuid = $user->uuid->toString();
+        $facade->update($uuid, $values);
+        $facade->changeEmail($uuid, $email);
+
+        if ($password !== '') {
+            $facade->changePassword($uuid, $password);
+        }
     }
 
     /**

@@ -2,6 +2,8 @@
     "title": "Editace Uživatele TestName TestSurname",
     "headings": [
         "TestName TestSurname",
+        "Změna e-mailu",
+        "Nové heslo",
         "Role",
         "Emaily",
         "Historie hesel",
@@ -18,7 +20,7 @@
     ],
     "forms": [
         {
-            "id": "frm-editForm",
+            "id": "frm-userDetails-form",
             "fields": [
                 {
                     "name": "name",
@@ -39,24 +41,6 @@
                     "required": true
                 },
                 {
-                    "name": "email",
-                    "tag": "input",
-                    "type": "email",
-                    "required": true
-                },
-                {
-                    "name": "password",
-                    "tag": "input",
-                    "type": "password",
-                    "required": false
-                },
-                {
-                    "name": "password2",
-                    "tag": "input",
-                    "type": "password",
-                    "required": false
-                },
-                {
                     "name": "isActive",
                     "tag": "input",
                     "type": "checkbox",
@@ -67,19 +51,59 @@
                 "Jméno",
                 "Příjmení",
                 "Uživatelské jméno",
-                "Email",
-                "Heslo",
-                "Heslo pro kontrolu",
                 "Aktivní",
                 "Aktivní"
             ],
             "submit": [
                 "Uložit"
             ]
+        },
+        {
+            "id": "frm-userEmail-form",
+            "fields": [
+                {
+                    "name": "email",
+                    "tag": "input",
+                    "type": "email",
+                    "required": true
+                }
+            ],
+            "labels": [
+                "Nový e-mail"
+            ],
+            "submit": [
+                "Změnit e-mail"
+            ]
+        },
+        {
+            "id": "frm-userPassword-form",
+            "fields": [
+                {
+                    "name": "password",
+                    "tag": "input",
+                    "type": "password",
+                    "required": true
+                },
+                {
+                    "name": "password2",
+                    "tag": "input",
+                    "type": "password",
+                    "required": true
+                }
+            ],
+            "labels": [
+                "Heslo",
+                "Heslo pro kontrolu"
+            ],
+            "submit": [
+                "Nastavit heslo"
+            ]
         }
     ],
     "buttons": [
-        "Uložit"
+        "Uložit",
+        "Změnit e-mail",
+        "Nastavit heslo"
     ],
     "grids": {
         "emailsGrid": {

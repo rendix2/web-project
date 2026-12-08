@@ -83,7 +83,7 @@ class PasswordChangeSignsOutOtherDevicesCest
 
         $this->signIn($I, $admin, false);
         $I->amOnPage('/admin.user.edit/default/' . $admin->uuid->toString());
-        $I->submitForm('#frm-editForm', ['password' => self::NEW, 'password2' => self::NEW]);
+        $I->submitForm('#frm-userPassword-form', ['password' => self::NEW, 'password2' => self::NEW]);
         $I->seeResponseCodeIs(200);
 
         $I->amOnPage('/admin.user.list/');

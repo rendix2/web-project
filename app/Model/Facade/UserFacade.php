@@ -14,6 +14,8 @@ use App\Service\LinkTokenService;
 use App\Service\MailLogService;
 use App\Service\PasswordChangedMailService;
 use App\Service\PendingRequestsService;
+use App\Service\UserEmailChangeService;
+use App\Service\UserPasswordService;
 use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Web\User\Registration\RegistrationValues;
 use Contributte\Mailing\IMailBuilderFactory;
@@ -41,6 +43,8 @@ class UserFacade
         private readonly PendingRequestsService $pendingRequests,
         private readonly MailLogService         $mailLog,
         private readonly PasswordChangedMailService $passwordChangedMail,
+        private readonly UserPasswordService    $userPasswords,
+        private readonly UserEmailChangeService $emailChanges,
     )
     {
     }
@@ -90,78 +94,81 @@ class UserFacade
         );
     }
 
+    /**
+     * The administrator changes the plain fields. The e-mail: changeEmail(), the password: changePassword().
+     */
     public function update(string $uuid, EditUserValues $values) : UserEntity
     {
-        $updated = $this->em->wrapInTransaction(
-            function () use ($uuid, $values) {
-                $userRepository = $this->em->getRepository(UserEntity::class);
-
-            /**
-             * @var ?UserEntity $userEntity
-             */
-                $userEntity = $userRepository
-                ->findOneByUuid($uuid);
-
-                if ($userEntity === null) {
-                    throw new Exception('User not found');
-                }
-
-            // known BEFORE the mapper overwrites the e-mail: a changed e-mail is remembered in the e-mail history
-                $emailChanged = $userEntity->email !== $values->email;
-
+        return $this->em->wrapInTransaction(
+            function () use ($uuid, $values) : UserEntity {
+                $userEntity = $this->userByUuid($uuid);
                 $wasActive = $userEntity->isActive;
 
                 $this->userFormMapper->apply($values, $userEntity);
 
                 $userEntity->forgetActivationDecidedByAdmin($wasActive);
 
-                if ($emailChanged) {
-                    $userEmailEntity = new UserEmailEntity();
-                    $userEmailEntity->email = $values->email;
-                    $userEmailEntity->user = $userEntity;
-
-                    $userEntity->addUserEmailEntity($userEmailEntity);
-                }
-
-                if ($values->password !== '') {
-                    // Reuse is already rejected earlier, by PasswordFormControl's own validation rule
-                    // (setHistoryUser() + its 'admin-user-edit.form.password.alreadyUsed' rule) - the
-                    // form would not have reached onSuccess otherwise.
-                    $password = $this->passwords->hash($values->password);
-
-                    $userPasswordEntity = new UserPasswordEntity();
-                    $userPasswordEntity->user = $userEntity;
-                    $userPasswordEntity->password = $password;
-
-                    $userEntity->password = $password;
-                    $userEntity->addUserPasswordEntity($userPasswordEntity);
-
-                    $userEntity->autoLogins->clear();
-                }
-
                 if (!$values->isActive) {
                     // a deactivated user keeps nothing that logs him in (his session ends at the next request, AutoLoginService)
                     $userEntity->autoLogins->clear();
-                }
-
-                $userEntity->updatedAt = new DateTimeImmutable();
-
-                if ($emailChanged || $values->password !== '' || !$values->isActive) {
                     $this->pendingRequests->revoke($userEntity);
                 }
 
-                $this->em->persist($userEntity);
+                $userEntity->updatedAt = new DateTimeImmutable();
                 $this->em->flush();
 
                 return $userEntity;
             }
         );
+    }
 
-        if ($values->password !== '') {
-            $this->passwordChangedMail->send($updated);
+    /**
+     * The administrator changes the e-mail; false = it is the current one. The history remembers it, waiting links end and the
+     * OLD address is told.
+     */
+    public function changeEmail(string $uuid, string $email) : bool
+    {
+        $userEntity = $this->userByUuid($uuid);
+        $oldEmail = $userEntity->email;
+
+        if (mb_strtolower($email) === mb_strtolower($oldEmail)) {
+            return false;
         }
 
-        return $updated;
+        $this->em->wrapInTransaction(
+            function () use ($userEntity, $email) : void {
+                $userEntity->changeEmail($email);
+                $userEntity->updatedAt = new DateTimeImmutable();
+                $this->pendingRequests->revoke($userEntity);
+                $this->em->flush();
+            }
+        );
+
+        $this->emailChanges->tellAboutChangeByAdministrator($userEntity, $oldEmail);
+
+        return true;
+    }
+
+    /**
+     * The administrator sets a new password (the form refuses a used one). The history remembers it, the "stay logged in" records
+     * and waiting links end and the owner is told.
+     */
+    public function changePassword(string $uuid, string $plain) : UserEntity
+    {
+        $userEntity = $this->userByUuid($uuid);
+
+        $this->em->wrapInTransaction(
+            function () use ($userEntity, $plain) : void {
+                $this->userPasswords->apply($userEntity, $plain);
+                $userEntity->autoLogins->clear();
+                $this->pendingRequests->revoke($userEntity);
+                $this->em->flush();
+            }
+        );
+
+        $this->passwordChangedMail->send($userEntity);
+
+        return $userEntity;
     }
 
     public function activate(string $userId, string $key) : void
@@ -185,6 +192,17 @@ class UserFacade
 
         $this->em->remove($activation);
         $this->em->flush();
+    }
+
+    private function userByUuid(string $uuid) : UserEntity
+    {
+        $userEntity = $this->em->getRepository(UserEntity::class)->findOneByUuid($uuid);
+
+        if ($userEntity === null) {
+            throw new Exception('User not found');
+        }
+
+        return $userEntity;
     }
 
     private function registerInternal(RegistrationValues $values, string $activationKey) : UserEntity

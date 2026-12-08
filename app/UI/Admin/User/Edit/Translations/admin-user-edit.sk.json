@@ -69,5 +69,14 @@
   "loginGrid.browser": "Prehliadač",
   "loginGrid.browserVersion": "Verzia",
   "loginGrid.platform": "Systém",
-  "lastAdministrator": "Posledný aktívny správca musí zostať aktívny a mať rolu Admin."
+  "lastAdministrator": "Posledný aktívny správca musí zostať aktívny a mať rolu Admin.",
+  "emailForm.header": "Zmena e-mailu",
+  "emailForm.current": "Súčasný e-mail",
+  "emailForm.new": "Nový e-mail",
+  "emailForm.submit": "Zmeniť e-mail",
+  "emailForm.success": "E-mail bol zmenený, na starú adresu odišlo upozornenie.",
+  "emailForm.same": "To je súčasný e-mail.",
+  "passwordForm.header": "Nové heslo",
+  "passwordForm.submit": "Nastaviť heslo",
+  "passwordForm.success": "Heslo bolo zmenené, používateľ dostal upozornenie."
 }

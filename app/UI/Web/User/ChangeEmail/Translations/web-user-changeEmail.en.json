@@ -11,5 +11,6 @@
   "mail.confirm.subject": "Confirm the change of your e-mail",
   "mail.requested.subject": "Request to change the e-mail",
   "mail.changed.subject": "The e-mail of your account was changed",
-  "form.same": "Your account already uses this e-mail."
+  "form.same": "Your account already uses this e-mail.",
+  "mail.changedByAdmin.subject": "An administrator changed the e-mail of your account"
 }

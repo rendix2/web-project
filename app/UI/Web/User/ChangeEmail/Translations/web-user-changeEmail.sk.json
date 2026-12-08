@@ -11,5 +11,6 @@
   "mail.confirm.subject": "Potvrdenie zmeny e-mailu",
   "mail.requested.subject": "Žiadosť o zmenu e-mailu",
   "mail.changed.subject": "E-mail účtu bol zmenený",
-  "form.same": "Tento e-mail už váš účet používa."
+  "form.same": "Tento e-mail už váš účet používa.",
+  "mail.changedByAdmin.subject": "E-mail účtu zmenil správca"
 }

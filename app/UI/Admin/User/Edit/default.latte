@@ -2,10 +2,10 @@
 
 {block content}
 <div class="container-fluid py-4">
-    <!-- Hlavní karta s formulářem - Roztažená na celou šířku nebo velkou část -->
-    <div class="row mb-4">
-        <div class="col-6">
-            <div class="card border-0">
+    <!-- Údaje, e-mail a heslo: tři samostatné formuláře -->
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-xl-4">
+            <div class="card h-100 border-0">
                 <div class="card-header bg-primary text-white d-flex align-items-center">
                     <h1 class="h5 mb-0 py-1">
                         <i class="fas fa-user-edit me-2"></i>
@@ -13,15 +13,37 @@
                     </h1>
                 </div>
                 <div class="card-body p-4">
-                    {snippet editFormWrapper}
-                        {control editForm}
-                    {/snippet}
+                    {control userDetails}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="card h-100 border-0">
+                <div class="card-header bg-light border-bottom-0">
+                    <h2 class="h6 mb-0 fw-bold text-secondary text-uppercase small">
+                        <i class="fas fa-at me-2"></i>{_admin-user-edit.emailForm.header}
+                    </h2>
+                </div>
+                <div class="card-body">
+                    {control userEmail}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="card h-100 border-0">
+                <div class="card-header bg-light border-bottom-0">
+                    <h2 class="h6 mb-0 fw-bold text-secondary text-uppercase small">
+                        <i class="fas fa-key me-2"></i>{_admin-user-edit.passwordForm.header}
+                    </h2>
+                </div>
+                <div class="card-body">
+                    {control userPassword}
                 </div>
             </div>
         </div>
     </div>
-
-
 
     <div class="row g-4">
         <!-- Role -->

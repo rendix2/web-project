@@ -24,6 +24,9 @@ use App\Service\PendingRequestsService;
 use App\Service\UserPasswordService;
 use App\UI\Admin\LoginHistory\List\LoginHistoryGrid;
 use App\UI\Admin\User\Edit\LoginGrid;
+use App\UI\Admin\User\Edit\UserDetailsControlFactory;
+use App\UI\Admin\User\Edit\UserEmailControlFactory;
+use App\UI\Admin\User\Edit\UserPasswordControlFactory;
 use App\UI\Grid\GridTimeFormatter;
 use App\UI\TemplateVariablesService;
 use App\UI\Web\User\Login\UserLoginAttemptCheckService;
@@ -97,6 +100,9 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('CurrentPasswordCheckService'), new ServiceDefinition()->setType(CurrentPasswordCheckService::class));
         $builder->addDefinition($this->prefix('LastAdministratorService'), new ServiceDefinition()->setType(LastAdministratorService::class));
         $builder->addDefinition($this->prefix('PasswordChangedMailService'), new ServiceDefinition()->setType(PasswordChangedMailService::class));
+        $builder->addDefinition($this->prefix('UserDetailsControlFactory'), new ServiceDefinition()->setType(UserDetailsControlFactory::class));
+        $builder->addDefinition($this->prefix('UserEmailControlFactory'), new ServiceDefinition()->setType(UserEmailControlFactory::class));
+        $builder->addDefinition($this->prefix('UserPasswordControlFactory'), new ServiceDefinition()->setType(UserPasswordControlFactory::class));
         $builder->addDefinition($this->prefix('TimeAgoFilter'), new ServiceDefinition()->setType(TimeAgoFilter::class));
     }
 }

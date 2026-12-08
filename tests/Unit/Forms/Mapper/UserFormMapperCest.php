@@ -31,12 +31,11 @@ class UserFormMapperCest
             'name' => 'Eva',
             'surname' => 'Nováková',
             'username' => 'eva',
-            'email' => 'eva@example.com',
             'isActive' => true,
         ], $container->defaults);
     }
 
-    public function anEditWritesThePlainFieldsAndLeavesThePassword(UnitTester $I) : void
+    public function anEditWritesThePlainFieldsAndLeavesTheEmailAndPassword(UnitTester $I) : void
     {
         $user = new UserEntity();
         $user->name = 'Old';
@@ -50,8 +49,6 @@ class UserFormMapperCest
         $values->name = 'New';
         $values->surname = 'Person';
         $values->username = 'new';
-        $values->email = 'new@example.com';
-        $values->password = 'plain-from-the-form';
         $values->isActive = false;
 
         $I->assertSame($user, new UserFormMapper()->apply($values, $user));
@@ -59,7 +56,7 @@ class UserFormMapperCest
         $I->assertSame('New', $user->name);
         $I->assertSame('Person', $user->surname);
         $I->assertSame('new', $user->username);
-        $I->assertSame('new@example.com', $user->email);
+        $I->assertSame('old@example.com', $user->email, 'The e-mail is the facade\'s business (history, notice).');
         $I->assertFalse($user->isActive);
         $I->assertSame('hash', $user->password, 'The password is the facade\'s business (hashing, history).');
     }

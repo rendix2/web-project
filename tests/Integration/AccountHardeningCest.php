@@ -67,7 +67,7 @@ class AccountHardeningCest
 
         $I->loginAsAdmin();
         $I->amOnPage('/admin.user.edit/default/' . $user->uuid->toString());
-        $I->submitForm('#frm-editForm', ['password' => 'Admin-Password-12345', 'password2' => 'Admin-Password-12345']);
+        $I->submitForm('#frm-userPassword-form', ['password' => 'Admin-Password-12345', 'password2' => 'Admin-Password-12345']);
         $I->assertSame(3, $mails());
     }
 
@@ -100,8 +100,8 @@ class AccountHardeningCest
             $url = '/admin.user.edit/default/' . $admin->uuid->toString();
 
             $I->amOnPage($url);
-            $I->uncheckOption('#frm-editForm input[name="isActive"]');
-            $I->submitForm('#frm-editForm', ['isActive' => false]);
+            $I->uncheckOption('#frm-userDetails-form-isActive');
+            $I->submitForm('#frm-userDetails-form', ['isActive' => false]);
             $I->see('Poslední aktivní správce musí zůstat aktivní');
 
             $I->amOnPage($url . '?' . http_build_query(['rolesGrid-__id' => $role->id, 'rolesGrid-__key' => 'deleteRole', 'do' => 'rolesGrid-actionCallback']));

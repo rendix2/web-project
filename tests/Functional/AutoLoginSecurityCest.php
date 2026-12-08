@@ -137,8 +137,6 @@ class AutoLoginSecurityCest
         $values->name = $user->name;
         $values->surname = $user->surname;
         $values->username = $user->username;
-        $values->email = $user->email;
-        $values->password = '';
         $values->isActive = false;
 
         /** @var UserFacade $facade */

@@ -1,10 +1,21 @@
 Web Project
 ===========
 
-Nette 3.2 application with user management: registration, activation, login ("stay logged in"), password reset, change of
-e-mail and password, administration of users and roles. A fork of `nette/web-project`.
+A template of a Nette 3.2 application with user management. A fork of `nette/web-project`.
 
-PHP 8.5+, PostgreSQL 17, Redis, Doctrine ORM, Latte, Bootstrap 5, Vite. Everything runs in Docker.
+PHP 8.5+, PostgreSQL 17, Redis, Doctrine ORM, Latte, Bootstrap 5, Vite, Codeception, PHPStan. Everything runs in Docker.
+
+
+What is in it
+-------------
+
+- **Accounts:** registration with activation by e-mail, a new activation e-mail, login with "stay logged in", password reset,
+  change of password and of e-mail (confirmed from the new address), signed in devices, sign in history, deleting the own account.
+- **Security:** limits of sign in and form attempts, password history, a check of leaked passwords, e-mails about changes of the
+  credentials, security headers, permissions in one place.
+- **Administration:** users (details, e-mail and password separately, roles, history), roles, an overview of sign ins. The role
+  `Admin` cannot be deleted or renamed and the last active administrator stays.
+- **Languages:** Czech, English, Slovak.
 
 
 Start
@@ -18,15 +29,24 @@ The first time (the lock files are not in the repository):
 	docker compose exec web-project-web sh -c 'npm install && npm run build'
 	docker compose exec web-project-web make db
 
-`make db` drops the whole schema, runs the migrations and loads the fixtures.
+`make db` **drops the whole schema**, runs the migrations and loads the fixtures.
 
 | Service | Address |
 |---|---|
 | Web | http://localhost:9180 |
 | Adminer | http://localhost:9182 |
-| PostgreSQL | localhost:5532 |
+| PostgreSQL | localhost:5532 (database and user `web-project`, password `password`) |
+| Redis | localhost:6379 |
+| Selenium (noVNC) | http://localhost:7901 |
 
-The administrator of the development fixtures is in `app/Database/Fixtures/UserFixture.php`.
+Accounts of the development fixtures:
+
+| User name | Password | |
+|---|---|---|
+| `TestUsername` | `secret` | administrator, the tests use it |
+| `DemoUsername` | `secret` | a long history to look at |
+
+E-mails are not sent in development, they are written to `temp/web/mails/`.
 
 
 Development
@@ -37,13 +57,44 @@ Run the commands in the web container (`docker compose exec web-project-web <com
 | Command | What it does |
 |---|---|
 | `make test` | all Codeception suites, one after another (Unit, Integration, Functional, Acceptance) |
+| `make test-parallel` | the same, Integration and Functional in shards side by side |
 | `make phpstan` | static analysis of `app/` and `tests/` |
 | `make qa` / `make cs-fix` | coding standard |
-| `make lint` | Latte, NEON, PHP syntax, `composer validate` |
+| `make lint` | Latte, NEON, PHP syntax, `composer validate`, JavaScript |
 | `make coverage` | line coverage, report in `tests/_output/coverage/` |
-| `make cached` | clears the caches |
+| `make migration` | a new empty migration |
+| `make cached` | clears the web cache |
+| `npm run build` | builds the front-end after a change in `assets/` |
+| `php bin/console app:cleanup` | deletes expired records |
+
+`make`, `make dirs-build` and `make php` delete or reinstall dependencies: read the `Makefile` before running them.
 
 Architecture and conventions: [AGENTS.md](AGENTS.md).
+
+
+A new project from this template
+--------------------------------
+
+Copy the repository without its history, then go through the list. This finds most of the places:
+
+	git grep -nE "web-project|9180|9182|5532|6379|4544|5901|7901"
+
+| Where | What to change |
+|---|---|
+| `docker-compose.yml` | service names, host ports (so that it runs next to the template), database name, user and password, `SERVERNAME`, `SERVERALIAS`; delete `NETTE_DEBUG_SECRET`, nothing reads it |
+| `config/env/dev.neon`, `test.neon`, `prod.neon.dist` | database host, name, user, password, DSN |
+| `config/ext/redis.neon` | Redis host |
+| `tests/Functional.suite.yml`, `tests/Acceptance.suite.yml` | URL of the web service |
+| `tests/Functional/SessionLifetimeCest.php`, `PasswordChangeSignsOutOtherDevicesCest.php` | host names of Redis and of the web service |
+| `.github/workflows/ci.yml`, `.github/docker-compose.codeception.yml` | service, image and cache names |
+| `.docker/web/Dockerfile`, `prod.Dockerfile` | `ServerName` |
+| `composer.json`, `package.json` | name, keywords, homepage |
+| `app/UI/Web/Home/` | the home page and its texts; the Adminer link has the port in it |
+| `app/UI/**/Mailing/`, `Translations/` | wording of the e-mails and pages |
+| `app/Database/Fixtures/` | demo accounts and their passwords (`tests/Integration/FixturesCest` lists the fixtures, the tests sign in as `TestUsername`) |
+| `.claude/memory/`, `AGENTS.md`, this file | notes of the template: delete or rewrite |
+
+After the changes start the containers as above and run `make test`.
 
 
 Production
@@ -51,3 +102,15 @@ Production
 
 `.docker/web/prod.Dockerfile` builds the image; its configuration is `config/env/prod.neon` (shape:
 `config/env/prod.neon.dist`). Debug mode is off only inside that image. The image never migrates the database by itself.
+`.github/workflows/docker-publish.yml` writes `prod.neon` from the secret `PRODUCTION_NEON` and publishes the image.
+
+Run `php bin/console app:cleanup` once a day (cron).
+
+**Not ready yet, finish before the first deployment:**
+
+- **E-mails:** the `mail:` section in `config/common.neon` is commented out, so the SMTP values of `prod.neon` are not used, and
+  no sender address (From) is set.
+- **Image build:** `prod.Dockerfile` copies `composer.lock` and `package-lock.json`, which this repository does not have. A project
+  made from the template either commits them or changes the Dockerfile.
+- **Behind a reverse proxy:** configure the trusted proxy (`http: proxy:`), otherwise every visitor has the IP address of the proxy
+  and shares its limits of attempts.

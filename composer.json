@@ -57,8 +57,7 @@
     "nettrine/orm": "^v0.10",
     "ramsey/uuid": "^4.9",
     "ramsey/uuid-doctrine": "^2.1",
-    "symfony/cache": "^7.4",
-    "symfony/var-exporter": "^7.4",
+    "symfony/cache": "^8.2",
     "tracy/tracy": "^v2.11",
     "ublaboo/datagrid": "^7.2"
   },

@@ -42,7 +42,8 @@ nettrine.orm:
             entityManagerDecoratorClass: App\Database\EntityManagerDecorator
             customStringFunctions:
                 regexp: App\Database\Functions\Regexp
-            autoGenerateProxyClasses: Doctrine\ORM\Proxy\ProxyFactory::AUTOGENERATE_FILE_NOT_EXISTS_OR_CHANGED
+            # an entity that is not loaded yet is a lazy object of PHP itself: no proxy classes, no LazyGhost of var-exporter
+            lazyNativeObjects: true
             defaultCache: Symfony\Component\Cache\Adapter\FilesystemAdapter('default', 3600, %nettrineCacheDir%)
             mapping:
                 App:

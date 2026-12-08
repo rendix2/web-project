@@ -5,6 +5,7 @@ namespace App\UI\Admin\User\Edit;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\UI\Grid\GridTimeFormatter;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
@@ -26,6 +27,7 @@ class PasswordHistoryGrid
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
+        private readonly GridTimeFormatter      $timeFormatter,
     )
     {
         $this->grid = new SecuredDatagrid();
@@ -78,7 +80,7 @@ class PasswordHistoryGrid
         $this->grid
             ->addColumnDateTime('createdAt', 'admin-user-edit.passwordHistoryGrid.createdAt')
             ->setRenderer(
-                fn (UserPasswordEntity $userPasswordEntity) : string => $userPasswordEntity->createdAt->format('d.m.Y')
+                fn (UserPasswordEntity $userPasswordEntity) : string => $this->timeFormatter->format($userPasswordEntity->createdAt)
             );
 
         $this->grid->setRowCallback(function (UserPasswordEntity $item, Html $tr) : void {

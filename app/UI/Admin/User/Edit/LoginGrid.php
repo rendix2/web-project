@@ -6,10 +6,10 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginEntity;
 use App\Model\Enum\LoginMethod;
+use App\UI\Grid\GridTimeFormatter;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
-use DateTimeZone;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
 
@@ -25,6 +25,7 @@ class LoginGrid
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
+        private readonly GridTimeFormatter      $timeFormatter,
     )
     {
     }
@@ -51,9 +52,8 @@ class LoginGrid
             ->setFilterText()
             ->setCondition(new IdFilterCondition('_login.id'));
 
-        // the database gives the time in UTC, shown is the one of the application
         $grid->addColumnText('createdAt', 'admin-user-edit.loginGrid.createdAt')
-            ->setRenderer(fn (UserLoginEntity $login) : string => $login->createdAt->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('d.m.Y H:i:s'))
+            ->setRenderer(fn (UserLoginEntity $login) : string => $this->timeFormatter->format($login->createdAt))
             ->setSortable(true);
 
         // the items of a select filter are not translated by the datagrid

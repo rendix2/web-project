@@ -11,7 +11,7 @@ use Nette\Localization\Translator;
 
 class UsernameFormControl extends TextInput
 {
-    private string|int|null $excludeUserId = null;
+    private string|int|null $excludeUserId;
 
     public function __construct(
         string                                  $label,
@@ -20,6 +20,8 @@ class UsernameFormControl extends TextInput
     )
     {
         parent::__construct($label);
+
+        $this->excludeUserId = null;
 
         $this->setOption(IconBootstrapRenderer::ICON, 'fas fa-user');
 

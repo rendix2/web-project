@@ -36,7 +36,6 @@ use ReflectionProperty;
  *
  * - `entity.dateTimeWithoutZone`: a time is `Types::DATETIMETZ_IMMUTABLE` (timestamptz), not `datetime` / `datetime_immutable` /
  *   `datetimetz` (a date without a time of the day, `Types::DATE_IMMUTABLE`, is fine)
- * - `entity.propertyInitialisedAtDeclaration`: `public int $x = 0;` - a property is initialised in the constructor
  * - `entity.propertyNotPublic`: an entity has public properties (no getters / setters)
  * - `entity.columnWithoutComment`: every `#[Column]` and `#[JoinColumn]` has `options: ['comment' => '...']`, an owning
  *   `#[ManyToOne]` / `#[OneToOne]` has a `#[JoinColumn]` to carry it
@@ -189,10 +188,6 @@ final class EntityMappingRule implements Rule
 
         if ($this->enabled('entity.propertyNotPublic') && !$property->isPublic()) {
             $errors[] = $this->error($class->getName(), 'entity.propertyNotPublic', $line, $where . ' is not public: an entity has public properties.');
-        }
-
-        if ($this->enabled('entity.propertyInitialisedAtDeclaration') && $property->hasDefaultValue() && !$property->isPromoted() && $property->hasType()) {
-            $errors[] = $this->error($class->getName(), 'entity.propertyInitialisedAtDeclaration', $line, $where . ' is initialised at its declaration: initialise it in the constructor.');
         }
 
         if ($this->enabled('entity.nullableNotInitialised') && $property->hasType() && $property->getType()->allowsNull()

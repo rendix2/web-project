@@ -28,7 +28,6 @@ class BadEntity // expect: entity.tableWithoutComment
     public DateTimeImmutable $withoutZone;
 
     #[Column(name: 'b', type: Types::INTEGER, options: ['comment' => 'Initialised at the declaration'])]
-    /** expect: entity.propertyInitialisedAtDeclaration */
     public int $initialised = 0;
 
     #[Column(name: 'd', type: Types::STRING, length: 32)]

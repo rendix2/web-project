@@ -17,9 +17,9 @@ use Doctrine\ORM\Query\TokenType;
  */
 class ContainsText extends FunctionNode
 {
-    private ?Node $value = null;
+    private Node $value;
 
-    private ?Node $pattern = null;
+    private Node $pattern;
 
     public function parse(Parser $parser) : void
     {
@@ -35,8 +35,8 @@ class ContainsText extends FunctionNode
     {
         return sprintf(
             '(strpos(lower(unaccent(CAST(%s AS TEXT))), lower(unaccent(CAST(%s AS TEXT)))) > 0)',
-            $this->value?->dispatch($sqlWalker) ?? '',
-            $this->pattern?->dispatch($sqlWalker) ?? '',
+            $this->value->dispatch($sqlWalker),
+            $this->pattern->dispatch($sqlWalker),
         );
     }
 }

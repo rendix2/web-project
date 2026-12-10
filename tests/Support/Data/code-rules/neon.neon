@@ -10,6 +10,8 @@ parameters:
 rules:
     - App\PHPStan\Rules\NoNestedTernaryRule
     - App\PHPStan\Rules\NoMatchTrueRule
+    - App\PHPStan\Rules\NoSwitchRule
+    - App\PHPStan\Rules\NoPropertyDefaultRule
 
 services:
     -

@@ -30,7 +30,7 @@ class GridExerciserCest
     private const string NOTHING = 'zzqq-no-such-value-';
 
     /** @var array<string, int> */
-    private array $logSizes = [];
+    private array $logSizes;
 
     public function _before(FunctionalTester $I) : void
     {

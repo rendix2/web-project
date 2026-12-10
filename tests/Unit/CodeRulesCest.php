@@ -10,7 +10,7 @@ use Nette\Utils\Strings;
 use Tests\Support\UnitTester;
 
 /**
- * Pins the PHPStan rules `NoNestedTernaryRule`, `NoMatchTrueRule` and `NoOwnStaticCallRule` (`app/PHPStan/Rules`). PHPStan runs on
+ * Pins the PHPStan rules `NoNestedTernaryRule`, `NoMatchTrueRule` and `NoOwnStaticCallRule`, `NoPropertyDefaultRule` (`app/PHPStan/Rules`). PHPStan runs on
  * `tests/Support/Data/code-rules/*.php`: a line with `// expect: <identifier>` is reported with exactly that identifier, every other
  * line is not reported (so the allowed forms of the fixtures are pinned too).
  *
@@ -26,13 +26,17 @@ class CodeRulesCest
 
         foreach (Finder::findFiles('*.php')->in($directory) as $file) {
             foreach (explode("\n", FileSystem::read($file->getPathname())) as $index => $line) {
-                $match = Strings::match($line, '~// expect: ([A-Za-z.]+)~');
+                // `// expect: x` marks its own line, `/** expect: x */` the line below it (a property: a member variable has no // comment)
+                $match = Strings::match($line, '~(/\*\* |// )expect: ([A-Za-z.]+)~');
 
                 if ($match !== null) {
-                    $expected[$file->getFilename() . ':' . ($index + 1)][] = $match[1];
+                    $expected[$file->getFilename() . ':' . ($index + 1 + ($match[1] === '/** ' ? 1 : 0))][] = $match[2];
                 }
             }
         }
+
+        // the result cache of PHPStan does not notice a changed rule
+        FileSystem::delete(dirname(__DIR__, 2) . '/temp/phpstan/code-rules');
 
         $process = Process::runExecutable(
             PHP_BINARY,
@@ -57,7 +61,7 @@ class CodeRulesCest
         ksort($reported);
         ksort($expected);
 
-        $I->assertGreaterThan(3, count($expected), 'The fixture has no expectations.');
+        $I->assertGreaterThan(5, count($expected), 'The fixture has no expectations.');
         $I->assertSame($expected, $reported, 'The rules do not report the marked lines (file:line => identifiers).');
     }
 }

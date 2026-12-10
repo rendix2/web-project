@@ -17,7 +17,7 @@ use Nette\Localization\Translator;
  */
 class EmailFormControl extends TextInput
 {
-    private string|int|null $excludeUserId = null;
+    private string|int|null $excludeUserId;
 
     private bool $taken;
 
@@ -28,6 +28,8 @@ class EmailFormControl extends TextInput
     )
     {
         parent::__construct($label);
+
+        $this->excludeUserId = null;
 
         $this->taken = false;
 

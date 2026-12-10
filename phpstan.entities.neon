@@ -10,7 +10,6 @@ services:
         arguments:
             checks:
                 - entity.dateTimeWithoutZone
-                - entity.propertyInitialisedAtDeclaration
                 - entity.propertyNotPublic
                 - entity.columnWithoutComment
                 - entity.tableWithoutComment

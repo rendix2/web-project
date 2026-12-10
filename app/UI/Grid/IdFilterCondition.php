@@ -32,7 +32,7 @@ final readonly class IdFilterCondition
 
         $parameter = 'idFilter' . str_replace('.', '_', ltrim($this->field, '_'));
 
-        $queryBuilder->andWhere($this->field . ' = :' . $parameter)
+        $queryBuilder->andWhere($queryBuilder->expr()->eq($this->field, ':' . $parameter))
             ->setParameter($parameter, (int) $value);
     }
 }

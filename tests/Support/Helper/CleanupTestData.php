@@ -17,6 +17,7 @@ use App\Model\Entity\UserPasswordRequestEntity;
 use Codeception\Module;
 use Codeception\TestInterface;
 use Contributte\Codeception\Module\NetteDIModule;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Events;
 use Throwable;
@@ -35,16 +36,17 @@ use Throwable;
 class CleanupTestData extends Module
 {
     /** @var list<array{class-string, string}> */
-    private array $created = [];
+    private array $created;
 
     /**
      * The EntityManager of the test's own container, kept from _before(): NetteDIModule throws that container away
      * before our _after(), and grabbing the service again would create a second container + connection.
      */
-    private ?EntityManagerDecorator $em = null;
+    private ?EntityManagerDecorator $em;
 
     public function _before(TestInterface $test) : void
     {
+        $this->em = null;
         $this->created = [];
         $this->em = $this->grabEm();
 
@@ -123,10 +125,11 @@ class CleanupTestData extends Module
             $emails = array_values(array_filter(array_column($rows, 'email'), is_string(...)));
             $usernames = array_values(array_filter(array_column($rows, 'username'), is_string(...)));
 
-            $em->getConnection()
-                ->executeStatement(
-                    'DELETE FROM user_role WHERE user_id IN (' . implode(',', array_map(intval(...), $userIds)) . ')'
-                );
+            $em->getConnection()->executeStatement(
+                'DELETE FROM user_role WHERE user_id IN (?)',
+                [array_map(intval(...), $userIds)],
+                [ArrayParameterType::INTEGER]
+            );
 
             $classByKey = [
                 UserPasswordEntity::class,

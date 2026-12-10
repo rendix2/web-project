@@ -14,7 +14,7 @@ use Tests\Support\Translation\MissingTranslationLogger;
  */
 class EveryTextIsTranslated extends Module
 {
-    private ?MissingTranslationLogger $logger = null;
+    private ?MissingTranslationLogger $logger;
 
     public function _before(TestInterface $test) : void
     {

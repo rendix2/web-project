@@ -22,7 +22,13 @@ parameters:
         objectManagerLoader: %rootDir%/../../../app/PHPStan/object-manager.php
         reportDynamicQueryBuilders: true
         reportUnknownTypes: true
+        # only a string written in the code may reach SQL / DQL (executeQuery(), where(), ...): no injection through a variable
+        literalString: true
         ormRepositoryClass: Doctrine\ORM\EntityRepository
+    # stricter than level 10 (2026-12-10): a return type wider than what is returned,
+    # a @var that widens the type
+    checkTooWideReturnTypesInProtectedAndPublicMethods: true
+    reportAnyTypeWideningInVarTag: true
     strictRules:
         allRules: true
     methodsThrowingExceptions:
@@ -71,7 +77,6 @@ services:
         arguments:
             checks:
                 - entity.dateTimeWithoutZone
-                - entity.propertyInitialisedAtDeclaration
                 - entity.propertyNotPublic
                 - entity.columnWithoutComment
                 - entity.withoutPrimaryKey
@@ -92,6 +97,8 @@ services:
 rules:
     - App\PHPStan\Rules\NoNestedTernaryRule
     - App\PHPStan\Rules\NoMatchTrueRule
+    - App\PHPStan\Rules\NoSwitchRule
+    - App\PHPStan\Rules\NoPropertyDefaultRule
     # flashMessage() gets a \stdClass, never a string (AGENTS.md "Flash messages are objects")
     - App\PHPStan\Rules\FlashMessageStdClassRule
     # a text control of a form says its maximum length (a longer text must be a message under the field, not a database error)

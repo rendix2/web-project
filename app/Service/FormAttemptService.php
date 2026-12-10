@@ -73,7 +73,7 @@ class FormAttemptService
             ->select('count(_attempt.id)')
             ->where('_attempt.type = :type')
             ->setParameter('type', $type)
-            ->andWhere($field . ' = :value')
+            ->andWhere($this->em->getExpressionBuilder()->eq($field, ':value'))
             ->setParameter('value', $value)
             ->andWhere('_attempt.createdAt >= :since')
             ->setParameter('since', $since, Types::DATETIMETZ_IMMUTABLE)

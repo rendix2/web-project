@@ -1,0 +1,22 @@
+# the config of tests/Unit/CodeRulesCest: only the three code rules, on the fixtures of this directory
+parameters:
+    level: 5
+    tmpDir: ../../../../temp/phpstan/code-rules
+    paths:
+        - .
+    bootstrapFiles:
+        - ../../../../vendor/autoload.php
+
+rules:
+    - App\PHPStan\Rules\NoNestedTernaryRule
+    - App\PHPStan\Rules\NoMatchTrueRule
+
+services:
+    -
+        class: App\PHPStan\Rules\NoOwnStaticCallRule
+        arguments:
+            ownNamespaces:
+                - 'Tests\Support\Data\CodeRules\'
+            allowedClasses:
+                - Tests\Support\Data\CodeRules\LegacyHelper
+        tags: [phpstan.rules.rule]

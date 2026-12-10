@@ -14,6 +14,7 @@ parameters:
             # fixtures of QueryBuilderStyleRule / EntityMappingRule with deliberate violations (run by tests/Unit/*RuleCest with their own configs)
             - tests/Support/Data/query-builder-style
             - tests/Support/Data/entity-mapping
+            - tests/Support/Data/code-rules
         analyseAndScan:
             - tests/_output (?)
             - tests/Support/_output (?)
@@ -55,6 +56,14 @@ parameters:
             path: app/Database/Migrations/*
 
 services:
+    # no static call of our own code (AGENTS.md "No static calls, never")
+    -
+        class: App\PHPStan\Rules\NoOwnStaticCallRule
+        arguments:
+            ownNamespaces:
+                - 'App\'
+            allowedClasses: []
+        tags: [phpstan.rules.rule]
     # how a Doctrine entity is mapped (AGENTS.md "Doctrine entity mapping"): only the checks that have no violation left; the others
     # are listed by phpstan.entities.neon and move here one by one
     -
@@ -81,6 +90,8 @@ services:
         tags: [phpstan.broker.dynamicMethodReturnTypeExtension]
 
 rules:
+    - App\PHPStan\Rules\NoNestedTernaryRule
+    - App\PHPStan\Rules\NoMatchTrueRule
     # flashMessage() gets a \stdClass, never a string (AGENTS.md "Flash messages are objects")
     - App\PHPStan\Rules\FlashMessageStdClassRule
     # a text control of a form says its maximum length (a longer text must be a message under the field, not a database error)

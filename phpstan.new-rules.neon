@@ -1,0 +1,17 @@
+# phpstan.neon + the code rules that still have violations (AGENTS.md "Code rules"): lists them.
+#   php vendor/bin/phpstan analyse -c ./phpstan.new-rules.neon --no-progress --error-format=raw
+includes:
+    - phpstan.neon
+
+rules:
+    - App\PHPStan\Rules\NoNestedTernaryRule
+    - App\PHPStan\Rules\NoMatchTrueRule
+
+services:
+    -
+        class: App\PHPStan\Rules\NoOwnStaticCallRule
+        arguments:
+            ownNamespaces:
+                - 'App\'
+            allowedClasses: []
+        tags: [phpstan.rules.rule]

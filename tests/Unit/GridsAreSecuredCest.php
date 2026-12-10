@@ -76,9 +76,13 @@ class GridsAreSecuredCest
                 $first = strtolower(explode('\\', $name)[0]);
                 $rest = substr($name, strlen($first));
 
-                $classes[] = isset($aliases[$first])
-                    ? $aliases[$first] . $rest
-                    : ($namespace === '' ? $name : $namespace . '\\' . $name);
+                if (isset($aliases[$first])) {
+                    $classes[] = $aliases[$first] . $rest;
+                } elseif ($namespace === '') {
+                    $classes[] = $name;
+                } else {
+                    $classes[] = $namespace . '\\' . $name;
+                }
             }
         }
 

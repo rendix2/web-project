@@ -29,7 +29,7 @@ class LoginGrid
     {
     }
 
-    public function create() : Datagrid
+    public function createGrid() : Datagrid
     {
         $grid = new SecuredDatagrid();
         $grid->setDataSource($this->createDataSource());

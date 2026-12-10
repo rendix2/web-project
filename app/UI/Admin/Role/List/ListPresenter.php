@@ -24,6 +24,6 @@ class ListPresenter extends Presenter
 
     protected function createComponentGrid() : Datagrid
     {
-        return $this->roleDataGrid->create();
+        return $this->roleDataGrid->createGrid();
     }
 }

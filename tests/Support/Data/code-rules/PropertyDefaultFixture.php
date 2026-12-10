@@ -14,6 +14,7 @@ class PropertyDefaultFixture extends PropertyDefaultParent
 
     public int $assigned;
 
+    #[\Override]
     protected string $mode = 'a property of the parent is fine';
 
     public function __construct(

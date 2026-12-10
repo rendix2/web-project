@@ -21,7 +21,7 @@ use Tests\Support\UnitTester;
  */
 class MigrationsUseTheSchemaApiCest
 {
-    private const Forbidden = [
+    private const array Forbidden = [
         '~\bCREATE\s+(?:TEMPORARY\s+)?TABLE\b~i' => 'CREATE TABLE ($schema->createTable())',
         '~\bDROP\s+TABLE\b~i' => 'DROP TABLE ($schema->dropTable())',
         '~\bALTER\s+TABLE\b[^;]*?\b(?:ADD|DROP|RENAME)\b~is' => 'ALTER TABLE ... ADD / DROP / RENAME (the Table API: addColumn(), dropColumn(), renameColumn(), addForeignKeyConstraint(), ...)',

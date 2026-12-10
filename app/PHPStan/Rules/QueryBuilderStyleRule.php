@@ -11,6 +11,7 @@ use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PHPStan\Analyser\Scope;
@@ -36,11 +37,11 @@ use PHPStan\Type\ObjectType;
  */
 final class QueryBuilderStyleRule implements Rule
 {
-    private const ConditionMethods = ['where', 'andWhere', 'orWhere', 'having', 'andHaving', 'orHaving'];
+    private const array ConditionMethods = ['where', 'andWhere', 'orWhere', 'having', 'andHaving', 'orHaving'];
 
-    private const JoinMethods = ['join', 'innerJoin', 'leftJoin'];
+    private const array JoinMethods = ['join', 'innerJoin', 'leftJoin'];
 
-    private const SelectMethods = ['select', 'addSelect'];
+    private const array SelectMethods = ['select', 'addSelect'];
 
     public function getNodeType() : string
     {
@@ -60,12 +61,12 @@ final class QueryBuilderStyleRule implements Rule
         $callerType = $scope->getType($node->var);
 
         if ($method === 'createQueryBuilder') {
-            return (new ObjectType(EntityManagerInterface::class))->isSuperTypeOf($callerType)->yes()
+            return new ObjectType(EntityManagerInterface::class)->isSuperTypeOf($callerType)->yes()
                 ? [$this->error($node, 'queryBuilder.noRepository', 'Start a query at the repository: $em->getRepository(X::class)->createQueryBuilder(\'_x\'), not $em->createQueryBuilder()->from().')]
                 : [];
         }
 
-        if (!(new ObjectType(QueryBuilder::class))->isSuperTypeOf($callerType)->yes()) {
+        if (!new ObjectType(QueryBuilder::class)->isSuperTypeOf($callerType)->yes()) {
             return [];
         }
 
@@ -221,13 +222,7 @@ final class QueryBuilderStyleRule implements Rule
     private function hasVariable(Expr $expression) : bool
     {
         if ($expression instanceof InterpolatedString) {
-            foreach ($expression->parts as $part) {
-                if (!$part instanceof Node\InterpolatedStringPart) {
-                    return true;
-                }
-            }
-
-            return false;
+            return array_any($expression->parts, fn (Expr|InterpolatedStringPart $part) : bool => !$part instanceof InterpolatedStringPart);
         }
 
         return $expression instanceof Concat && ($this->isVariablePart($expression->left) || $this->isVariablePart($expression->right));

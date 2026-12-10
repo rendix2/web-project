@@ -21,16 +21,16 @@ use PHPStan\Rules\RuleErrorBuilder;
  *
  * @implements Rule<StaticCall>
  */
-final class NoOwnStaticCallRule implements Rule
+final readonly class NoOwnStaticCallRule implements Rule
 {
     /**
      * @param list<string> $ownNamespaces the namespaces of our own code (with the closing backslash)
      * @param list<string> $allowedClasses the legacy classes whose static methods may still be called
      */
     public function __construct(
-        private readonly ReflectionProvider $reflectionProvider,
-        private readonly array $ownNamespaces,
-        private readonly array $allowedClasses,
+        private ReflectionProvider $reflectionProvider,
+        private array $ownNamespaces,
+        private array $allowedClasses,
     )
     {
     }
@@ -67,14 +67,8 @@ final class NoOwnStaticCallRule implements Rule
         ];
     }
 
-    private function isOwn(string $class) : bool
+    private function isOwn(string $class): bool
     {
-        foreach ($this->ownNamespaces as $namespace) {
-            if (str_starts_with($class, $namespace)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->ownNamespaces, fn(string $namespace): bool => str_starts_with($class, $namespace));
     }
 }

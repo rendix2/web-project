@@ -34,7 +34,7 @@ class PresenterAccessService
     public function check(Application $application, IPresenter $presenter) : void
     {
         if ($presenter instanceof Presenter) {
-            $presenter->onStartup[] = [$this, 'guard'];
+            $presenter->onStartup[] = $this->guard(...);
         }
     }
 

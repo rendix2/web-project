@@ -11,9 +11,9 @@ use Nette\Security\Permission;
  * THE one place that says which role may do what (`$user->isAllowed(AccessResource::Users->value)`), a Nette\Security\Permission
  * filled here. A role that is only in the database is unknown to it and may nothing (Permission alone throws for it).
  */
-final class AccessAuthorizator implements Authorizator
+final readonly class AccessAuthorizator implements Authorizator
 {
-    private readonly Permission $permission;
+    private Permission $permission;
 
     public function __construct()
     {

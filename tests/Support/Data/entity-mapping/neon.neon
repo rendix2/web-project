@@ -1,0 +1,29 @@
+# the config of tests/Unit/EntityMappingRuleCest: only the rule (every check), on the fixtures of this directory
+parameters:
+    level: 5
+    tmpDir: ../../../../temp/phpstan/entity-mapping
+    paths:
+        - .
+    scanDirectories:
+        - ../../../../app/Model/Entity
+    bootstrapFiles:
+        - ../../../../vendor/autoload.php
+
+services:
+    -
+        class: App\PHPStan\Rules\EntityMappingRule
+        arguments:
+            checks:
+                - entity.dateTimeWithoutZone
+                - entity.propertyInitialisedAtDeclaration
+                - entity.propertyNotPublic
+                - entity.columnWithoutComment
+                - entity.tableWithoutComment
+                - entity.withoutPrimaryKey
+                - entity.indexName
+                - entity.eagerFetch
+                - entity.collectionNotInitialised
+                - entity.nullableNotInitialised
+                - entity.stringWithoutLength
+                - entity.nameNotExplicit
+        tags: [phpstan.rules.rule]

@@ -1,0 +1,13 @@
+# the config of tests/Unit/QueryBuilderStyleRuleCest: only the rule, on the fixtures of this directory
+parameters:
+    level: 8
+    tmpDir: ../../../../temp/phpstan/query-builder-style
+    paths:
+        - .
+    scanDirectories:
+        - ../../../../app/Model/Entity
+    bootstrapFiles:
+        - ../../../../vendor/autoload.php
+
+rules:
+    - App\PHPStan\Rules\QueryBuilderStyleRule

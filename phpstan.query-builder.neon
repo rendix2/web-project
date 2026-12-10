@@ -1,0 +1,8 @@
+# phpstan.neon + QueryBuilderStyleRule: lists the queries that do not have the shape of AGENTS.md "Doctrine QueryBuilder style".
+#   php vendor/bin/phpstan analyse -c ./phpstan.query-builder.neon --no-progress --error-format=raw
+# Moves into the `rules:` of phpstan.neon (and this file goes away) when the last query is rewritten: the baseline stays empty.
+includes:
+    - phpstan.neon
+
+rules:
+    - App\PHPStan\Rules\QueryBuilderStyleRule

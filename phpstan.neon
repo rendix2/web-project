@@ -11,6 +11,9 @@ parameters:
             - tests/Support/_generated
             # the fixture of the test of a PHPStan rule: it breaks the rule on purpose
             - tests/Unit/PHPStan/data
+            # fixtures of QueryBuilderStyleRule / EntityMappingRule with deliberate violations (run by tests/Unit/*RuleCest with their own configs)
+            - tests/Support/Data/query-builder-style
+            - tests/Support/Data/entity-mapping
         analyseAndScan:
             - tests/_output (?)
             - tests/Support/_output (?)
@@ -52,6 +55,22 @@ parameters:
             path: app/Database/Migrations/*
 
 services:
+    # how a Doctrine entity is mapped (AGENTS.md "Doctrine entity mapping"): only the checks that have no violation left; the others
+    # are listed by phpstan.entities.neon and move here one by one
+    -
+        class: App\PHPStan\Rules\EntityMappingRule
+        arguments:
+            checks:
+                - entity.dateTimeWithoutZone
+                - entity.propertyInitialisedAtDeclaration
+                - entity.propertyNotPublic
+                - entity.columnWithoutComment
+                - entity.withoutPrimaryKey
+                - entity.eagerFetch
+                - entity.collectionNotInitialised
+                - entity.nullableNotInitialised
+                - entity.stringWithoutLength
+        tags: [phpstan.rules.rule]
     # the custom DBAL type ip_address (App\Database\Types\IpAddressType) for phpstan-doctrine
     -
         class: App\PHPStan\Doctrine\Types\IpAddressTypeDescriptor

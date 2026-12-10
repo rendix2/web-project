@@ -4,6 +4,7 @@ namespace Tests\Integration;
 
 use App\Bootstrap;
 use Codeception\Attribute\Group;
+use Contributte\Codeception\Module\NetteDIModule;
 use Nette\Bootstrap\Configurator;
 use Nette\DI\Container;
 use Nette\Utils\FileSystem;
@@ -51,7 +52,7 @@ class ContainerIsReleasedCest
         $root = dirname(__DIR__, 2);
         /** @var array{modules: array{enabled: list<string|array<string, array{appDir: string, wwwDir: string, configFiles: list<string>, debugMode: bool}>>}} $suite */
         $suite = Yaml::parseFile($root . '/tests/Integration.suite.yml');
-        $module = array_merge(...array_values(array_filter($suite['modules']['enabled'], is_array(...))))[\Contributte\Codeception\Module\NetteDIModule::class];
+        $module = array_merge(...array_values(array_filter($suite['modules']['enabled'], is_array(...))))[NetteDIModule::class];
 
         $tempDir = $root . '/temp/codeception/container-is-released';
         FileSystem::delete($tempDir);

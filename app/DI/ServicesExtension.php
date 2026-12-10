@@ -75,10 +75,10 @@ use App\Service\UserPasswordRequestAttemptCheckService;
 use App\Service\UserPasswordService;
 use App\UI\Admin\LoginHistory\List\LoginHistoryGrid;
 use App\UI\Admin\Role\List\RoleDataGrid;
-use App\UI\Admin\User\Edit\EmailDataGrid;
-use App\UI\Admin\User\Edit\LoginGrid;
-use App\UI\Admin\User\Edit\PasswordHistoryGrid;
-use App\UI\Admin\User\Edit\RoleDataGrid as UserRoleDataGrid;
+use App\UI\Admin\User\Edit\EmailDataGridFactory;
+use App\UI\Admin\User\Edit\LoginGridFactory;
+use App\UI\Admin\User\Edit\PasswordHistoryGridFactory;
+use App\UI\Admin\User\Edit\RoleDataGridFactory as UserRoleDataGridFactory;
 use App\UI\Admin\User\Edit\UserDetailsControlFactory;
 use App\UI\Admin\User\Edit\UserEmailControlFactory;
 use App\UI\Admin\User\Edit\UserPasswordControlFactory;
@@ -168,7 +168,6 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('MailLogService'), new ServiceDefinition()->setType(MailLogService::class));
         $builder->addDefinition($this->prefix('LoginLogService'), new ServiceDefinition()->setType(LoginLogService::class));
         $builder->addDefinition($this->prefix('LoginHistoryGrid'), new ServiceDefinition()->setType(LoginHistoryGrid::class));
-        $builder->addDefinition($this->prefix('LoginGrid'), new ServiceDefinition()->setType(LoginGrid::class));
         $builder->addDefinition($this->prefix('UserLookupService'), new ServiceDefinition()->setType(UserLookupService::class));
         $builder->addDefinition($this->prefix('RegistrationMailService'), new ServiceDefinition()->setType(RegistrationMailService::class));
         $builder->addDefinition($this->prefix('RecordIdService'), new ServiceDefinition()->setType(RecordIdService::class));
@@ -234,14 +233,14 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('GeoIpService'), new ServiceDefinition()->setType(GeoIpService::class));
         $builder->addDefinition($this->prefix('UserEmailChangeService'), new ServiceDefinition()->setType(UserEmailChangeService::class));
         $builder->addDefinition($this->prefix('RoleDataGrid'), new ServiceDefinition()->setType(RoleDataGrid::class));
-        $builder->addDefinition($this->prefix('EmailDataGrid'), new ServiceDefinition()->setType(EmailDataGrid::class));
-        $builder->addDefinition($this->prefix('PasswordHistoryGrid'), new ServiceDefinition()->setType(PasswordHistoryGrid::class));
         $builder->addDefinition($this->prefix('UserDataGrid'), new ServiceDefinition()->setType(UserDataGrid::class));
-        $builder->addDefinition(
-            $this->prefix('UserPasswordRequestAttemptCheckService'),
-            new ServiceDefinition()->setType(UserPasswordRequestAttemptCheckService::class)
-        );
-        $builder->addDefinition($this->prefix('UserRoleDataGrid'), new ServiceDefinition()->setType(UserRoleDataGrid::class));
+        $builder->addDefinition($this->prefix('UserPasswordRequestAttemptCheckService'), new ServiceDefinition()->setType(UserPasswordRequestAttemptCheckService::class));
+
+        // generated factories of the grids of one user (the user goes to the constructor)
+        $builder->addDefinition($this->prefix('UserRoleDataGridFactory'), new FactoryDefinition()->setImplement(UserRoleDataGridFactory::class));
+        $builder->addDefinition($this->prefix('EmailDataGridFactory'), new FactoryDefinition()->setImplement(EmailDataGridFactory::class));
+        $builder->addDefinition($this->prefix('PasswordHistoryGridFactory'), new FactoryDefinition()->setImplement(PasswordHistoryGridFactory::class));
+        $builder->addDefinition($this->prefix('LoginGridFactory'), new FactoryDefinition()->setImplement(LoginGridFactory::class));
 
         // generated factories of the form controls
         $builder->addDefinition($this->prefix('EmailFormControlFactory'), new FactoryDefinition()->setImplement(EmailFormControlFactory::class));

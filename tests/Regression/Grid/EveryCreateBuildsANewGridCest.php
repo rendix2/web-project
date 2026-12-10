@@ -5,10 +5,10 @@ namespace Tests\Regression\Grid;
 use App\Model\Entity\UserEntity;
 use App\UI\Admin\LoginHistory\List\LoginHistoryGrid;
 use App\UI\Admin\Role\List\RoleDataGrid as RoleListGrid;
-use App\UI\Admin\User\Edit\EmailDataGrid;
-use App\UI\Admin\User\Edit\LoginGrid;
-use App\UI\Admin\User\Edit\PasswordHistoryGrid;
-use App\UI\Admin\User\Edit\RoleDataGrid as UserRoleGrid;
+use App\UI\Admin\User\Edit\EmailDataGridFactory;
+use App\UI\Admin\User\Edit\LoginGridFactory;
+use App\UI\Admin\User\Edit\PasswordHistoryGridFactory;
+use App\UI\Admin\User\Edit\RoleDataGridFactory as UserRoleGridFactory;
 use App\UI\Admin\User\List\UserDataGrid;
 use Tests\Support\RegressionTester;
 
@@ -32,10 +32,10 @@ class EveryCreateBuildsANewGridCest
             $I->grabService(UserDataGrid::class),
             $I->grabService(LoginHistoryGrid::class),
             $I->grabService(RoleListGrid::class),
-            $I->grabService(UserRoleGrid::class)->setUserEntity($user),
-            $I->grabService(EmailDataGrid::class)->setUserEntity($user),
-            $I->grabService(PasswordHistoryGrid::class)->setUserEntity($user),
-            $I->grabService(LoginGrid::class)->setUserEntity($user),
+            $I->grabService(UserRoleGridFactory::class)->create($user),
+            $I->grabService(EmailDataGridFactory::class)->create($user),
+            $I->grabService(PasswordHistoryGridFactory::class)->create($user),
+            $I->grabService(LoginGridFactory::class)->create($user),
         ];
 
         foreach ($grids as $service) {

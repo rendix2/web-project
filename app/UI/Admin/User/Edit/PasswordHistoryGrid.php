@@ -22,22 +22,14 @@ class PasswordHistoryGrid
 {
     private SecuredDatagrid $grid;
 
-    private UserEntity $userEntity;
-
     public function __construct(
+        private readonly UserEntity $userEntity,
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
         private readonly GridTimeFormatter      $timeFormatter,
     )
     {
         $this->grid = new SecuredDatagrid();
-    }
-
-    public function setUserEntity(UserEntity $userEntity) : PasswordHistoryGrid
-    {
-        $this->userEntity = $userEntity;
-
-        return $this;
     }
 
     public function create() : Datagrid

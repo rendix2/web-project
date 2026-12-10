@@ -17,10 +17,10 @@ class EditPresenter extends Presenter
 
     public function __construct(
         private readonly EntityManagerDecorator     $em,
-        private readonly RoleDataGrid               $roleDataGrid,
-        private readonly EmailDataGrid              $emailDataGrid,
-        private readonly PasswordHistoryGrid        $passwordHistoryGrid,
-        private readonly LoginGrid                  $loginGrid,
+        private readonly RoleDataGridFactory        $roleDataGrid,
+        private readonly EmailDataGridFactory       $emailDataGrid,
+        private readonly PasswordHistoryGridFactory $passwordHistoryGrid,
+        private readonly LoginGridFactory           $loginGrid,
         private readonly UserDetailsControlFactory  $userDetails,
         private readonly UserEmailControlFactory    $userEmail,
         private readonly UserPasswordControlFactory $userPassword,
@@ -79,28 +79,28 @@ class EditPresenter extends Presenter
     protected function createComponentRolesGrid() : Datagrid
     {
         return $this->roleDataGrid
-            ->setUserEntity($this->userEntity)
+            ->create($this->userEntity)
             ->create();
     }
 
     protected function createComponentEmailsGrid() : Datagrid
     {
         return $this->emailDataGrid
-            ->setUserEntity($this->userEntity)
+            ->create($this->userEntity)
             ->create();
     }
 
     protected function createComponentPasswordHistoryGrid() : Datagrid
     {
         return $this->passwordHistoryGrid
-            ->setUserEntity($this->userEntity)
+            ->create($this->userEntity)
             ->create();
     }
 
     protected function createComponentLoginsGrid() : Datagrid
     {
         return $this->loginGrid
-            ->setUserEntity($this->userEntity)
+            ->create($this->userEntity)
             ->create();
     }
 }

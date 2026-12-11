@@ -4,6 +4,7 @@ namespace App\DI;
 
 use App\ConsoleModule\Commands\CleanupCommand;
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
+use App\ConsoleModule\Commands\InfoCommand;
 use App\Core\AccessAuthorizator;
 use App\Core\AutoLoginService;
 use App\Core\AutoLoginTokenService;
@@ -130,6 +131,7 @@ class ServicesExtension extends CompilerExtension
         assert(is_array($database) && is_array($database['default'] ?? null));
 
         $builder->addDefinition($this->prefix('CleanupCommand'), new ServiceDefinition()->setType(CleanupCommand::class));
+        $builder->addDefinition($this->prefix('InfoCommand'), new ServiceDefinition()->setType(InfoCommand::class));
         $builder->addDefinition(
             $this->prefix('CreateDatabaseCommand'),
             new ServiceDefinition()->setType(CreateDatabaseCommand::class)->setArguments([$database['default']])

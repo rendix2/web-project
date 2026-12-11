@@ -2,6 +2,7 @@
 
 namespace App\UI\Admin\User\List;
 
+use App\Core\SignedInUser;
 use App\Database\EntityManagerDecorator;
 use App\Forms\UsernameFormControl;
 use App\Forms\UsernameFormControlFactory;
@@ -33,6 +34,7 @@ class UserDataGrid
     private SecuredDatagrid $grid;
 
     public function __construct(
+        private readonly SignedInUser $signedInUser,
         private readonly ClockInterface $clock,
         private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
@@ -218,7 +220,7 @@ class UserDataGrid
             ->setIcon('trash')
             ->onClick[] = $onClick;
 
-        $allowDelete = fn (UserEntity $userEntity) : bool => (string) $userEntity->id !== (string) $this->grid->getPresenter()->getUser()->getId();
+        $allowDelete = fn (UserEntity $userEntity) : bool => $userEntity->id !== $this->signedInUser->id();
 
         $this->grid->allowRowsAction('delete', $allowDelete);
     }

@@ -3,6 +3,7 @@
 namespace App\UI\Web\User\LoginHistory;
 
 use App\Core\Attribute\RequiresLogin;
+use App\Core\SignedInUser;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginEntity;
 use Nette\Application\UI\Presenter;
@@ -19,6 +20,7 @@ class LoginHistoryPresenter extends Presenter
     public const int PER_PAGE = 20;
 
     public function __construct(
+        private readonly SignedInUser $signedInUser,
         private readonly EntityManagerDecorator $em,
     )
     {
@@ -28,7 +30,7 @@ class LoginHistoryPresenter extends Presenter
     public function renderDefault(int $page = 1) : void
     {
         $logins = $this->em->getRepository(UserLoginEntity::class);
-        $own = ['user' => $this->getUser()->getId()];
+        $own = ['user' => $this->signedInUser->id()];
 
         $paginator = new Paginator();
         $paginator->setItemsPerPage(self::PER_PAGE);

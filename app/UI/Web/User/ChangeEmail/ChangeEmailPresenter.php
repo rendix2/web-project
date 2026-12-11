@@ -3,6 +3,7 @@
 namespace App\UI\Web\User\ChangeEmail;
 
 use App\Core\Attribute\RequiresLogin;
+use App\Core\SignedInUser;
 use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
@@ -32,6 +33,7 @@ use Tracy\ILogger;
 class ChangeEmailPresenter extends Presenter
 {
     public function __construct(
+        private readonly SignedInUser $signedInUser,
         private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
         private readonly CurrentPasswordCheckService $currentPasswords,
@@ -46,7 +48,7 @@ class ChangeEmailPresenter extends Presenter
 
     public function renderDefault() : void
     {
-        $history = $this->signedInUser()->emails->toArray();
+        $history = $this->signedInUser->get()->emails->toArray();
         // the newest first: the order of the association is the one of the database, which promises none
         usort($history, static fn (UserEmailEntity $a, UserEmailEntity $b) : int => [$b->createdAt, $b->id] <=> [$a->createdAt, $a->id]);
 
@@ -65,7 +67,7 @@ class ChangeEmailPresenter extends Presenter
         );
 
         $emailControl = $this->emailFormControlFactory->create('admin-user-edit.form.email.label');
-        $emailControl->setExcludeUserId($this->getUser()->getId());
+        $emailControl->setExcludeUserId($this->signedInUser->id());
 
         $form->addComponent($emailControl, 'email');
 
@@ -82,20 +84,7 @@ class ChangeEmailPresenter extends Presenter
     {
         $values = $form->getUntrustedValues(ChangeEmailValues::class);
 
-        $userRepository = $this->em->getRepository(UserEntity::class);
-
-        /**
-         * @var ?UserEntity $userEntity
-         */
-        $userEntity = $userRepository
-            ->findOneById(
-                (string) $this->getUser()
-                    ->getId(),
-            );
-
-        if ($userEntity === null) {
-            $this->error('user not found');
-        }
+        $userEntity = $this->signedInUser->get();
 
         $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
 
@@ -116,7 +105,7 @@ class ChangeEmailPresenter extends Presenter
             ->getRepository(UserEntity::class)
             ->findOneBy(
                 [
-                    'id' => $this->getUser()->getId(),
+                    'id' => $this->signedInUser->id(),
                 ]
             );
 
@@ -162,16 +151,5 @@ class ChangeEmailPresenter extends Presenter
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
         }
-    }
-
-    private function signedInUser() : UserEntity
-    {
-        $userEntity = $this->em->getRepository(UserEntity::class)->findOneBy(['id' => $this->getUser()->getId()]);
-
-        if ($userEntity === null) {
-            $this->error('user not found');
-        }
-
-        return $userEntity;
     }
 }

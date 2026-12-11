@@ -4,7 +4,7 @@ namespace App\UI\Web\User\DeleteAccount;
 
 use App\Core\Attribute\RequiresLogin;
 use App\Core\AutoLoginService;
-use App\Database\EntityManagerDecorator;
+use App\Core\SignedInUser;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
@@ -29,7 +29,7 @@ use Tracy\ILogger;
 class DeleteAccountPresenter extends Presenter
 {
     public function __construct(
-        private readonly EntityManagerDecorator $em,
+        private readonly SignedInUser $signedInUser,
         private readonly Translator             $translator,
         private readonly AccountDeletionFacade  $accountDeletionFacade,
         private readonly CurrentPasswordCheckService $currentPasswords,
@@ -66,7 +66,7 @@ class DeleteAccountPresenter extends Presenter
     public function deleteFormValidate(Form $form) : void
     {
         $values = $form->getUntrustedValues(DeleteAccountValues::class);
-        $userEntity = $this->signedInUser();
+        $userEntity = $this->signedInUser->get();
 
         $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
 
@@ -79,7 +79,7 @@ class DeleteAccountPresenter extends Presenter
 
     public function deleteFormSuccess(Form $form) : void
     {
-        $userEntity = $this->signedInUser();
+        $userEntity = $this->signedInUser->get();
 
         try {
             $result = $this->accountDeletionFacade->delete($userEntity);
@@ -111,16 +111,5 @@ class DeleteAccountPresenter extends Presenter
 
         $this->flashMessage($flash);
         $this->redirect(':Web:User:Login:default');
-    }
-
-    private function signedInUser() : UserEntity
-    {
-        $userEntity = $this->em->getRepository(UserEntity::class)->findOneBy(['id' => $this->getUser()->getId()]);
-
-        if ($userEntity === null) {
-            $this->error('user not found');
-        }
-
-        return $userEntity;
     }
 }

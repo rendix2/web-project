@@ -3,6 +3,7 @@
 namespace App\UI\Web\User\Edit;
 
 use App\Core\Attribute\RequiresLogin;
+use App\Core\SignedInUser;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
@@ -26,6 +27,7 @@ use Tracy\ILogger;
 class EditPresenter extends Presenter
 {
     public function __construct(
+        private readonly SignedInUser $signedInUser,
         private readonly ClockInterface         $clock,
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
@@ -42,7 +44,7 @@ class EditPresenter extends Presenter
             ->getRepository(UserEntity::class)
             ->findOneBy(
                 [
-                    'id' => $this->getUser()->getId(),
+                    'id' => $this->signedInUser->id(),
                 ]
             );
 
@@ -62,7 +64,7 @@ class EditPresenter extends Presenter
     {
         $values = $form->getValues(EditUserProfileValues::class);
 
-        $userId = $this->getUser()->getId();
+        $userId = $this->signedInUser->id();
 
         if ($userId === null) {
             $this->error('user not found');

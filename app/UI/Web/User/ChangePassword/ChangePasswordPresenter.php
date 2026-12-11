@@ -4,7 +4,7 @@ namespace App\UI\Web\User\ChangePassword;
 
 use App\Core\Attribute\RequiresLogin;
 use App\Core\AutoLoginService;
-use App\Database\EntityManagerDecorator;
+use App\Core\SignedInUser;
 use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
@@ -25,7 +25,7 @@ use Tracy\ILogger;
 class ChangePasswordPresenter extends Presenter
 {
     public function __construct(
-        private readonly EntityManagerDecorator     $em,
+        private readonly SignedInUser $signedInUser,
         private readonly Translator                 $translator,
         private readonly PasswordChangeFacade       $passwordChangeFacade,
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
@@ -39,7 +39,7 @@ class ChangePasswordPresenter extends Presenter
 
     public function renderDefault() : void
     {
-        $history = $this->signedInUser()->passwords->toArray();
+        $history = $this->signedInUser->get()->passwords->toArray();
         // the newest first: the order of the association is the one of the database, which promises none
         usort($history, static fn (UserPasswordEntity $a, UserPasswordEntity $b) : int => [$b->createdAt, $b->id] <=> [$a->createdAt, $a->id]);
 
@@ -83,7 +83,7 @@ class ChangePasswordPresenter extends Presenter
     public function changePasswordFormOnValidate(Form $form) : void
     {
         $values = $form->getUntrustedValues(ChangePasswordValues::class);
-        $userEntity = $this->signedInUser();
+        $userEntity = $this->signedInUser->get();
 
         $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
 
@@ -108,7 +108,7 @@ class ChangePasswordPresenter extends Presenter
     public function changePasswordFormSuccess(Form $form) : void
     {
         $values = $form->getValues(ChangePasswordValues::class);
-        $userEntity = $this->signedInUser();
+        $userEntity = $this->signedInUser->get();
 
         // ask BEFORE the change: it deletes the tokens
         $remembered = $this->autoLoginService->remembered($this);
@@ -137,16 +137,5 @@ class ChangePasswordPresenter extends Presenter
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
         }
-    }
-
-    private function signedInUser() : UserEntity
-    {
-        $userEntity = $this->em->getRepository(UserEntity::class)->findOneBy(['id' => $this->getUser()->getId()]);
-
-        if ($userEntity === null) {
-            $this->error('user not found');
-        }
-
-        return $userEntity;
     }
 }

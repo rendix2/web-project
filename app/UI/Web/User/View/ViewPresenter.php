@@ -2,6 +2,7 @@
 
 namespace App\UI\Web\User\View;
 
+use App\Core\SignedInUser;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginEntity;
@@ -17,6 +18,7 @@ use Nette\Application\UI\Presenter;
 class ViewPresenter extends Presenter
 {
     public function __construct(
+        private readonly SignedInUser $signedInUser,
         private readonly EntityManagerDecorator $em,
         private readonly SignedInDevicesFacade  $devices,
     )
@@ -40,7 +42,7 @@ class ViewPresenter extends Presenter
         $this->getTemplate()->userEntity = $userEntity;
 
         // the profile is public: what only the owner may see is not even given to the template for anybody else
-        $isOwner = $this->getUser()->isLoggedIn() && (int) $this->getUser()->getId() === $userEntity->id;
+        $isOwner = $this->signedInUser->id() === $userEntity->id;
         $this->getTemplate()->isOwner = $isOwner;
 
         if ($isOwner) {

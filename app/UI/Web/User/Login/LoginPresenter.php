@@ -3,6 +3,7 @@
 namespace App\UI\Web\User\Login;
 
 use App\Core\AutoLoginService;
+use App\Core\SignedInUser;
 use App\Core\UsernameAndPasswordAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
@@ -28,6 +29,7 @@ class LoginPresenter extends Presenter
     public string $backlink = '';
 
     public function __construct(
+        private readonly SignedInUser $signedInUser,
         private readonly Translator                       $translator,
         private readonly EntityManagerDecorator           $em,
         private readonly UsernameAndPasswordAuthenticator $usernameAndPasswordAuthenticator,
@@ -97,7 +99,7 @@ class LoginPresenter extends Presenter
         try {
             $this->getUser()->setAuthenticator($this->usernameAndPasswordAuthenticator);
             $this->getUser()->login($username, $password);
-            $this->loginLog->record((int) $this->getUser()->getId(), LoginMethod::Password);
+            $this->loginLog->record($this->signedInUser->get()->id, LoginMethod::Password);
             // Bez "zůstat přihlášen" ať sezení skutečně skončí brzy - s ním ho drží při životě
             // hlavně autologin cookie/entita níže, tohle je jen limit té samotné session. Nette
             // hlásí (fatální kvůli tracy.strictMode) chybu, pokud je tahle hodnota delší než
@@ -109,7 +111,7 @@ class LoginPresenter extends Presenter
                     ->getRepository(UserEntity::class)
                     ->findOneBy(
                         [
-                            'id' => $this->getUser()->getId(),
+                            'id' => $this->signedInUser->id(),
                         ]
                     );
 

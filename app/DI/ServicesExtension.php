@@ -12,6 +12,7 @@ use App\Core\IdentityFactory;
 use App\Core\MailTemplateDirectories;
 use App\Core\PresenterAccessService;
 use App\Core\SessionIdentityService;
+use App\Core\SignedInUser;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\Mapper\RoleFormMapper;
 use App\Forms\Mapper\UserFormMapper;
@@ -139,7 +140,8 @@ class ServicesExtension extends CompilerExtension
     {
         $builder = $this->getContainerBuilder();
 
-        // the time of the application (PHPStan NoSystemTimeRule): everything that asks "what time is it" gets this one
+        // the signed in user: the typed id and entity (never the mixed getId())
+        $builder->addDefinition($this->prefix('SignedInUser'), new ServiceDefinition()->setType(SignedInUser::class));
         $builder->addDefinition($this->prefix('LoginAttemptCheckService'), new ServiceDefinition()->setType(UserLoginAttemptCheckService::class));
 
         // there is no `search:`: every service of the application gets its own line here

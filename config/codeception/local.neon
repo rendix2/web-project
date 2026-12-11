@@ -1,7 +1,8 @@
 #
-# Environment-specific config for Codeception test suites: the same connection as the dev environment
-# (the tests clean up what they create, see tests/Support/Helper/CleanupTestData.php).
+# Environment-specific config for Codeception test suites: the dev environment with a database of their own
+# (`make test-database`), so a test that is killed half way leaves nothing in the dev database.
 #
 
 includes:
     - ../env/dev.neon
+    - ../env/testDatabase.neon

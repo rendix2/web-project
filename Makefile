@@ -56,6 +56,9 @@ create-dirs: guard-not-production
 	mkdir -p temp/console
 	mkdir -p temp/console/cache
 
+	# the application and the console with the test database (App\Bootstrap::isTestDatabase())
+	mkdir -p temp/web-test/cache temp/web-test/mails temp/console-test/cache
+
 	mkdir -p log/web
 	mkdir -p log/console
 
@@ -134,6 +137,12 @@ rector-fix:
 	$(PHP) vendor/bin/rector process
 
 # --- tests (Codeception; Functional/Acceptance need the running web container, Acceptance also selenium-chrome) ---
+# the database of the tests (config/env/testDatabase.neon, its name ends with _test): dropped, created, migrated and filled with
+# the fixtures. The tests never touch the dev database.
+test-database: guard-not-production
+	rm -rf temp/console-test/cache temp/web-test/cache
+	umask 000 && WP_TEST_DB=1 php bin/create-test-database.php
+
 test-build:
 	$(PHP) vendor/bin/codecept clean
 	$(PHP) vendor/bin/codecept build
@@ -142,45 +151,45 @@ test-build:
 unit: test-build
 	$(PHP) vendor/bin/codecept run --steps -v Unit
 
-integration: test-build
+integration: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Integration
 
 # Mutation = tests that exist because Infection found behaviour nothing watched (tests/Mutation.suite.yml, AGENTS.md "Mutation testing")
-mutation: test-build
+mutation: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Mutation
 
 # Regression = bugs that happened, Security = the attacks (one folder per kind), Performance = the number of SQL
 # statements of a request (tests/*.suite.yml, AGENTS.md)
 # Smoke = is the application alive at all (seconds): runs first
-smoke: test-build
+smoke: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Smoke
 
-regression: test-build
+regression: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Regression
 
 # Security = one suite, one folder per kind of attack (tests/Security/*): `make security`, one folder: `codecept run Security Xss`
 # Negative = what the application must refuse (every form, link and page with garbage)
-negative: test-build
+negative: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Negative
 
-security: test-build
+security: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Security
 
-performance: test-build
+performance: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Performance
 
-functional: test-build
+functional: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Functional
 
-acceptance: test-build
+acceptance: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Acceptance
 
 # a whole way of a user in the browser (registration, password, e-mail, administration)
-e2e: test-build
+e2e: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v E2E
 
 # the suites cheapest first; stops at the first failing one
-test: test-build
+test: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Unit
 	$(PHP) vendor/bin/codecept run --steps -v Smoke
 	$(PHP) vendor/bin/codecept run --steps -v Integration
@@ -198,7 +207,7 @@ test: test-build
 # row of a grid, the schema) and run alone afterwards. Fails when any shard or the serial run fails.
 SHARDS ?= 4
 
-test-parallel: test-build
+test-parallel: test-build test-database
 	$(PHP) vendor/bin/codecept run Unit
 	$(MAKE) shards SUITE=Integration
 	$(MAKE) shards SUITE=Mutation
@@ -222,11 +231,11 @@ shards:
 
 # line coverage of app/ (codeception.yml `coverage:`) over all suites: pcov is in the dev image only and off by default
 # (pcov.enabled=0, normal runs stay fast), this run switches it on; HTML report in tests/_output/coverage/
-coverage: test-build
+coverage: test-build test-database
 	$(PHP) -d pcov.enabled=1 vendor/bin/codecept run --coverage --coverage-html --coverage-text
 
 # the report CI uploads: only the suites that are measured, after `make test` ran all of them
-coverage-ci:
+coverage-ci: test-database
 	$(PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Mutation,Regression,Security,Negative --coverage --coverage-html --coverage-text
 
 # mutation testing of the security core (infection.json5): slow (every mutant runs the tests), run it by hand or at night.
@@ -238,7 +247,7 @@ coverage-ci:
 #   that no test notices ran out of time and was reported as "timed out" instead of "escaped"
 INFECTION_COVERAGE := temp/infection/coverage
 INFECTION_PHP := PHP_INI_SCAN_DIR=/usr/local/etc/php/conf.d:$(CURDIR)/tests/infection-ini php
-infection: test-build
+infection: test-build test-database
 	rm -rf $(INFECTION_COVERAGE)
 	umask 000 && $(INFECTION_PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Mutation,Regression,Security,Negative --skip-group=jit-settings --skip-group=serial --no-colors --coverage-phpunit coverage-xml --xml junit.xml -o "paths: output: $(CURDIR)/$(INFECTION_COVERAGE)" -o "coverage: enabled: true" -o "coverage: include: [app/*]" --disable-coverage-php > /dev/null
 	php bin/infection-junit.php $(INFECTION_COVERAGE)/junit.xml
@@ -247,7 +256,7 @@ infection: test-build
 # Only the lines changed since BASE (a commit / branch, default origin/main): used by .github/workflows/mutant.yml on every push.
 # Fails when a mutant of a changed line escapes (--min-msi=100); a change outside the source of infection.json5 has nothing to mutate.
 BASE ?= origin/main
-infection-diff: test-build
+infection-diff: test-build test-database
 	rm -rf $(INFECTION_COVERAGE)
 	umask 000 && $(INFECTION_PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Mutation,Regression,Security,Negative --skip-group=jit-settings --skip-group=serial --no-colors --coverage-phpunit coverage-xml --xml junit.xml -o "paths: output: $(CURDIR)/$(INFECTION_COVERAGE)" -o "coverage: enabled: true" -o "coverage: include: [app/*]" --disable-coverage-php > /dev/null
 	php bin/infection-junit.php $(INFECTION_COVERAGE)/junit.xml

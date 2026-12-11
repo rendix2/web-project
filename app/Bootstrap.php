@@ -29,6 +29,20 @@ final readonly class Bootstrap
     }
 
     /**
+     * The test database (config/env/testDatabase.neon) instead of the dev one: the console with WP_TEST_DB=1, the web application
+     * asked under the host name of the Functional / Acceptance tests (web-project-web exists only inside the docker network).
+     * Never in production.
+     */
+    public function isTestDatabase() : bool
+    {
+        if ($this->isProduction()) {
+            return false;
+        }
+
+        return getenv('WP_TEST_DB') === '1' || filter_input(INPUT_SERVER, 'HTTP_HOST') === 'web-project-web';
+    }
+
+    /**
      * EVERY path of the application is set here, configs and classes only name the parameter. The test container takes the same
      * ones (tests/Support/Helper/BootstrapParameters), with the temp directory of its suite.
      *
@@ -68,7 +82,9 @@ final readonly class Bootstrap
         $rootDir = dirname(__DIR__);
         $configDir = $rootDir . '/config';
         $logDir = $rootDir . '/log/' . $context;
-        $tempDir = $rootDir . '/temp/' . $context;
+        // its own temp (cache, sessions, mails): nothing read from one database is served for the other one
+        $testDatabase = $this->isTestDatabase();
+        $tempDir = $rootDir . '/temp/' . $context . ($testDatabase ? '-test' : '');
 
         // a context creates its directories itself (latte-lint, PHPStan: neither make nor CI knows them)
         FileSystem::createDir($logDir);
@@ -98,6 +114,10 @@ final readonly class Bootstrap
             $configurator->addConfig($configDir . '/env/test.neon');
         } else {
             $configurator->addConfig($configDir . '/env/prod.neon');
+        }
+
+        if ($testDatabase) {
+            $configurator->addConfig($configDir . '/env/testDatabase.neon');
         }
 
         return $configurator;

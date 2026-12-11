@@ -94,6 +94,7 @@ use Nette\Forms\Controls\SelectBox;
 use Nette\Forms\Validator;
 use Nette\PhpGenerator\ClassType;
 use Nette\PhpGenerator\Literal;
+use Psr\Clock\ClockInterface;
 
 class ServicesExtension extends CompilerExtension
 {
@@ -138,6 +139,7 @@ class ServicesExtension extends CompilerExtension
     {
         $builder = $this->getContainerBuilder();
 
+        // the time of the application (PHPStan NoSystemTimeRule): everything that asks "what time is it" gets this one
         $builder->addDefinition($this->prefix('LoginAttemptCheckService'), new ServiceDefinition()->setType(UserLoginAttemptCheckService::class));
 
         // there is no `search:`: every service of the application gets its own line here

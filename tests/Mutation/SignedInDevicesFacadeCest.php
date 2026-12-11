@@ -106,7 +106,7 @@ class SignedInDevicesFacadeCest
 
     private function device(MutationTester $I, UserEntity $user, string $tag, string $created, string $validUntil) : UserAutoLoginEntity
     {
-        $device = new UserAutoLoginEntity();
+        $device = new UserAutoLoginEntity(new DateTimeImmutable());
         $device->user = $user;
         $device->tokenHash = hash('sha256', $tag . $user->id);
         $device->ipAddress = '203.0.113.5';

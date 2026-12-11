@@ -6,6 +6,7 @@ use App\Model\Entity\RoleEntity;
 use App\Model\Enum\BuiltInRole;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
+use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use InvalidArgumentException;
 use Tests\Support\IntegrationTester;
@@ -62,7 +63,7 @@ class AdminRoleIsProtectedCest
             $admin->description = 'changed';
             $em->flush();
 
-            $second = new RoleEntity();
+            $second = new RoleEntity(new DateTimeImmutable());
             $second->name = 'ADMIN';
             $second->description = 'a second one';
             $em->persist($second);

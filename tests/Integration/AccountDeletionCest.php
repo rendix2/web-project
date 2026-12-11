@@ -6,6 +6,7 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\MailType;
 use App\Service\LastAdministratorService;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 class AccountDeletionCest
@@ -15,7 +16,7 @@ class AccountDeletionCest
         $user = $I->createUser('indelete', true, 'Normal');
         $id = $user->id;
 
-        $mail = new MailEntity();
+        $mail = new MailEntity(new DateTimeImmutable());
         $mail->emailTo = $user->email;
         $mail->subject = 'subject';
         $mail->type = MailType::Registration;

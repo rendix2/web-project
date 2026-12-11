@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Actor;
+use DateTimeImmutable;
 use Nette\Application\BadRequestException;
 use Nette\Security\Passwords;
 
@@ -119,7 +120,7 @@ class FunctionalTester extends Actor
 
         $tag = 'plainuser' . random_int(100000, 999999);
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->name = 'Plain';
         $user->surname = 'User';
         $user->username = $tag;

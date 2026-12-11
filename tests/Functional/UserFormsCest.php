@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use DateTimeImmutable;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -117,7 +118,7 @@ class UserFormsCest
         /** @var EntityManagerDecorator $em */
         $em = $I->grabService(EntityManagerDecorator::class);
 
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = 'GridRole' . random_int(100000, 999999);
         $role->description = 'test';
         $em->persist($role);

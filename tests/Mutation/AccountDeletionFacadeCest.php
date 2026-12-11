@@ -11,6 +11,7 @@ use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Enum\MailType;
 use App\Model\Facade\AccountDeletionFacade;
+use DateTimeImmutable;
 use Tests\Support\MutationTester;
 
 /**
@@ -31,7 +32,7 @@ class AccountDeletionFacadeCest
         // stored by hand with capitals and accents: the database lower-cases them, so must the list we send it
         $user->email = 'Ěščř' . $tag . '@Example.com';
         $user->username = 'ÁdaMazaný' . $tag;
-        $old = new UserEmailEntity();
+        $old = new UserEmailEntity(new DateTimeImmutable());
         $old->user = $user;
         $old->email = 'ŠÁRKA' . $tag . '@Example.com';
         $user->emails->add($old);
@@ -45,11 +46,11 @@ class AccountDeletionFacadeCest
             $this->recordsFor($I, $address);
         }
 
-        $login = new UserLoginAttemptEntity();
+        $login = new UserLoginAttemptEntity(new DateTimeImmutable());
         $login->username = mb_strtoupper($user->username);
         $login->ipAddress = '203.0.113.20';
         $I->em()->persist($login);
-        $foreignLogin = new UserLoginAttemptEntity();
+        $foreignLogin = new UserLoginAttemptEntity(new DateTimeImmutable());
         $foreignLogin->username = 'someoneelse' . $tag;
         $foreignLogin->ipAddress = '203.0.113.21';
         $I->em()->persist($foreignLogin);
@@ -98,19 +99,19 @@ class AccountDeletionFacadeCest
 
     private function recordsFor(MutationTester $I, string $address) : void
     {
-        $mail = new MailEntity();
+        $mail = new MailEntity(new DateTimeImmutable());
         $mail->emailTo = $address;
         $mail->subject = 'subject';
         $mail->type = MailType::Registration;
         $I->em()->persist($mail);
 
-        $attempt = new FormAttemptEntity();
+        $attempt = new FormAttemptEntity(new DateTimeImmutable());
         $attempt->type = FormAttemptType::ActivationResend;
         $attempt->email = $address;
         $attempt->ipAddress = '203.0.113.30';
         $I->em()->persist($attempt);
 
-        $request = new UserPasswordRequestAttemptEntity();
+        $request = new UserPasswordRequestAttemptEntity(new DateTimeImmutable());
         $request->email = $address;
         $request->ipAddress = '203.0.113.31';
         $I->em()->persist($request);

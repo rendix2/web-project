@@ -6,6 +6,7 @@ use App\Core\AutoLoginAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
+use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
 
@@ -128,7 +129,7 @@ class LoginLogoutCest
         /** @var EntityManagerDecorator $em */
         $em = $I->grabService(EntityManagerDecorator::class);
 
-        $userEntity = new UserEntity();
+        $userEntity = new UserEntity(new DateTimeImmutable());
         $userEntity->name = 'Login';
         $userEntity->surname = 'Test';
         $userEntity->username = $tag;

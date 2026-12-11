@@ -125,7 +125,7 @@ class LoginLogCest
 
     private function signIn(IntegrationTester $I, UserEntity $user, string $ipAddress, DateTimeImmutable $createdAt) : void
     {
-        $login = new UserLoginEntity();
+        $login = new UserLoginEntity(new DateTimeImmutable());
         $login->user = $user;
         $login->method = LoginMethod::Password;
         $login->ipAddress = $ipAddress;

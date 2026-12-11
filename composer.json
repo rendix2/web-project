@@ -55,10 +55,11 @@
     "nettrine/fixtures": "^0.9.0",
     "nettrine/migrations": "^v0.10",
     "nettrine/orm": "^v0.10",
+    "psr/clock": "^1.0",
     "ramsey/uuid": "^4.9",
     "ramsey/uuid-doctrine": "^2.1",
-    "psr/clock": "^1.0",
     "symfony/cache": "^8.2",
+    "symfony/clock": "^7.4",
     "tracy/tracy": "^v2.11",
     "ublaboo/datagrid": "^7.2"
   },

@@ -22,6 +22,7 @@ use Tracy\ILogger;
 class CreatePresenter extends Presenter
 {
     public function __construct(
+        private readonly ClockInterface             $clock,
         private readonly Translator                 $translator,
         private readonly AdminUserCreateFacade      $createFacade,
         private readonly PasswordFormControlFactory $passwordFormControlFactory,

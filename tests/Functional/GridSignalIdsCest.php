@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Attribute\Group;
+use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Ramsey\Uuid\Uuid;
 use Tests\Support\FunctionalTester;
@@ -183,7 +184,7 @@ class GridSignalIdsCest
     {
         $em = $this->em($I);
 
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = 'GridSignal' . random_int(100000, 999999);
         $role->description = 'grid signal test';
 
@@ -199,7 +200,7 @@ class GridSignalIdsCest
         $tag = 'gridsignal' . random_int(100000, 999999);
         $em = $this->em($I);
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->name = 'Grid';
         $user->surname = 'Signal';
         $user->username = $tag;

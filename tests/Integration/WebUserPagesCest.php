@@ -150,7 +150,7 @@ class WebUserPagesCest
     {
         $user = $I->createUser('inactivate', false);
 
-        $activation = new UserActivationEntity();
+        $activation = new UserActivationEntity(new DateTimeImmutable());
         $activation->user = $user;
         $key = 'expired-key-' . $user->username;
         $activation->activationKeyHash = hash('sha256', $key);
@@ -498,7 +498,7 @@ class WebUserPagesCest
     {
         $user = $I->createUser($label);
 
-        $password = new UserPasswordEntity();
+        $password = new UserPasswordEntity(new DateTimeImmutable());
         $password->user = $user;
         $password->password = $user->password;
         $user->addUserPasswordEntity($password);
@@ -542,7 +542,7 @@ class WebUserPagesCest
         $owner = $em->find(UserEntity::class, $user->id);
         $I->assertNotNull($owner);
 
-        $request = new UserEmailChangeRequestEntity();
+        $request = new UserEmailChangeRequestEntity(new DateTimeImmutable());
         $request->user = $owner;
         $request->newEmail = $newEmail;
         $request->tokenHash = hash('sha256', $token);
@@ -557,7 +557,7 @@ class WebUserPagesCest
 
     private function passwordRequest(IntegrationTester $I, UserEntity $user, DateTimeImmutable $validUntil) : string
     {
-        $request = new UserPasswordRequestEntity();
+        $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
         $key = 'in-process-key-' . $user->username;
         $request->forgetKeyHash = hash('sha256', $key);

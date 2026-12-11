@@ -24,7 +24,7 @@ class FormAttemptService
 
     public function log(FormAttemptType $type, string $email, string $ipAddress) : void
     {
-        $attempt = new FormAttemptEntity();
+        $attempt = new FormAttemptEntity($this->clock->now());
         $attempt->type = $type;
         $attempt->email = $this->limits->emailKey($email);
         $attempt->ipAddress = $ipAddress;

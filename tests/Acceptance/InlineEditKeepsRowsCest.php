@@ -7,6 +7,7 @@ use App\Model\Entity\RoleEntity;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use PHPUnit\Framework\Assert;
 use Tests\Support\AcceptanceTester;
 
@@ -32,7 +33,7 @@ class InlineEditKeepsRowsCest
         $created = [];
 
         for ($i = 0; $i < 2; $i++) {
-            $role = new RoleEntity();
+            $role = new RoleEntity(new DateTimeImmutable());
             $created[] = $role;
             $role->name = 'InlineEditRole' . random_int(100000, 999999);
             $role->description = 'inline edit test';

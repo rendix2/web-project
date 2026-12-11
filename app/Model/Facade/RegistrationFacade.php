@@ -12,6 +12,7 @@ use App\Service\LinkTokenService;
 use App\Service\RegistrationMailService;
 use App\UI\Web\User\Registration\RegistrationValues;
 use Nette\Security\Passwords;
+use Psr\Clock\ClockInterface;
 
 /**
  * The registration: an inactive account with its first password, its first e-mail and the activation key, and the mail with the link.
@@ -20,6 +21,7 @@ class RegistrationFacade
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
         private readonly Passwords $passwords,
         private readonly LinkTokenService $linkTokens,
         private readonly RegistrationMailService $registrationMail,
@@ -41,7 +43,7 @@ class RegistrationFacade
 
     private function create(RegistrationValues $values, string $activationKey) : UserEntity
     {
-        $userEntity = new UserEntity();
+        $userEntity = new UserEntity($this->clock->now());
         $password = $this->passwords->hash($values->password);
 
         $userEntity->name = $values->name;
@@ -51,19 +53,19 @@ class RegistrationFacade
         $userEntity->password = $password;
         $userEntity->isActive = false;
 
-        $userPasswordEntity = new UserPasswordEntity();
+        $userPasswordEntity = new UserPasswordEntity($this->clock->now());
         $userPasswordEntity->user = $userEntity;
         $userPasswordEntity->password = $password;
 
         $userEntity->addUserPasswordEntity($userPasswordEntity);
 
-        $userEmailEntity = new UserEmailEntity();
+        $userEmailEntity = new UserEmailEntity($this->clock->now());
         $userEmailEntity->email = $values->email;
         $userEmailEntity->user = $userEntity;
 
         $userEntity->addUserEmailEntity($userEmailEntity);
 
-        $userActivationEntity = new UserActivationEntity();
+        $userActivationEntity = new UserActivationEntity($this->clock->now());
         $userActivationEntity->user = $userEntity;
         $userActivationEntity->activationKeyHash = $this->linkTokens->hash($activationKey);
 

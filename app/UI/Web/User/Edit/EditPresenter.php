@@ -13,6 +13,7 @@ use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
+use Psr\Clock\ClockInterface;
 use stdClass;
 use Tracy\ILogger;
 
@@ -25,6 +26,7 @@ use Tracy\ILogger;
 class EditPresenter extends Presenter
 {
     public function __construct(
+        private readonly ClockInterface         $clock,
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
         private readonly ILogger                $logger,

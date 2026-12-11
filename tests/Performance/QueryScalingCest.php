@@ -5,6 +5,7 @@ namespace Tests\Performance;
 use App\Model\Entity\UserLoginEntity;
 use App\Model\Enum\LoginMethod;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\PerformanceTester;
 
 /**
@@ -56,7 +57,7 @@ class QueryScalingCest
         $em = $I->em();
 
         for ($i = 0; $i < 12; $i++) {
-            $login = new UserLoginEntity();
+            $login = new UserLoginEntity(new DateTimeImmutable());
             $login->user = $user;
             $login->method = LoginMethod::Password;
             $login->ipAddress = '198.51.100.' . ($i + 1);

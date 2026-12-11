@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use Codeception\Attribute\Group;
+use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
 
@@ -86,7 +87,7 @@ class GridRowPermissionsCest
         $tag = 'gridperm' . random_int(100000, 999999);
         $em = $this->em($I);
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->name = 'Grid';
         $user->surname = 'Permissions';
         $user->username = $tag;

@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
+use DateTimeImmutable;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -44,7 +45,7 @@ class ColumnLengthsCest
         /** @var EntityManagerDecorator $em */
         $em = $I->grabService(EntityManagerDecorator::class);
 
-        $attempt = new UserLoginAttemptEntity();
+        $attempt = new UserLoginAttemptEntity(new DateTimeImmutable());
         $attempt->username = 'column-length-test';
         $attempt->ipAddress = '10.66.66.66';
         $attempt->userAgent = str_repeat('a', 512);

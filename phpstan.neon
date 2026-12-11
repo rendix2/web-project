@@ -99,6 +99,7 @@ rules:
     - App\PHPStan\Rules\NoMatchTrueRule
     - App\PHPStan\Rules\NoSwitchRule
     - App\PHPStan\Rules\NoPropertyDefaultRule
+    - App\PHPStan\Rules\NoSystemTimeRule
     # flashMessage() gets a \stdClass, never a string (AGENTS.md "Flash messages are objects")
     - App\PHPStan\Rules\FlashMessageStdClassRule
     # a text control of a form says its maximum length (a longer text must be a message under the field, not a database error)

@@ -83,7 +83,7 @@ class ActivationFacadeActivateCest
 
     private function waitFor(MutationTester $I, UserEntity $user, string $key, string $validUntil) : void
     {
-        $activation = new UserActivationEntity();
+        $activation = new UserActivationEntity(new DateTimeImmutable());
         $activation->user = $user;
         $activation->activationKeyHash = hash('sha256', $key);
         $activation->validUntil = new DateTimeImmutable($validUntil);

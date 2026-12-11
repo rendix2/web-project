@@ -62,7 +62,7 @@ class UserEmailChangeService
         $token = $this->linkTokens->generate();
         $cancelToken = $this->linkTokens->generate();
 
-        $request = new UserEmailChangeRequestEntity();
+        $request = new UserEmailChangeRequestEntity($this->clock->now());
         $request->user = $user;
         $request->newEmail = $newEmail;
         $request->tokenHash = $this->linkTokens->hash($token);
@@ -146,7 +146,7 @@ class UserEmailChangeService
 
         $oldEmail = $user->email;
 
-        $user->changeEmail($newEmail);
+        $user->changeEmail($newEmail, $this->clock->now());
         $user->updatedAt = $this->clock->now();
 
         // the change is saved BEFORE the mails (a notice that cannot be sent must not undo it); revoke() ends every waiting link of the

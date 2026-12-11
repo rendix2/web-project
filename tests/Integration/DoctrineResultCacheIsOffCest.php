@@ -4,6 +4,7 @@ namespace Tests\Integration;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
+use DateTimeImmutable;
 use Symfony\Component\Cache\Adapter\NullAdapter;
 use Symfony\Component\Cache\Adapter\RedisAdapter;
 use Tests\Support\IntegrationTester;
@@ -39,7 +40,7 @@ class DoctrineResultCacheIsOffCest
         };
 
         $before = $count();
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = 'ResultCacheProbe' . bin2hex(random_bytes(4));
         $role->description = 'a probe of the result cache';
         $em->persist($role);

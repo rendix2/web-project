@@ -106,7 +106,7 @@ class ClockDrivenExpiryCest
     public function aResetLinkIsValidToTheSecond(IntegrationTester $I) : void
     {
         $user = $I->createUser('clockreset');
-        $request = new UserPasswordRequestEntity();
+        $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
         $request->forgetKeyHash = hash('sha256', 'key-' . $user->id);
         $request->validUntil = new DateTimeImmutable('2030-01-01 12:00:00');

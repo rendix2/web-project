@@ -87,7 +87,7 @@ class UserEntity
     #[ManyToMany(targetEntity: RoleEntity::class, mappedBy: 'users', cascade: ['persist'])]
     public Collection $roles;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         $this->uuid = Uuid::uuid4();
 
@@ -98,7 +98,7 @@ class UserEntity
         $this->emails = new ArrayCollection();
         $this->passwordRequests = new ArrayCollection();
 
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
     }
 
@@ -150,22 +150,22 @@ class UserEntity
         $this->emails->add($userEmailEntity);
     }
 
-    public function changePassword(string $password) : void
+    public function changePassword(string $password, DateTimeImmutable $now) : void
     {
         $this->password = $password;
 
-        $userPassword = new UserPasswordEntity();
+        $userPassword = new UserPasswordEntity($now);
         $userPassword->user = $this;
         $userPassword->password = $password;
 
         $this->addUserPasswordEntity($userPassword);
     }
 
-    public function changeEmail(string $email) : void
+    public function changeEmail(string $email, DateTimeImmutable $now) : void
     {
         $this->email = $email;
 
-        $userEmail = new UserEmailEntity();
+        $userEmail = new UserEmailEntity($now);
         $userEmail->user = $this;
         $userEmail->email = $email;
 

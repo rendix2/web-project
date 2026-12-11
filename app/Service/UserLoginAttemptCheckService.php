@@ -31,7 +31,7 @@ class UserLoginAttemptCheckService
 
         $geoIpArray = $this->geoIpService->getInfo($ipAddress);
 
-        $userLoginAttemptEntity = new UserLoginAttemptEntity();
+        $userLoginAttemptEntity = new UserLoginAttemptEntity($this->clock->now());
         $userLoginAttemptEntity->username = $this->limits->usernameKey($username);
         $userLoginAttemptEntity->ipAddress = $ipAddress;
         $userLoginAttemptEntity->userAgent = $this->browserName->current();

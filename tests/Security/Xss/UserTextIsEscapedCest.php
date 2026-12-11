@@ -8,6 +8,7 @@ use App\Model\Enum\LoginMethod;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\SecurityTester;
 
 /**
@@ -39,12 +40,12 @@ class UserTextIsEscapedCest
         $user = $I->createUser($label);
         $user->name = $label . self::SCRIPT;
         $user->surname = self::IMAGE . self::ATTRIBUTE;
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = $label . 'role' . self::SCRIPT;
         $role->description = self::IMAGE;
         $user->addRoleEntity($role);
 
-        $login = new UserLoginEntity();
+        $login = new UserLoginEntity(new DateTimeImmutable());
         $login->user = $user;
         $login->method = LoginMethod::Password;
         $login->ipAddress = '198.51.100.7';

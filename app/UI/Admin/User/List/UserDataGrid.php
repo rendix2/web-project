@@ -21,6 +21,7 @@ use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
 use Nette\Localization\Translator;
+use Psr\Clock\ClockInterface;
 use Ramsey\Uuid\Uuid;
 use stdClass;
 use Stringable;
@@ -32,6 +33,7 @@ class UserDataGrid
     private SecuredDatagrid $grid;
 
     public function __construct(
+        private readonly ClockInterface $clock,
         private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
@@ -71,6 +73,8 @@ class UserDataGrid
         $this->grid->setTranslator($this->translator);
         $this->grid->setColumnsHideable();
         $this->grid->setDataSource($this->createDataSource());
+        // without it the rows go by the primary key of the grid, a random uuid: another order in every database
+        $this->grid->setDefaultSort(['id' => 'ASC']);
 
         $this->grid
             ->addColumnNumber('id', 'admin-user-list.id.name')

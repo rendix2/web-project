@@ -4,6 +4,7 @@ namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
+use DateTimeImmutable;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -29,7 +30,7 @@ class GridFilterCest
         $em = $I->grabService(EntityManagerDecorator::class);
 
         $tag = (string) random_int(100000, 999999);
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = 'ÁdminGrid' . $tag;
         $role->description = 'grid filter test';
         $em->persist($role);

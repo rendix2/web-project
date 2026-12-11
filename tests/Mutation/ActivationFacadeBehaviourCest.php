@@ -20,7 +20,7 @@ class ActivationFacadeBehaviourCest
     public function aNewActivationLinkLooksOnlyAtTheActivationOfThatAccount(MutationTester $I) : void
     {
         $waiting = $I->createUser('infacwait', false);
-        $activation = new UserActivationEntity();
+        $activation = new UserActivationEntity(new DateTimeImmutable());
         $activation->user = $waiting;
         $activation->activationKeyHash = hash('sha256', 'oldkey' . $waiting->id);
         $activation->validUntil = new DateTimeImmutable('-1 hour');

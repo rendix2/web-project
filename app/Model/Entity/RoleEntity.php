@@ -52,11 +52,11 @@ class RoleEntity
     )]
     public Collection $users;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         // the role forms have no description, the column is NOT NULL
         $this->description = '';
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
 
         $this->users = new ArrayCollection();

@@ -6,6 +6,7 @@ use App\Core\AutoLoginAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
 
@@ -109,7 +110,7 @@ class PasswordChangeSignsOutOtherDevicesCest
     {
         $tag = 'devices' . random_int(100000, 999999);
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->name = 'Two';
         $user->surname = 'Devices';
         $user->username = $tag;

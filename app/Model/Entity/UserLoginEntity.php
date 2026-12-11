@@ -59,7 +59,7 @@ class UserLoginEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, options: ['comment' => 'Created at'])]
     public DateTimeImmutable $createdAt;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         $this->countryCode = null;
         $this->city = null;
@@ -67,6 +67,6 @@ class UserLoginEntity
         $this->browserVersion = null;
         $this->platform = null;
         $this->userAgent = null;
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
     }
 }

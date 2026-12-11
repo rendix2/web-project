@@ -48,9 +48,9 @@ class UserEmailChangeRequestEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, options: ['comment' => 'Created at'])]
     public DateTimeImmutable $createdAt;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
-        $this->validUntil = new DateTimeImmutable('+' . self::LIFETIME_HOURS . ' hours');
-        $this->createdAt = new DateTimeImmutable();
+        $this->validUntil = $now->modify('+' . self::LIFETIME_HOURS . ' hours');
+        $this->createdAt = $now;
     }
 }

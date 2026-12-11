@@ -11,6 +11,7 @@ use App\Model\Enum\FormAttemptType;
 use App\Model\Enum\MailType;
 use App\Service\FormAttemptService;
 use App\Service\MailLogService;
+use DateTimeImmutable;
 use Tests\Support\RegressionTester;
 
 /**
@@ -82,12 +83,12 @@ class AdminDeletingAnAccountForgetsItsTracesCest
         $I->grabService(MailLogService::class)->log($email, MailType::PasswordChanged, 'Subject');
         $I->grabService(FormAttemptService::class)->log(FormAttemptType::Registration, $email, '127.0.0.1');
 
-        $passwordAttempt = new UserPasswordRequestAttemptEntity();
+        $passwordAttempt = new UserPasswordRequestAttemptEntity(new DateTimeImmutable());
         $passwordAttempt->email = $email;
         $passwordAttempt->ipAddress = '127.0.0.1';
         $I->em()->persist($passwordAttempt);
 
-        $loginAttempt = new UserLoginAttemptEntity();
+        $loginAttempt = new UserLoginAttemptEntity(new DateTimeImmutable());
         $loginAttempt->username = $username;
         $loginAttempt->ipAddress = '127.0.0.1';
         $loginAttempt->userAgent = null;

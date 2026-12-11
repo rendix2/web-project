@@ -39,20 +39,20 @@ class CleanupFacadeWindowsCest
             $at = new DateTimeImmutable($when);
             $user = $stays ? $keeper : $leaver;
 
-            $login = new UserLoginAttemptEntity();
+            $login = new UserLoginAttemptEntity(new DateTimeImmutable());
             $login->username = 'cleanwin' . $tag . ($stays ? 'k' : 'g');
             $login->ipAddress = '203.0.113.50';
             $login->createdAt = $at;
-            $request = new UserPasswordRequestAttemptEntity();
+            $request = new UserPasswordRequestAttemptEntity(new DateTimeImmutable());
             $request->email = 'cleanwin' . $tag . ($stays ? 'k' : 'g') . '@example.com';
             $request->ipAddress = '203.0.113.50';
             $request->createdAt = $at;
-            $form = new FormAttemptEntity();
+            $form = new FormAttemptEntity(new DateTimeImmutable());
             $form->type = FormAttemptType::ActivationResend;
             $form->email = $request->email;
             $form->ipAddress = '203.0.113.50';
             $form->createdAt = $at;
-            $activation = new UserActivationEntity();
+            $activation = new UserActivationEntity(new DateTimeImmutable());
             $activation->user = $user;
             $activation->activationKeyHash = hash('sha256', 'win' . $tag . $when);
             $activation->validUntil = $at;
@@ -63,7 +63,7 @@ class CleanupFacadeWindowsCest
                 $I->em()->persist($row);
             }
 
-            $cache = new GeoIpCacheEntity();
+            $cache = new GeoIpCacheEntity(new DateTimeImmutable());
             $cache->ipAddress = $stays ? '198.51.100.201' : '198.51.100.202';
             $cache->countryCode = 'CZ';
             $cache->city = 'Brno';
@@ -72,17 +72,17 @@ class CleanupFacadeWindowsCest
             $I->em()->persist($cache);
 
             $expiry = new DateTimeImmutable($stays ? '+1 hour' : '-1 hour');
-            $passwordRequest = new UserPasswordRequestEntity();
+            $passwordRequest = new UserPasswordRequestEntity(new DateTimeImmutable());
             $passwordRequest->user = $user;
             $passwordRequest->forgetKeyHash = hash('sha256', 'pw' . $tag . $when);
             $passwordRequest->validUntil = $expiry;
-            $emailRequest = new UserEmailChangeRequestEntity();
+            $emailRequest = new UserEmailChangeRequestEntity(new DateTimeImmutable());
             $emailRequest->user = $user;
             $emailRequest->newEmail = 'cleanwin' . $tag . ($stays ? 'k' : 'g') . 'new@example.com';
             $emailRequest->tokenHash = hash('sha256', 'em' . $tag . $when);
             $emailRequest->cancelTokenHash = hash('sha256', 'emc' . $tag . $when);
             $emailRequest->validUntil = $expiry;
-            $token = new UserAutoLoginEntity();
+            $token = new UserAutoLoginEntity(new DateTimeImmutable());
             $token->user = $user;
             $token->tokenHash = hash('sha256', 'tok' . $tag . $when);
             $token->ipAddress = '203.0.113.51';
@@ -157,12 +157,12 @@ class CleanupFacadeWindowsCest
 
     public function aCacheRowNeverLookedUpAgainAgesByItsCreationTime(MutationTester $I) : void
     {
-        $old = new GeoIpCacheEntity();
+        $old = new GeoIpCacheEntity(new DateTimeImmutable());
         $old->ipAddress = '198.51.100.203';
         $old->countryCode = 'CZ';
         $old->city = 'Brno';
         $old->createdAt = new DateTimeImmutable('-8 days');
-        $fresh = new GeoIpCacheEntity();
+        $fresh = new GeoIpCacheEntity(new DateTimeImmutable());
         $fresh->ipAddress = '198.51.100.204';
         $fresh->countryCode = 'CZ';
         $fresh->city = 'Brno';

@@ -41,7 +41,7 @@ class AdminUserEmailFacade
         $this->em
             ->wrapInTransaction(
                 function () use ($userEntity, $email) : void {
-                    $userEntity->changeEmail($email);
+                    $userEntity->changeEmail($email, $this->clock->now());
                     $userEntity->updatedAt = $this->clock->now();
                     $this->pendingRequests->revoke($userEntity);
                 }

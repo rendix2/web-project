@@ -5,6 +5,7 @@ namespace Tests\Mutation;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use App\Service\PendingRequestsService;
+use DateTimeImmutable;
 use Tests\Support\MutationTester;
 
 /**
@@ -40,7 +41,7 @@ class PendingRequestsServiceCest
 
     private function request(MutationTester $I, UserEntity $user, string $key) : void
     {
-        $request = new UserPasswordRequestEntity();
+        $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
         $request->forgetKeyHash = hash('sha256', $key . $user->id);
         $I->em()->persist($request);

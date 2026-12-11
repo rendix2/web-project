@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use App\UI\Admin\User\Create\CreateUserValues;
 use Doctrine\DBAL\Exception;
 use Nette\Security\Passwords;
+use Psr\Clock\ClockInterface;
 
 /**
  * An administrator makes an account: the fields, the hash of the password and the first line of the history of the password and of the
@@ -19,6 +20,7 @@ class AdminUserCreateFacade
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
         private readonly UserFormMapper $userFormMapper,
         private readonly Passwords $passwords,
     )
@@ -36,8 +38,8 @@ class AdminUserCreateFacade
                     $userEntity = $this->userFormMapper->apply($values);
 
                     // both remember themselves in the history
-                    $userEntity->changePassword($this->passwords->hash($values->password));
-                    $userEntity->changeEmail($values->email);
+                    $userEntity->changePassword($this->passwords->hash($values->password), $this->clock->now());
+                    $userEntity->changeEmail($values->email, $this->clock->now());
 
                     $this->em->persist($userEntity);
 

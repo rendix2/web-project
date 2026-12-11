@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
 
@@ -80,7 +81,7 @@ class AdminCest
 
     private function createRole(EntityManagerDecorator $em) : RoleEntity
     {
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = 'CascadeTestRole' . random_int(100000, 999999);
         $role->description = 'test';
 
@@ -95,7 +96,7 @@ class AdminCest
         $tag = $label . random_int(100000, 999999);
         $passwords = $I->grabService(Passwords::class);
 
-        $userEntity = new UserEntity();
+        $userEntity = new UserEntity(new DateTimeImmutable());
         $userEntity->name = 'Cascade';
         $userEntity->surname = 'Test';
         $userEntity->username = $tag;

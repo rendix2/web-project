@@ -62,7 +62,7 @@ class WebNavigationCest
         $whens = ['-400 days', 'now', '-25 hours', '-800 days', '-600 days'];
 
         foreach ($whens as $when) {
-            $password = new UserPasswordEntity();
+            $password = new UserPasswordEntity(new DateTimeImmutable());
             $password->user = $user;
             $password->password = $user->password;
             $password->createdAt = new DateTimeImmutable($when);
@@ -156,7 +156,7 @@ class WebNavigationCest
 
     private function emailInHistory(IntegrationTester $I, UserEntity $user, string $email, DateTimeImmutable $createdAt) : void
     {
-        $history = new UserEmailEntity();
+        $history = new UserEmailEntity(new DateTimeImmutable());
         $history->user = $user;
         $history->email = $email;
         $history->createdAt = $createdAt;

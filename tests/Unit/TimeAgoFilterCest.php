@@ -8,6 +8,7 @@ use Codeception\Attribute\DataProvider;
 use Codeception\Example;
 use DateTimeImmutable;
 use Nette\Localization\Translator;
+use Symfony\Component\Clock\NativeClock;
 use Tests\Support\UnitTester;
 
 /**

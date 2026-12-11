@@ -46,7 +46,7 @@ class PasswordFacadesCest
         $user = $I->createUser('pwreset');
         $facade = $I->grabService(PasswordResetFacade::class);
 
-        $request = new UserPasswordRequestEntity();
+        $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
         $request->forgetKeyHash = hash('sha256', 'key-' . $user->id);
         $I->em()->persist($request);
@@ -68,7 +68,7 @@ class PasswordFacadesCest
         $I->grabService(AutoLoginTokenService::class)->issue($user, '127.0.0.1', null, null);
         $facade = $I->grabService(PasswordResetFacade::class);
 
-        $request = new UserPasswordRequestEntity();
+        $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
         $request->forgetKeyHash = hash('sha256', 'key-' . $user->id);
         $I->em()->persist($request);

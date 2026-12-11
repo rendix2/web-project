@@ -229,7 +229,7 @@ class GeoIpServiceLookupCest
     {
         $I->em()->clear();
         $I->em()->createQueryBuilder()->delete(GeoIpCacheEntity::class, '_c')->where('_c.ipAddress = :ip')->setParameter('ip', self::IP)->getQuery()->execute();
-        $row = new GeoIpCacheEntity();
+        $row = new GeoIpCacheEntity(new DateTimeImmutable());
         $row->ipAddress = self::IP;
         $row->countryCode = $country;
         $row->city = $city;

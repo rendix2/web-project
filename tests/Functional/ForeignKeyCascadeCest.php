@@ -11,6 +11,7 @@ use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use DateTimeImmutable;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -26,7 +27,7 @@ class ForeignKeyCascadeCest
 
         $tag = 'cascade' . random_int(100000, 999999);
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->name = 'Cascade';
         $user->surname = 'Test';
         $user->username = $tag;
@@ -34,39 +35,39 @@ class ForeignKeyCascadeCest
         $user->password = 'x';
         $user->isActive = true;
 
-        $password = new UserPasswordEntity();
+        $password = new UserPasswordEntity(new DateTimeImmutable());
         $password->user = $user;
         $password->password = 'x';
         $user->addUserPasswordEntity($password);
 
-        $email = new UserEmailEntity();
+        $email = new UserEmailEntity(new DateTimeImmutable());
         $email->user = $user;
         $email->email = $user->email;
         $user->addUserEmailEntity($email);
 
-        $activation = new UserActivationEntity();
+        $activation = new UserActivationEntity(new DateTimeImmutable());
         $activation->user = $user;
         $activation->activationKeyHash = hash('sha256', $tag);
         $user->addUserActivationEntity($activation);
 
-        $autoLogin = new UserAutoLoginEntity();
+        $autoLogin = new UserAutoLoginEntity(new DateTimeImmutable());
         $autoLogin->user = $user;
         $autoLogin->tokenHash = hash('sha256', $tag);
         $autoLogin->ipAddress = '10.0.0.1';
         $user->addAutoLoginEntity($autoLogin);
 
-        $passwordRequest = new UserPasswordRequestEntity();
+        $passwordRequest = new UserPasswordRequestEntity(new DateTimeImmutable());
         $passwordRequest->user = $user;
         $passwordRequest->forgetKeyHash = hash('sha256', $tag);
         $user->addUserPasswordRequestEntity($passwordRequest);
 
-        $changeRequest = new UserEmailChangeRequestEntity();
+        $changeRequest = new UserEmailChangeRequestEntity(new DateTimeImmutable());
         $changeRequest->user = $user;
         $changeRequest->newEmail = 'new.' . $user->email;
         $changeRequest->tokenHash = hash('sha256', 'change' . $tag);
         $changeRequest->cancelTokenHash = hash('sha256', 'cancel' . $tag);
 
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = $tag;
         $role->description = 'Cascade test';
         $user->addRoleEntity($role);

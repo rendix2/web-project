@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
+use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
 
@@ -40,7 +41,7 @@ class UserAccountCest
 
         $tag = 'activate' . random_int(100000, 999999);
 
-        $userEntity = new UserEntity();
+        $userEntity = new UserEntity(new DateTimeImmutable());
         $userEntity->name = 'Activation';
         $userEntity->surname = 'Test';
         $userEntity->username = $tag;
@@ -52,7 +53,7 @@ class UserAccountCest
         $em->flush();
         $I->trackCreatedEntity(UserEntity::class, $userEntity->id);
 
-        $activationEntity = new UserActivationEntity();
+        $activationEntity = new UserActivationEntity(new DateTimeImmutable());
         $activationEntity->user = $userEntity;
         $key = 'functional-test-activation-key-' . $tag;
         $activationEntity->activationKeyHash = hash('sha256', $key);

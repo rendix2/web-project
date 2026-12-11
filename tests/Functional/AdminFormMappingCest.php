@@ -7,6 +7,7 @@ use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
 
@@ -241,7 +242,7 @@ class AdminFormMappingCest
     {
         $em = $this->em($I);
 
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = 'MapRole' . random_int(100000, 999999);
         $role->description = 'test';
         $em->persist($role);
@@ -256,7 +257,7 @@ class AdminFormMappingCest
         $em = $this->em($I);
         $tag = $label . random_int(100000, 999999);
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->name = 'MapName';
         $user->surname = 'MapSurname';
         $user->username = 'map' . $tag;

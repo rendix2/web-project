@@ -12,6 +12,7 @@ use App\Service\MailLogService;
 use App\Service\PasswordResetMailService;
 use App\Service\UserPasswordRequestAttemptCheckService;
 use Doctrine\DBAL\Exception as DbalException;
+use Psr\Clock\ClockInterface;
 use Throwable;
 use Tracy\ILogger;
 
@@ -27,6 +28,7 @@ class PasswordResetRequestFacade
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
         private readonly UserPasswordRequestAttemptCheckService $attempts,
         private readonly LinkTokenService $linkTokens,
         private readonly PasswordResetMailService $mail,
@@ -68,7 +70,7 @@ class PasswordResetRequestFacade
                         // the identity map still holds the deleted rows
                         $userEntity->passwordRequests->clear();
 
-                        $request = new UserPasswordRequestEntity();
+                        $request = new UserPasswordRequestEntity($this->clock->now());
                         $request->user = $userEntity;
                         $request->forgetKeyHash = $this->linkTokens->hash($forgetKey);
 

@@ -6,6 +6,7 @@ use App\Model\Entity\UserEntity;
 use App\UI\Admin\User\Create\CreateUserValues;
 use App\UI\Admin\User\Edit\EditUserValues;
 use Nette\Forms\Container;
+use Psr\Clock\ClockInterface;
 
 /**
  * The admin user forms (create + edit) <-> UserEntity, written out field by field.
@@ -15,6 +16,12 @@ use Nette\Forms\Container;
  */
 class UserFormMapper
 {
+    public function __construct(
+        private readonly ClockInterface $clock,
+    )
+    {
+    }
+
     public function fill(Container $form, UserEntity $user) : void
     {
         $form->setDefaults(
@@ -32,7 +39,7 @@ class UserFormMapper
      */
     public function apply(CreateUserValues|EditUserValues $values, ?UserEntity $user = null) : UserEntity
     {
-        $user ??= new UserEntity();
+        $user ??= new UserEntity($this->clock->now());
 
         $user->name = $values->name;
         $user->surname = $values->surname;

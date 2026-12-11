@@ -99,7 +99,7 @@ class ResendActivationCest
     {
         $user = $I->createUser('inresend', false);
 
-        $activation = new UserActivationEntity();
+        $activation = new UserActivationEntity(new DateTimeImmutable());
         $activation->user = $user;
         $activation->activationKeyHash = hash('sha256', 'oldkey' . $user->id);
         $activation->validUntil = $validUntil;

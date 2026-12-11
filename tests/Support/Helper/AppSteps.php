@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use Codeception\Module;
 use Contributte\Codeception\Module\NetteApplicationModule;
 use Contributte\Codeception\Module\NetteDIModule;
+use DateTimeImmutable;
 use Nette\Application\BadRequestException;
 use Nette\Security\Passwords;
 use PHPUnit\Framework\Assert;
@@ -83,7 +84,7 @@ class AppSteps extends Module
         $em = $this->em();
         $tag = $label . random_int(100000, 999999);
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->name = 'In';
         $user->surname = 'Process';
         $user->username = $tag;

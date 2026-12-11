@@ -39,10 +39,10 @@ class UserActivationEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
-        $this->validUntil = new DateTimeImmutable('+1 day');
-        $this->createdAt = new DateTimeImmutable();
+        $this->validUntil = $now->modify('+1 day');
+        $this->createdAt = $now;
         $this->updatedAt = null;
     }
 }

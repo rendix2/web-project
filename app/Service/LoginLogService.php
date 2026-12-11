@@ -9,6 +9,7 @@ use App\Model\Enum\LoginMethod;
 use donatj\UserAgent\UserAgentParser;
 use Nette\Http\IRequest;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 use Throwable;
 use Tracy\ILogger;
 
@@ -20,6 +21,7 @@ use Tracy\ILogger;
 class LoginLogService
 {
     public function __construct(
+        private readonly ClockInterface         $clock,
         private readonly EntityManagerDecorator $em,
         private readonly IRequest               $request,
         private readonly GeoIpService           $geoIp,
@@ -40,7 +42,7 @@ class LoginLogService
                 return;
             }
 
-            $login = new UserLoginEntity();
+            $login = new UserLoginEntity($this->clock->now());
             $login->user = $user;
             $login->method = $method;
             $ip = $this->request->getRemoteAddress();

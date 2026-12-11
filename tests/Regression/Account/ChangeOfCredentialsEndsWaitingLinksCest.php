@@ -96,13 +96,13 @@ class ChangeOfCredentialsEndsWaitingLinksCest
     {
         $token = bin2hex(random_bytes(32));
 
-        $change = new UserEmailChangeRequestEntity();
+        $change = new UserEmailChangeRequestEntity(new DateTimeImmutable());
         $change->user = $user;
         $change->newEmail = 'new-' . $user->email;
         $change->tokenHash = hash('sha256', $token);
         $change->cancelTokenHash = hash('sha256', 'cancel' . $token);
 
-        $password = new UserPasswordRequestEntity();
+        $password = new UserPasswordRequestEntity(new DateTimeImmutable());
         $password->user = $user;
         $password->forgetKeyHash = hash('sha256', 'forget' . $token);
         $password->validUntil = new DateTimeImmutable('+1 hour');

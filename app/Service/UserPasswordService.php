@@ -64,7 +64,7 @@ class UserPasswordService
         $user->password = $hash;
         $user->updatedAt = $this->clock->now();
 
-        $history = new UserPasswordEntity();
+        $history = new UserPasswordEntity($this->clock->now());
         $history->user = $user;
         $history->password = $hash;
 

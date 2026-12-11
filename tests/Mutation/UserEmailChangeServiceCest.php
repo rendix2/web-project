@@ -164,7 +164,7 @@ class UserEmailChangeServiceCest
         $service = $I->grabService(UserEmailChangeService::class);
         $address = 'echhist' . random_int(100000, 999999) . '@example.com';
         // the address was once used by another account (it stays in its history), now it is free in the table of the accounts
-        $history = new UserEmailEntity();
+        $history = new UserEmailEntity(new DateTimeImmutable());
         $history->user = $previousOwner;
         $history->email = $address;
         $I->em()->persist($history);

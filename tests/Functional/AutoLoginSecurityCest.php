@@ -207,7 +207,7 @@ class AutoLoginSecurityCest
         $passwords = $I->grabService(Passwords::class);
         $em = $this->em($I);
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->name = 'Auto';
         $user->surname = 'Login';
         $user->username = $tag;

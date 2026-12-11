@@ -7,6 +7,7 @@ use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Enum\BuiltInRole;
+use DateTimeImmutable;
 use Doctrine\Common\DataFixtures\FixtureInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\ORM\EntityNotFoundException;
@@ -23,7 +24,7 @@ class UserFixture implements FixtureInterface, OrderedFixtureInterface, Containe
     {
         $password = $this->passwords->hash('secret');
 
-        $userEntity = new UserEntity();
+        $userEntity = new UserEntity(new DateTimeImmutable());
         $userEntity->isActive = true;
         $userEntity->name = 'TestName';
         $userEntity->surname = 'TestSurname';
@@ -31,11 +32,11 @@ class UserFixture implements FixtureInterface, OrderedFixtureInterface, Containe
         $userEntity->email = 'test@test.test';
         $userEntity->password = $password;
 
-        $userPasswordEntity = new UserPasswordEntity();
+        $userPasswordEntity = new UserPasswordEntity(new DateTimeImmutable());
         $userPasswordEntity->password = $password;
         $userPasswordEntity->user = $userEntity;
 
-        $userEmailEntity = new UserEmailEntity();
+        $userEmailEntity = new UserEmailEntity(new DateTimeImmutable());
         $userEmailEntity->email = 'test@test.test';
         $userEmailEntity->user = $userEntity;
 

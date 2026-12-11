@@ -104,7 +104,7 @@ class ForgetPasswordCest
         $em = $I->grabService(EntityManagerDecorator::class);
         $userEntity = $this->createActiveUser($I, $em, 'reset');
 
-        $requestEntity = new UserPasswordRequestEntity();
+        $requestEntity = new UserPasswordRequestEntity(new DateTimeImmutable());
         $requestEntity->user = $userEntity;
         $key = 'functional-test-key-' . $userEntity->username;
         $requestEntity->forgetKeyHash = hash('sha256', $key);
@@ -147,7 +147,7 @@ class ForgetPasswordCest
         $em = $I->grabService(EntityManagerDecorator::class);
         $userEntity = $this->createActiveUser($I, $em, 'expired');
 
-        $requestEntity = new UserPasswordRequestEntity();
+        $requestEntity = new UserPasswordRequestEntity(new DateTimeImmutable());
         $requestEntity->user = $userEntity;
         $key = 'functional-test-expired-key-' . $userEntity->username;
         $requestEntity->forgetKeyHash = hash('sha256', $key);
@@ -169,7 +169,7 @@ class ForgetPasswordCest
         $tag = $label . random_int(100000, 999999);
         $passwords = $I->grabService(Passwords::class);
 
-        $userEntity = new UserEntity();
+        $userEntity = new UserEntity(new DateTimeImmutable());
         $userEntity->name = 'Reset';
         $userEntity->surname = 'Test';
         $userEntity->username = $tag;

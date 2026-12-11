@@ -8,6 +8,7 @@ use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
+use DateTimeImmutable;
 use Tests\Support\UnitTester;
 
 /**
@@ -17,7 +18,7 @@ class UserEntityCest
 {
     public function aNewUserHasNothingInItsCollections(UnitTester $I) : void
     {
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
 
         $I->assertCount(0, $user->roles);
         $I->assertCount(0, $user->emails);
@@ -29,7 +30,7 @@ class UserEntityCest
 
     public function changingTheEmailSetsItAndRemembersEveryAddress(UnitTester $I) : void
     {
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
 
         $user->changeEmail('first@example.com');
         $user->changeEmail('second@example.com');
@@ -48,7 +49,7 @@ class UserEntityCest
 
     public function changingThePasswordSetsTheHashAndRemembersEveryOne(UnitTester $I) : void
     {
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
 
         $user->changePassword('hash-one');
         $user->changePassword('hash-two');
@@ -67,9 +68,9 @@ class UserEntityCest
 
     public function aRoleIsAddedAndRemovedOnBothSides(UnitTester $I) : void
     {
-        $user = new UserEntity();
-        $admin = new RoleEntity();
-        $normal = new RoleEntity();
+        $user = new UserEntity(new DateTimeImmutable());
+        $admin = new RoleEntity(new DateTimeImmutable());
+        $normal = new RoleEntity(new DateTimeImmutable());
 
         $user->addRoleEntity($admin);
         $user->addRoleEntity($normal);
@@ -88,8 +89,8 @@ class UserEntityCest
 
     public function aStayLoggedInRecordIsAddedToTheUser(UnitTester $I) : void
     {
-        $user = new UserEntity();
-        $record = new UserAutoLoginEntity();
+        $user = new UserEntity(new DateTimeImmutable());
+        $record = new UserAutoLoginEntity(new DateTimeImmutable());
 
         $user->addAutoLoginEntity($record);
 
@@ -105,9 +106,9 @@ class UserEntityCest
         $wasActive = $example[0];
         $isActive = $example[1];
         assert(is_bool($wasActive) && is_bool($isActive));
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->isActive = $isActive;
-        $user->addUserActivationEntity(new UserActivationEntity());
+        $user->addUserActivationEntity(new UserActivationEntity(new DateTimeImmutable()));
 
         $user->forgetActivationDecidedByAdmin($wasActive);
 

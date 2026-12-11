@@ -6,6 +6,7 @@ use App\Core\UsernameAndPasswordAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
+use DateTimeImmutable;
 use Nette\Security\AuthenticationException;
 use Nette\Security\Passwords;
 use Tests\Support\IntegrationTester;
@@ -30,7 +31,7 @@ class LoginDoesNotRevealAccountsCest
         /** @var Passwords $passwords */
         $passwords = $I->grabService(Passwords::class);
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->isActive = false;
         $user->name = 'Enum';
         $user->surname = 'Inactive';

@@ -85,7 +85,7 @@ class GeoIpService
 
             if ($found !== null) {
                 if ($cache === null) {
-                    $cache = new GeoIpCacheEntity();
+                    $cache = new GeoIpCacheEntity($this->clock->now());
                     $cache->ipAddress = $ip;
                 }
 

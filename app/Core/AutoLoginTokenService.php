@@ -33,7 +33,7 @@ class AutoLoginTokenService
     {
         $token = $this->generate();
 
-        $entity = new UserAutoLoginEntity();
+        $entity = new UserAutoLoginEntity($this->clock->now());
         $entity->user = $user;
         $entity->tokenHash = $this->hash($token);
         $entity->ipAddress = $ipAddress;

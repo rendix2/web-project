@@ -3,6 +3,7 @@
 namespace Tests\Integration;
 
 use App\Model\Entity\RoleEntity;
+use DateTimeImmutable;
 use Tests\Support\Grid\DatagridPage;
 use Tests\Support\IntegrationTester;
 
@@ -129,7 +130,7 @@ class AdminRolePagesCest
 
     private function createRole(IntegrationTester $I) : RoleEntity
     {
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = 'InRole' . random_int(100000, 999999);
         $role->description = 'test';
 

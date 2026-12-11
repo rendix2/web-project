@@ -41,8 +41,8 @@ class UserPasswordRequestAttemptEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, options: ['comment' => 'Created at'])]
     public DateTimeImmutable $createdAt;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
     }
 }

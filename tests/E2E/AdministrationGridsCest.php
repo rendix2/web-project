@@ -5,6 +5,7 @@ namespace Tests\E2E;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Facebook\WebDriver\WebDriverKeys;
 use Tests\Support\E2ETester;
 
@@ -114,7 +115,7 @@ class AdministrationGridsCest
 
     private function makeRole(E2ETester $I, string $name) : RoleEntity
     {
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = $name;
         $role->description = 'E2E';
         $I->em()->persist($role);

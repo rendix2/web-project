@@ -3,6 +3,7 @@
 namespace Tests\Integration;
 
 use App\Core\AutoLoginTokenService;
+use App\Database\EntityManagerDecorator;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserAutoLoginEntity;
@@ -11,6 +12,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Enum\MailType;
 use Nette\Security\Passwords;
+use Ramsey\Uuid\Uuid;
 use Tests\Support\Grid\DatagridPage;
 use Tests\Support\IntegrationTester;
 
@@ -99,6 +101,28 @@ class AdminUserPagesCest
         $descending = $this->sortedIds($I, 'DESC');
         $I->assertNotSame([], $ascending);
         $I->assertNotSame($ascending, $descending, 'Sorting by the full name does nothing.');
+    }
+
+    public function theListIsOrderedByIdNotByTheRandomUuid(IntegrationTester $I) : void
+    {
+        $I->loginAsAdmin();
+
+        $em = $I->grabService(EntityManagerDecorator::class);
+        $users = $em->getRepository(UserEntity::class)->findBy([], ['id' => 'ASC']);
+
+        // uuids in the opposite order of the ids
+        foreach ($users as $index => $user) {
+            $user->uuid = Uuid::fromString(sprintf('%08x-0000-4000-8000-000000000000', count($users) - $index));
+        }
+
+        $em->flush();
+
+        $I->amOnPage(self::LIST);
+
+        $I->assertSame(
+            array_map(static fn (UserEntity $user) : string => (string) $user->uuid, $users),
+            new DatagridPage($I->grabPageSource())->rowIds('grid'),
+        );
     }
 
     public function theInlineEditSavesTheUser(IntegrationTester $I) : void

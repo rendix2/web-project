@@ -10,7 +10,7 @@ use Nette\Utils\Strings;
 use Tests\Support\UnitTester;
 
 /**
- * Pins the PHPStan rules `NoNestedTernaryRule`, `NoMatchTrueRule` and `NoOwnStaticCallRule`, `NoPropertyDefaultRule` (`app/PHPStan/Rules`). PHPStan runs on
+ * Pins the PHPStan rules `NoNestedTernaryRule`, `NoMatchTrueRule`, `NoOwnStaticCallRule`, `NoPropertyDefaultRule`, `NoSystemTimeRule` (`app/PHPStan/Rules`). PHPStan runs on
  * `tests/Support/Data/code-rules/*.php`: a line with `// expect: <identifier>` is reported with exactly that identifier, every other
  * line is not reported (so the allowed forms of the fixtures are pinned too).
  *

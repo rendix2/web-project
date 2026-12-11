@@ -80,7 +80,7 @@ class DemoUserFixture implements FixtureInterface, OrderedFixtureInterface, Cont
             throw new EntityNotFoundException();
         }
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->isActive = true;
         $user->name = 'Jana';
         $user->surname = 'Demová';
@@ -114,7 +114,7 @@ class DemoUserFixture implements FixtureInterface, OrderedFixtureInterface, Cont
     private function addEmails(ObjectManager $manager, UserEntity $user) : void
     {
         foreach (self::EMAILS as $address => $since) {
-            $email = new UserEmailEntity();
+            $email = new UserEmailEntity(new DateTimeImmutable());
             $email->user = $user;
             $email->email = $address;
             $email->createdAt = new DateTimeImmutable($since);
@@ -129,7 +129,7 @@ class DemoUserFixture implements FixtureInterface, OrderedFixtureInterface, Cont
         $last = array_key_last(self::PASSWORDS);
 
         foreach (self::PASSWORDS as $index => $since) {
-            $password = new UserPasswordEntity();
+            $password = new UserPasswordEntity(new DateTimeImmutable());
             $password->user = $user;
             $password->password = $index === $last ? $user->password : $this->passwords->hash('Old-Password-' . $index);
             $password->createdAt = new DateTimeImmutable($since);
@@ -145,7 +145,7 @@ class DemoUserFixture implements FixtureInterface, OrderedFixtureInterface, Cont
             [$address, $country, $city] = self::PLACES[$i % count(self::PLACES)];
             [$browser, $version, $platform, $userAgent] = self::CLIENTS[$i % count(self::CLIENTS)];
 
-            $login = new UserLoginEntity();
+            $login = new UserLoginEntity(new DateTimeImmutable());
             $login->user = $user;
             $login->method = $i % 3 === 0 ? LoginMethod::RememberMe : LoginMethod::Password;
             $login->ipAddress = $address;
@@ -173,7 +173,7 @@ class DemoUserFixture implements FixtureInterface, OrderedFixtureInterface, Cont
         foreach ($sinces as $client => $since) {
             [$address, $country] = self::PLACES[$client];
 
-            $device = new UserAutoLoginEntity();
+            $device = new UserAutoLoginEntity(new DateTimeImmutable());
             $device->user = $user;
             // the token itself is thrown away: nobody can sign in by these records
             $device->tokenHash = hash('sha256', Random::generate(64));

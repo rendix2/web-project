@@ -5,6 +5,7 @@ namespace Tests\Integration;
 use App\Model\Entity\UserEntity;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
+use DateTimeImmutable;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Tests\Support\IntegrationTester;
 
@@ -24,7 +25,7 @@ class CaseInsensitiveUniquenessCest
         assert($column === 'username' || $column === 'email');
         $first = $I->createUser('incase');
 
-        $second = new UserEntity();
+        $second = new UserEntity(new DateTimeImmutable());
         $second->name = 'In';
         $second->surname = 'Case';
         $second->username = $column === 'username' ? strtoupper($first->username) : $first->username . 'x';

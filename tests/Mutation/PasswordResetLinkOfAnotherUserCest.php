@@ -37,7 +37,7 @@ class PasswordResetLinkOfAnotherUserCest
 
     private function request(MutationTester $I, UserEntity $user, string $key) : UserPasswordRequestEntity
     {
-        $request = new UserPasswordRequestEntity();
+        $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
         $request->forgetKeyHash = hash('sha256', $key . '-' . $user->id);
         $I->em()->persist($request);

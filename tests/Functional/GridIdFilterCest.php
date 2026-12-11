@@ -7,6 +7,7 @@ use App\Model\Entity\RoleEntity;
 use Codeception\Attribute\DataProvider;
 use Codeception\Attribute\Group;
 use Codeception\Example;
+use DateTimeImmutable;
 use Tests\Support\FunctionalTester;
 use Tests\Support\Grid\DatagridPage;
 
@@ -57,7 +58,7 @@ class GridIdFilterCest
     {
         $em = $I->grabService(EntityManagerDecorator::class);
 
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = 'GridIdFilter' . random_int(100000, 999999);
         $role->description = 'grid id filter test';
         $em->persist($role);

@@ -55,9 +55,7 @@ class FrontendSmokeCest
 
         $problems = [];
 
-        $pages = ['/', '/web.user.login/', '/web.user.registration/', '/web.user.forget-password.request/', '/web.user.resend-activation/'];
-
-        foreach ($pages as $page) {
+        foreach (['/', '/web.user.login/', '/web.user.registration/', '/web.user.forget-password.request/', '/web.user.resend-activation/', '/?locale=en', '/?locale=sk', '/web.user.login/?locale=en', '/web.user.registration/?locale=sk'] as $page) {
             $problems = array_merge($problems, $check($page));
         }
 
@@ -78,6 +76,15 @@ class FrontendSmokeCest
             '/web.user.edit/',
             '/web.user.change-password/',
             '/web.user.change-email/',
+            '/web.user.delete-account/',
+            '/web.user.login-history/',
+            '/web.user.devices/',
+            '/admin.login-history.list/',
+            '/admin.user.list/?locale=en',
+            '/admin.user.list/?locale=sk',
+            '/admin.role.list/?locale=en',
+            '/web.user.edit/?locale=sk',
+            '/web.user.login-history/?locale=en',
         ];
 
         foreach ($adminPages as $page) {

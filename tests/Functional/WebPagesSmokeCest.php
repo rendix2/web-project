@@ -131,6 +131,45 @@ class WebPagesSmokeCest
             'User' => 403,
             'Admin' => self::OK,
         ],
+
+        // links with a key nobody has: a refusal, never a 500 (the id is not a number, the key is not a token)
+        '/web.user.activation/?userId=1&key=none' => ['anonymous' => 404, 'User' => 404, 'Admin' => 404],
+        '/web.user.activation/?userId=abc&key=none' => ['anonymous' => 404, 'User' => 404, 'Admin' => 404],
+        '/web.user.forget-password.change/?userId=1&forgetKey=none' => ['anonymous' => 404, 'User' => 404, 'Admin' => 404],
+        '/web.user.forget-password.change/?userId=abc&forgetKey=none' => ['anonymous' => 404, 'User' => 404, 'Admin' => 404],
+        // a wrong confirmation link says so on the login page
+        '/web.user.confirm-email/?userId=1&key=none' => ['anonymous' => self::LOGIN, 'User' => self::LOGIN, 'Admin' => self::LOGIN],
+        '/web.user.confirm-email/?userId=abc&key=none' => ['anonymous' => self::LOGIN, 'User' => self::LOGIN, 'Admin' => self::LOGIN],
+        '/web.user.cancel-email-change/?userId=abc&key=none' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        // signing out: whoever is not signed in is sent to the login too (a double click)
+        '/web.user.logout/' => ['anonymous' => self::LOGIN, 'User' => self::LOGIN, 'Admin' => self::LOGIN],
+
+        // an address that does not exist, an id that is not one
+        '/there-is-no-such-page/' => ['anonymous' => 404, 'User' => 404, 'Admin' => 404],
+        '/web.user.view/default/not-a-uuid' => ['anonymous' => 404, 'User' => 404, 'Admin' => 404],
+        '/web.user.view/default/00000000-0000-4000-8000-000000000000' => ['anonymous' => 404, 'User' => 404, 'Admin' => 404],
+        // no route matches a malformed id, so it is a 404 before any permission check
+        '/admin.user.edit/default/not-a-uuid' => ['anonymous' => 404, 'User' => 404, 'Admin' => 404],
+        '/admin.user.edit/default/00000000-0000-4000-8000-000000000000' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => 404],
+        '/admin.role.edit/default/999999999' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => 404],
+        '/admin.role.edit/default/abc' => ['anonymous' => 404, 'User' => 404, 'Admin' => 404],
+
+        // paging out of the range is the first / the last page, never an error
+        '/web.user.login-history/?page=0' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.login-history/?page=99999' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.login-history/?page=-3' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
+
+        // every language of the application renders the main pages
+        '/?locale=en' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        '/?locale=sk' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.login/?locale=en' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.login/?locale=sk' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.registration/?locale=en' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.registration/?locale=sk' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.edit/?locale=en' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.edit/?locale=sk' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
+        '/admin.user.list/?locale=en' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
+        '/admin.user.list/?locale=sk' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
     ];
 
     /**

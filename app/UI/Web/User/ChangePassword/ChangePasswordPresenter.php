@@ -8,7 +8,6 @@ use App\Core\SignedInUser;
 use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
-use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Enum\FlashType;

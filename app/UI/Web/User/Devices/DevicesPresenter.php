@@ -5,7 +5,6 @@ namespace App\UI\Web\User\Devices;
 use App\Core\Attribute\RequiresLogin;
 use App\Core\AutoLoginService;
 use App\Core\SignedInUser;
-use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\SignedInDevicesFacade;
 use Nette\Application\UI\Presenter;

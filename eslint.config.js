@@ -14,6 +14,7 @@ export default defineConfig([
         rules: {
             // the style of the project is 4 spaces (as in PHP), the Nette preset wants tabs
             '@stylistic/indent': ['error', 4],
+            '@stylistic/indent-binary-ops': ['error', 4],
             '@stylistic/no-tabs': 'error',
         },
     },

@@ -1,9 +1,9 @@
 /* Datagrid styles */
-@import "../node_modules/@fortawesome/fontawesome-free/css/all.css";
-@import '../node_modules/bootstrap/dist/css/bootstrap.css';
-@import 'vanillajs-datepicker/css/datepicker-bs5.css';
-@import "../node_modules/tom-select/dist/css/tom-select.css";
-@import '../vendor/ublaboo/datagrid/assets/css/datagrid.css';
+@import url("../node_modules/@fortawesome/fontawesome-free/css/all.css");
+@import url('../node_modules/bootstrap/dist/css/bootstrap.css');
+@import url('vanillajs-datepicker/css/datepicker-bs5.css');
+@import url("../node_modules/tom-select/dist/css/tom-select.css");
+@import url('../vendor/ublaboo/datagrid/assets/css/datagrid.css');
 
 /* App styles */
-@import 'styles.css';
+@import url('styles.css');

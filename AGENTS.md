@@ -35,7 +35,7 @@ docker compose exec web-project-web make cs-fix   # phpcbf
 # Build frontend (Vite, source in assets/, output www/assets - git-ignored)
 docker compose exec web-project-web npm run build
 
-# JavaScript lint (eslint.config.js, @nette/eslint-plugin, 4 spaces); part of `make lint`
+# JavaScript and CSS lint (eslint.config.js: @nette/eslint-plugin, 4 spaces; stylelint.config.js); part of `make lint`
 docker compose exec web-project-web npm run lint
 
 # Validate

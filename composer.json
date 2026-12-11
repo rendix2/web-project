@@ -72,7 +72,7 @@
     "contributte/qa": "^0.4",
     "dg/composer-frontline": "^0.2.0",
     "infection/codeception-adapter": "^0.4.7",
-    "infection/infection": "^0.35",
+    "infection/infection": "^0.35.15",
     "nette/phpstan-rules": "^1.0",
     "nette/tester": "^2.5",
     "nikic/php-parser": "^5.0",
@@ -116,6 +116,12 @@
   "minimum-stability": "stable",
   "prefer-stable": true,
   "config": {
+    "audit": {
+      "ignore": {
+        "PKSA-b567-hr8h-6y87": "predis: MONITOR parsing, the application never sends MONITOR; fixed only in predis 3, contributte/redis needs ^2.3",
+        "PKSA-f9j7-4qg7-xnh7": "predis: cluster / replication connections, we use one Redis server; fixed only in predis 3, contributte/redis needs ^2.3"
+      }
+    },
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true,
       "dg/composer-frontline": true,

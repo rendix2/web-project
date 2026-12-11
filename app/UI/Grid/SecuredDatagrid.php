@@ -6,11 +6,8 @@ use Contributte\Datagrid\Column\ActionCallback;
 use Contributte\Datagrid\Datagrid;
 use Contributte\Datagrid\DataSource\DoctrineDataSource;
 use Contributte\Datagrid\InlineEdit\InlineEdit;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Nette\Http\IResponse;
-use Ramsey\Uuid\Doctrine\UuidType;
-use Ramsey\Uuid\Uuid;
 
 /**
  * A datagrid whose row conditions (`allowRowsAction()`, `allowRowsInlineEdit()`) are enforced on the server. Every grid of the
@@ -33,15 +30,6 @@ use Ramsey\Uuid\Uuid;
  */
 class SecuredDatagrid extends Datagrid
 {
-    /**
-     * Ranges of the integer primary keys (DBAL type name => [min, max]).
-     */
-    private const array INTEGER_RANGES = [
-        Types::SMALLINT => [-32768, 32767],
-        Types::INTEGER => [-2147483648, 2147483647],
-        Types::BIGINT => [PHP_INT_MIN, PHP_INT_MAX],
-    ];
-
     /**
      * The filter of the address (`grid-filter[username]=x`) holds a value per filter. Every filter of the grids is a text or a select,
      * so an ARRAY as a value (`grid-filter[username][]=x`) is forged: the data source splits the text by spaces and failed with a
@@ -149,19 +137,7 @@ class SecuredDatagrid extends Datagrid
         [$entityManager, $entityClass] = $entity;
         $type = $entityManager->getClassMetadata($entityClass)->getTypeOfField($this->getPrimaryKey());
 
-        if ($type === UuidType::NAME) {
-            return Uuid::isValid($id);
-        }
-
-        if ($type === null || !isset(self::INTEGER_RANGES[$type])) {
-            return true; // a string key etc.: any value is a valid query parameter
-        }
-
-        [$min, $max] = self::INTEGER_RANGES[$type];
-
-        // digits only (an optional minus, no leading zeros, no "+", no spaces) and within the range: "abc", "", "1.5" and a number
-        // beyond PHP_INT_MAX (cast to PHP_INT_MAX) do not survive the round trip
-        return (string) (int) $id === $id && (int) $id >= $min && (int) $id <= $max;
+        return new RowIdValidator()->isValid($type, $id);
     }
 
     /**

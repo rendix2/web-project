@@ -10,7 +10,7 @@ use Tests\Support\FunctionalTester;
 /**
  * Nothing outside www/ can be downloaded over HTTP: the configuration (database and mail passwords), the source, the logs
  * (they hold e-mails and stack traces with arguments), the temp files, vendor, git. The document root is www/
- * (DOCUMENTROOT in docker-compose.yml, .docker/web/prod.Dockerfile): with a wrong one every file of the project is a URL.
+ * (.docker/web/*Dockerfile): with a wrong one every file of the project is a URL.
  * Lesson of the alfred leak of 2026-11-11 (config/*.neon could be downloaded from the root of the web). Same test in alfred
  * and family-tree.
  */
@@ -77,6 +77,9 @@ class PrivateFilesAreNotServedCest
             '/tests/_bootstrap.php',
             '/www/../config/common.neon',
             '/%2e%2e/config/common.neon',
+            // a project as the web root: the .htaccess let `sys/` through to any file, and www/ was a part of the address
+            '/vendor/autoload.php/sys/',
+            '/www/index.php',
         ];
 
         return array_map(static fn (string $path) : array => ['path' => $path], $paths);

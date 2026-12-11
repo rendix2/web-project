@@ -67,6 +67,10 @@ RUN touch /.docker-production-build
 RUN a2enmod rewrite \
     && echo "ServerName web-project-web" >> /etc/apache2/apache2.conf
 
+# the web root is www/: nothing else of the project has a URL (tests/Unit/DocumentRootIsWwwCest)
+RUN sed -i 's|DocumentRoot /var/www/html$|DocumentRoot /var/www/html/www|' /etc/apache2/sites-available/000-default.conf \
+    && grep -q 'DocumentRoot /var/www/html/www$' /etc/apache2/sites-available/000-default.conf
+
 COPY .docker/web/config/php.ini /usr/local/etc/php/
 
 # no version of Apache in the headers and on its error pages

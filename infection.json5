@@ -30,6 +30,8 @@
     // The tests share one database (a limit per IP, counting rows): never run the mutants side by side.
     "threads": 1,
     "timeout": 120, // per mutant, seconds
+    // a mutant that runs out of time counts as escaped (checked by hand 2026-12-11: the ones the application tests did not kill all survived)
+    "timeoutsAsEscaped": true,
     "minMsi": 0,
     "minCoveredMsi": 0,
     "mutators": {

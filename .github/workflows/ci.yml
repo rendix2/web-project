@@ -110,6 +110,10 @@ jobs:
       - name: PHPStan
         run: php vendor/bin/phpstan analyse --no-progress
 
+      # the layers (deptrac.yaml): the model never depends on the UI
+      - name: Layers (Deptrac)
+        run: php vendor/bin/deptrac analyse --no-progress
+
   frontend:
     name: Front-end (install, audit, lint, build)
     runs-on: ubuntu-latest

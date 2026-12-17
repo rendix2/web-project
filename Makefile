@@ -121,6 +121,10 @@ phpstan: git
 	$(PHP) vendor/bin/codecept build
 	$(PHP) vendor/bin/phpstan analyse -vvv
 
+# the layers of app/ (deptrac.yaml): the model (Entity, Facade, Service...) never depends on the UI
+deptrac:
+	$(PHP) vendor/bin/deptrac analyse --no-progress
+
 # coding standard: ruleset.xml (contributte/qa adjusted; the same file in alfred, web-project and family-tree)
 qa:
 	$(COMPOSER) qa

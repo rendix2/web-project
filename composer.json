@@ -71,6 +71,7 @@
     "codeception/module-webdriver": "^4.0",
     "contributte/codeception": "^1.6",
     "contributte/qa": "^0.4",
+    "deptrac/deptrac": "^4.7",
     "dg/composer-frontline": "^0.2.0",
     "infection/codeception-adapter": "^0.4.7",
     "infection/infection": "^0.35.15",
@@ -92,6 +93,7 @@
   },
   "conflict": {
     "contributte/codeception": "1.6.1",
+    "guzzlehttp/guzzle": "<7.19.1 || >=8.0.0 <8.8.1",
     "latte/latte": ">=3.1.8"
   },
   "autoload": {

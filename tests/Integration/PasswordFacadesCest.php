@@ -4,7 +4,6 @@ namespace Tests\Integration;
 
 use App\Core\AutoLoginTokenService;
 use App\Model\Entity\UserAutoLoginEntity;
-use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;

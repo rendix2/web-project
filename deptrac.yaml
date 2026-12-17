@@ -1,0 +1,66 @@
+deptrac:
+  paths:
+    - ./app
+  exclude_files:
+    - '#.*/PHPStan/.*#'
+  layers:
+    - name: Entity
+      collectors:
+        - { type: directory, value: app/Model/Entity/.* }
+    - name: Enum
+      collectors:
+        - { type: directory, value: app/Model/Enum/.* }
+    - name: Repository
+      collectors:
+        - { type: directory, value: app/Model/Repository/.* }
+    - name: Facade
+      collectors:
+        - { type: directory, value: app/Model/Facade/.* }
+    - name: Service
+      collectors:
+        - { type: directory, value: app/Service/.* }
+    - name: Core
+      collectors:
+        - { type: directory, value: app/Core/.* }
+    - name: Database
+      collectors:
+        - { type: directory, value: app/Database/.* }
+    - name: Forms
+      collectors:
+        - { type: directory, value: app/Forms/.* }
+    - name: Latte
+      collectors:
+        - { type: directory, value: app/Latte/.* }
+    # the value objects of the forms live next to their presenter (`XValues`); a facade and a mapper take them by design
+    - name: FormValues
+      collectors:
+        - { type: classNameRegex, value: '#^App\\UI\\.*Values$#' }
+    - name: UI
+      collectors:
+        - type: bool
+          must:
+            - { type: directory, value: app/UI/.* }
+          must_not:
+            - { type: classNameRegex, value: '#^App\\UI\\.*Values$#' }
+    - name: Console
+      collectors:
+        - { type: directory, value: app/ConsoleModule/.* }
+    - name: DI
+      collectors:
+        - { type: directory, value: app/DI/.* }
+  # What a layer may use. The direction: the model (Entity, Enum, Repository, Database, Service, Facade) never knows the UI
+  # (presenters, grids, templates); the UI uses everything. DI wires everything.
+  ruleset:
+    Enum: []
+    Entity: [Enum, Database, Repository]
+    Repository: [Entity, Enum]
+    Database: [Entity, Enum]
+    Service: [Entity, Enum, Database, Core]
+    Core: [Entity, Enum, Database, Service]
+    Facade: [Entity, Enum, Database, Service, Core, Forms, FormValues]
+    Forms: [Entity, Enum, Database, Service, FormValues]
+    Latte: [Service, Entity, Enum]
+    Console: [Facade, Service, Entity, Enum, Database]
+    FormValues: [Entity, Enum, Forms]
+    UI: [Entity, Enum, Database, Repository, Service, Core, Facade, Forms, FormValues]
+    DI: [Entity, Enum, Database, Repository, Service, Core, Facade, Forms, FormValues, Latte, UI, Console]

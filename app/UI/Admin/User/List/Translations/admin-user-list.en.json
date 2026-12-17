@@ -9,27 +9,27 @@
   "fullName.name" : "Full name",
   "fullName.search": "Search by full name",
 
-  "userName.name" : "User name",
-  "userName.search": "Search by user name",
-  "form.fullName.noSpace": "FullName must contain a space",
+  "userName.name" : "Username",
+  "userName.search": "Search by username",
+  "form.fullName.noSpace": "The full name must contain a space",
 
-  "email.name" : "Email",
-  "email.search": "Search by Email",
+  "email.name" : "E-mail",
+  "email.search": "Search by e-mail",
 
   "isActive.name" : "Active",
 
   "edit.name": "Detail",
-  "edit.title": "Detail User",
+  "edit.title": "User detail",
   "edit.success": "User %username% was edited",
 
   "edit.inline.name": "Inline edit",
-  "edit.inline.title": "Inline edit User",
+  "edit.inline.title": "Inline edit user",
 
   "delete.name": "Delete",
-  "delete.title": "Delete User",
+  "delete.title": "Delete user",
   "delete.confirm": "Are you sure you want to delete user %username%?",
   "delete.success": "User %username% was deleted",
 
-  "add-user": "Add User"
+  "add-user": "Add user"
 
 }

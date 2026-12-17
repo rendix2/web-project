@@ -7,29 +7,29 @@
   "id.search": "Hledat podle ID",
 
   "fullName.name" : "Celé jméno",
-  "fullName.search": "Hledat podle Celého jména",
+  "fullName.search": "Hledat podle celého jména",
   "form.fullName.noSpace": "V celém jméně musí být mezera",
 
   "userName.name" : "Uživatelské jméno",
-  "userName.search": "Hledat podle Uživatelského jména",
+  "userName.search": "Hledat podle uživatelského jména",
 
-  "email.name" : "Email",
-  "email.search": "Hledat podle Emailu",
+  "email.name" : "E-mail",
+  "email.search": "Hledat podle e-mailu",
 
   "isActive.name" : "Aktivní",
 
   "edit.name": "Detail",
-  "edit.title": "Detail Uživatele",
-  "edit.success": "Uživatel %username% byl editován",
+  "edit.title": "Detail uživatele",
+  "edit.success": "Uživatel %username% byl upraven",
 
   "edit.inline.name": "Inline editovat",
-  "edit.inline.title": "Inline editovat Uživatele",
+  "edit.inline.title": "Inline editovat uživatele",
 
   "delete.name": "Smazat",
-  "delete.title": "Smazat Uživatele",
+  "delete.title": "Smazat uživatele",
   "delete.confirm": "Opravdu chcete smazat uživatele %username%?",
   "delete.success": "Uživatel %username% byl smazán",
 
-  "add-user": "Přidat Uživatele"
+  "add-user": "Přidat uživatele"
 
 }

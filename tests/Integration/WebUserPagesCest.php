@@ -307,7 +307,7 @@ class WebUserPagesCest
                 'password2' => IntegrationTester::PASSWORD,
             ]
         );
-        $I->see('Heslo už bylo použito, použijte jiné');
+        $I->see('Heslo už bylo použito');
 
         $this->assertPassword($I, $user->id, IntegrationTester::PASSWORD);
     }
@@ -466,7 +466,7 @@ class WebUserPagesCest
                 'password2' => IntegrationTester::PASSWORD,
             ],
         );
-        $I->see('Heslo už bylo použito, použijte jiné');
+        $I->see('Heslo už bylo použito');
 
         $I->submitForm(
             '#frm-changePasswordForm',

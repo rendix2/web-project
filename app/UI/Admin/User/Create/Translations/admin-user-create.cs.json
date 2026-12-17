@@ -1,7 +1,7 @@
 {
-  "header": "Vytvoření Uživatele",
-  "title": "Vytvoření Uživatele",
+  "header": "Vytvoření uživatele",
+  "title": "Vytvoření uživatele",
 
-  "form.submit.label": "Vytvořit Uživatele",
+  "form.submit.label": "Vytvořit uživatele",
   "form.submit.success": "Uživatel %username% úspěšně vytvořen"
 }

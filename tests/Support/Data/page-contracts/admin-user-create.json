@@ -1,11 +1,11 @@
 {
-    "title": "Vytvoření Uživatele",
+    "title": "Vytvoření uživatele",
     "headings": [
-        "Vytvoření Uživatele"
+        "Vytvoření uživatele"
     ],
     "breadcrumb": [
         "Uživatelé",
-        "Vytvoření Uživatele"
+        "Vytvoření uživatele"
     ],
     "navigation": [
         "Uživatelé",
@@ -63,19 +63,19 @@
                 "Jméno",
                 "Příjmení",
                 "Uživatelské jméno",
-                "Email",
+                "E-mail",
                 "Heslo",
                 "Heslo pro kontrolu",
                 "Aktivní",
                 "Aktivní"
             ],
             "submit": [
-                "Vytvořit Uživatele"
+                "Vytvořit uživatele"
             ]
         }
     ],
     "buttons": [
-        "Vytvořit Uživatele"
+        "Vytvořit uživatele"
     ],
     "grids": []
 }

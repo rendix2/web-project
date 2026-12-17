@@ -20,5 +20,5 @@
   "delete.confirm": "Are you sure you want to delete role %name%?",
   "delete.success": "Role %name% was deleted",
 
-  "add-role": "Add Role"
+  "add-role": "Add role"
 }

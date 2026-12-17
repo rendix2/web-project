@@ -1,17 +1,17 @@
 {
-    "title": "Editace Uživatele TestName TestSurname",
+    "title": "Editace uživatele TestName TestSurname",
     "headings": [
         "TestName TestSurname",
         "Změna e-mailu",
         "Nové heslo",
         "Role",
-        "Emaily",
+        "E-maily",
         "Historie hesel",
         "Historie přihlášení"
     ],
     "breadcrumb": [
         "Uživatelé",
-        "Editace Uživatele TestName TestSurname"
+        "Editace uživatele TestName TestSurname"
     ],
     "navigation": [
         "Uživatelé",

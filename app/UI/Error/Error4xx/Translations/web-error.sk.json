@@ -2,7 +2,7 @@
   "code": "Chyba",
   "home": "Späť na úvod",
   "403.title": "Prístup odmietnutý",
-  "403.text": "Na túto stránku nemáte oprávnenie. Ak ho mať máte, obráťte sa na správcu.",
+  "403.text": "Na túto stránku nemáte oprávnenie. Ak by vám mal byť prístup umožnený, obráťte sa na správcu.",
   "404.title": "Stránka nenájdená",
   "404.text": "Požadovaná stránka neexistuje. Skontrolujte adresu, prípadne začnite z úvodnej stránky.",
   "405.title": "Nepovolená požiadavka",

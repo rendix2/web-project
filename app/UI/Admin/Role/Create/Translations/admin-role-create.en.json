@@ -2,6 +2,6 @@
   "header": "Role creation",
   "title": "Role creation",
 
-  "form.submit.label": "Create Role",
+  "form.submit.label": "Create role",
   "form.submit.success": "Role %name% successfully created"
 }

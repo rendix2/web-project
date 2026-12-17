@@ -1,14 +1,14 @@
 {
-  "title": "Editace Uživatele",
+  "title": "Editace uživatele",
 
   "form.username.label": "Uživatelské jméno",
   "form.username.required": "Uživatelské jméno je povinné",
   "form.username.exists": "Uživatelské jméno %username% už existuje",
 
-  "form.email.label": "Email",
-  "form.email.required": "Email je povinný",
-  "form.email.exists": "Email %email% už existuje",
-  "form.email.invalidFormat": "Nesprávný formát emailu",
+  "form.email.label": "E-mail",
+  "form.email.required": "E-mail je povinný",
+  "form.email.exists": "E-mail %email% už existuje",
+  "form.email.invalidFormat": "Nesprávný formát e-mailu",
 
   "form.password.label": "Heslo",
   "form.password.required": "Heslo je povinné",
@@ -39,7 +39,7 @@
   "form.submit.success": "Uživatel %username% byl uložen",
 
   "role.header": "Role",
-  "email.header": "Emaily",
+  "email.header": "E-maily",
 
   "emailGrid.createdAt": "Vytvořeno",
 

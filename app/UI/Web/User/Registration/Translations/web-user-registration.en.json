@@ -2,7 +2,7 @@
   "form.header": "Registration",
 
   "form.submit.label": "Register",
-  "form.submit.success": "User successfully created",
+  "form.submit.success": "User %username% successfully created",
 
   "mail.subject": "Registration",
 

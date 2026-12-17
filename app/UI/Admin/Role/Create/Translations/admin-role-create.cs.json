@@ -1,7 +1,7 @@
 {
-  "header": "Vytvoření Role",
-  "title": "Vytvoření Role",
+  "header": "Vytvoření role",
+  "title": "Vytvoření role",
 
-  "form.submit.label": "Vytvořit Role",
+  "form.submit.label": "Vytvořit roli",
   "form.submit.success": "Role %name% úspěšně vytvořena"
 }

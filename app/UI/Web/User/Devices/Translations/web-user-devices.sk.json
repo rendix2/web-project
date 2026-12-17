@@ -1,6 +1,6 @@
 {
   "header": "Prihlásené zariadenia",
-  "explanation": "Zariadenia, na ktorých ste zvolili „zostať prihlásený“. Prihlásenia bez tejto voľby tu nie sú a skončia samy. Odhlásené zariadenie bude odhlásené pri svojej ďalšej akcii.",
+  "explanation": "Zariadenia, na ktorých ste zvolili „zostať prihlásený“. Prihlásenia bez tejto voľby tu nie sú a skončia samy. Zariadenie, ktoré odhlásite, skončí pri svojej ďalšej akcii.",
   "none": "Žiadne zariadenie nezostáva prihlásené.",
   "browser": "Prehliadač",
   "address": "IP adresa",

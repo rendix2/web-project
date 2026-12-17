@@ -10,11 +10,11 @@
 
   "form.submit.name": "Prihlásiť sa",
   "form.submit.success": "Úspešne prihlásený",
-  "form.submit.autoLoginError": "Prihlásenie prebehlo, ale voľbu \"zostať prihlásený\" sa nepodarilo uložiť.",
+  "form.submit.autoLoginError": "Prihlásenie prebehlo, ale voľbu „zostať prihlásený“ sa nepodarilo uložiť.",
 
   "alreadyLoggedIn": "Už ste prihlásený.",
 
-  "no_account_yet": "Ešte nemáš účet?",
+  "no_account_yet": "Ešte nemáte účet?",
   "registration": "Registrácia",
   "login": "Prihlásenie",
   "error.ipBlocked": "Z tejto IP adresy je príliš veľa pokusov. Skúste to prosím neskôr.",

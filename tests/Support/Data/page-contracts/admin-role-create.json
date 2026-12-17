@@ -1,11 +1,11 @@
 {
-    "title": "Vytvoření Role",
+    "title": "Vytvoření role",
     "headings": [
-        "Vytvoření Role"
+        "Vytvoření role"
     ],
     "breadcrumb": [
         "Role",
-        "Vytvoření Role"
+        "Vytvoření role"
     ],
     "navigation": [
         "Uživatelé",
@@ -27,12 +27,12 @@
                 "Role"
             ],
             "submit": [
-                "Vytvořit Role"
+                "Vytvořit roli"
             ]
         }
     ],
     "buttons": [
-        "Vytvořit Role"
+        "Vytvořit roli"
     ],
     "grids": []
 }

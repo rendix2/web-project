@@ -1,31 +1,31 @@
 {
-  "title": "User edit",
+  "title": "Edit user",
 
   "form.username.label": "Username",
   "form.username.required": "Username is required",
-  "form.username.exists": "Username already exists",
+  "form.username.exists": "Username %username% already exists",
 
-  "form.email.label": "Email",
-  "form.email.required": "Email is required",
-  "form.email.exists": "Email already exists",
-  "form.email.invalidFormat": "Invalid format of email",
+  "form.email.label": "E-mail",
+  "form.email.required": "E-mail is required",
+  "form.email.exists": "E-mail %email% already exists",
+  "form.email.invalidFormat": "Invalid e-mail format",
 
   "form.password.label": "Password",
   "form.password.required": "Password is required",
-  "form.password.ruleMinLength": "Password must be at least %d chars long",
-  "form.password.ruleAtLeastNumber": "Password must contain number",
-  "form.password.ruleNotStartNumber": "Password must not start with number",
-  "form.password.ruleNotFinishNumber": "Password must not finish with number",
-  "form.password.ruleAtLeastLowerChar": "Password must contain lower char",
-  "form.password.ruleAtLeastUpperChar": "Password must contain upper char",
-  "form.password.ruleNotStartUpperChar": "Password must not start with upper char",
-  "form.password.ruleNotFinishUpperChar": "Password must not finish with upper char",
+  "form.password.ruleMinLength": "Password must be at least %d characters long",
+  "form.password.ruleAtLeastNumber": "Password must contain a digit",
+  "form.password.ruleNotStartNumber": "Password must not start with a digit",
+  "form.password.ruleNotFinishNumber": "Password must not end with a digit",
+  "form.password.ruleAtLeastLowerChar": "Password must contain a lowercase letter",
+  "form.password.ruleAtLeastUpperChar": "Password must contain an uppercase letter",
+  "form.password.ruleNotStartUpperChar": "Password must not start with an uppercase letter",
+  "form.password.ruleNotFinishUpperChar": "Password must not end with an uppercase letter",
   "form.password.alreadyUsed": "Password was already used, please use another one",
 
-  "form.password2.label": "Password for check",
-  "form.password2.required": "Password for check is required",
-  "form.password2.ruleMinLength": "Password for check must be at least %d chars long",
-  "form.password2.ruleEqual": "Password for check must be same as Password",
+  "form.password2.label": "Password confirmation",
+  "form.password2.required": "Password confirmation is required",
+  "form.password2.ruleMinLength": "Password confirmation must be at least %d characters long",
+  "form.password2.ruleEqual": "Password confirmation must match the password",
 
   "form.name.label": "Name",
   "form.name.required": "Name is required.",
@@ -39,7 +39,7 @@
   "form.submit.success": "User %username% successfully saved",
 
   "role.header": "Role",
-  "email.header": "Emails",
+  "email.header": "E-mails",
 
   "emailGrid.createdAt": "Created",
 
@@ -48,11 +48,11 @@
   "passwordHistoryGrid.id": "ID",
   "passwordHistoryGrid.createdAt": "Created",
 
-  "roleGrid.addRole": "Add Role",
-  "roleGrid.removeRole": "Remove Role",
+  "roleGrid.addRole": "Add role",
+  "roleGrid.removeRole": "Remove role",
   "roleGrid.role.id": "ID",
   "roleGrid.role.name": "Role",
-  "roleGrid.role.search": "Search by Role name",
+  "roleGrid.role.search": "Search by role name",
   "roleGrid.role.added": "Role was added",
   "roleGrid.role.removed": "Role was removed",
 

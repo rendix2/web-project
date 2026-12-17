@@ -13,7 +13,7 @@
     ],
     "forms": [],
     "buttons": [
-        "Přidat Uživatele"
+        "Přidat uživatele"
     ],
     "grids": {
         "grid": {
@@ -26,7 +26,7 @@
             "headers": [
                 "Celé jméno Skrýt sloupec",
                 "Uživatelské jméno Skrýt sloupec",
-                "Email Skrýt sloupec",
+                "E-mail Skrýt sloupec",
                 "Aktivní Skrýt sloupec",
                 "Akce"
             ],
@@ -49,9 +49,9 @@
                 "all"
             ],
             "rowActions": [
-                "Detail Uživatele",
-                "Smazat Uživatele",
-                "Inline editovat Uživatele"
+                "Detail uživatele",
+                "Smazat uživatele",
+                "Inline editovat uživatele"
             ],
             "hasSummary": false
         }

@@ -1,7 +1,7 @@
 {
-    "title": "Změna emailu",
+    "title": "Změna e-mailu",
     "headings": [
-        "Změna emailu",
+        "Změna e-mailu",
         "Historie e-mailů"
     ],
     "breadcrumb": [],
@@ -39,10 +39,10 @@
             ],
             "labels": [
                 "Současné heslo",
-                "Email"
+                "E-mail"
             ],
             "submit": [
-                "Změnit email"
+                "Změnit e-mail"
             ]
         }
     ],
@@ -50,7 +50,7 @@
         "CS",
         "EN",
         "SK",
-        "Změnit email"
+        "Změnit e-mail"
     ],
     "grids": []
 }

@@ -23,6 +23,7 @@ latte:
     debugger: true
     strictParsing: yes
     strictTypes: true
+    scopedLoopVariables: true
     locale: cs_CZ # until the language of the page is known (App\UI\TemplateVariablesService)
     extensions:
         - App\Latte\AppExtension

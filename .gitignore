@@ -31,3 +31,4 @@ temp
 # tests
 tests/_output
 tests/Support/_generated
+.deptrac.cache

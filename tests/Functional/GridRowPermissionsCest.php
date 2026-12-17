@@ -3,7 +3,10 @@
 namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
+use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Entity\UserLoginAttemptEntity;
+use App\Model\Enum\MailType;
 use Codeception\Attribute\Group;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
@@ -46,6 +49,39 @@ class GridRowPermissionsCest
 
         $I->dontSeeInSource('id="tracy-bs"');
         $I->assertFalse($this->userExists($I, (string) $other->uuid), 'The hand made delete request does not work at all (the test request is wrong).');
+    }
+
+    /**
+     * Regression: the grid only removed the user, so the sent mails and the attempts that name him by e-mail or username stayed
+     * (the deletion of the own account, `AccountDeletionFacade`, always cleaned them).
+     */
+    public function anAdminDeletesWhatOnlyNamesTheUserToo(FunctionalTester $I) : void
+    {
+        $other = $this->createUser($I);
+        $em = $this->em($I);
+
+        $mail = new MailEntity(new DateTimeImmutable());
+        $mail->emailTo = $other->email;
+        $mail->subject = 'Hello';
+        $mail->type = MailType::Registration;
+        $em->persist($mail);
+
+        $attempt = new UserLoginAttemptEntity(new DateTimeImmutable());
+        $attempt->username = $other->username;
+        $attempt->ipAddress = '203.0.113.7';
+        $em->persist($attempt);
+        $em->flush();
+        $mailId = $mail->id;
+        $attemptId = $attempt->id;
+        $I->trackCreatedEntity(MailEntity::class, $mailId);
+        $I->trackCreatedEntity(UserLoginAttemptEntity::class, $attemptId);
+
+        $I->amOnPage($this->deleteUrl('delete', (string) $other->uuid));
+
+        $I->dontSeeInSource('id="tracy-bs"');
+        $em->clear();
+        $I->assertNull($em->getRepository(MailEntity::class)->find($mailId), 'The mail sent to the deleted user stayed.');
+        $I->assertNull($em->getRepository(UserLoginAttemptEntity::class)->find($attemptId), 'The login attempts of the deleted user stayed.');
     }
 
     public function anUnknownOrLinkActionIsNotFound(FunctionalTester $I) : void

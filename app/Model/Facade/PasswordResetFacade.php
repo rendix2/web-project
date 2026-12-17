@@ -13,6 +13,7 @@ use App\Service\LinkTokenService;
 use App\Service\PasswordChangedMailService;
 use App\Service\PendingRequestsService;
 use App\Service\RecordIdService;
+use App\Service\UserLoginAttemptCheckService;
 use App\Service\UserPasswordService;
 use Doctrine\DBAL\Exception as DbalException;
 use Psr\Clock\ClockInterface;
@@ -35,6 +36,7 @@ class PasswordResetFacade
         private readonly ClockInterface $clock,
         private readonly ExpiryRule $expiry,
         private readonly LinkStateRule $linkStates,
+        private readonly UserLoginAttemptCheckService $loginAttempts,
     )
     {
     }
@@ -77,7 +79,7 @@ class PasswordResetFacade
     }
 
     /**
-     * The new password; the waiting links and every "stay logged in" token of the user are gone.
+     * The new password; the waiting links, every "stay logged in" token and the failed logins of the user are gone.
      *
      * @throws DbalException
      */
@@ -89,6 +91,8 @@ class PasswordResetFacade
                     $this->passwords->apply($user, $plain);
                     $this->tokens->revokeAll($user);
                     $this->pendingRequests->revoke($user);
+                    // the failed logins that made him ask for the reset must not block the new password (only his username, never the IP)
+                    $this->loginAttempts->clearAttempts($user->username);
                 }
             );
 

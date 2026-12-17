@@ -4,6 +4,8 @@ namespace Tests\Integration;
 
 use App\Core\AutoLoginTokenService;
 use App\Model\Entity\UserAutoLoginEntity;
+use App\Model\Entity\UserEntity;
+use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\LinkState;
@@ -60,6 +62,39 @@ class PasswordFacadesCest
 
         $I->assertSame(LinkState::Expired, $facade->inspect((string) $user->id, 'key-' . $user->id));
         $I->assertSame(0, $I->em()->getRepository(UserPasswordRequestEntity::class)->count(['user' => $user->id]), 'An expired link kept its request.');
+    }
+
+    /**
+     * Regression: after the forgotten password was reset the user was still blocked by the failed attempts (5 / 15 min) that made
+     * him ask for the reset, and could not sign in with the new password. Only the attempts of that username go, never those of
+     * the others (or of the IP).
+     */
+    public function aResetClearsTheFailedLoginsOfThatUsernameOnly(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('pwresetattempts');
+        $other = $I->createUser('pwresetother');
+
+        foreach ([strtoupper($user->username), $user->username, $other->username] as $username) {
+            $attempt = new UserLoginAttemptEntity(new DateTimeImmutable());
+            $attempt->username = $username;
+            $attempt->ipAddress = '203.0.113.9';
+            $I->em()->persist($attempt);
+        }
+
+        $I->em()->flush();
+
+        $I->grabService(PasswordResetFacade::class)->reset($user, self::NEW_PASSWORD);
+
+        $I->em()->clear();
+        $repository = $I->em()->getRepository(UserLoginAttemptEntity::class);
+        $I->assertSame(0, $repository->count(['username' => $user->username]) + $repository->count(['username' => strtoupper($user->username)]));
+        $I->assertSame(1, $repository->count(['username' => $other->username]), 'The attempts of another username must stay.');
+
+        foreach ($repository->findBy(['username' => $other->username]) as $attempt) {
+            $I->em()->remove($attempt);
+        }
+
+        $I->em()->flush();
     }
 
     public function aResetSetsThePasswordAndForgetsTheRequestsAndTokens(IntegrationTester $I) : void

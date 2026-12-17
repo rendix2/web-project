@@ -244,6 +244,9 @@ coverage-ci: test-database
 
 # mutation testing of the security core (infection.json5): slow (every mutant runs the tests), run it by hand or at night.
 # FILTER limits it to files by a path regex, e.g. `make infection FILTER=LinkTokenService`
+# One part (the same on a stronger machine): `make infection PART=app/Service THREADS=4`; PART is a path below app/ (a folder or a file), THREADS the
+# parallel mutants (the tests share one database: more than 1 only on a machine where that is safe); the log of a part is copied to
+# tests/_output/infection-<part>.log (the plain log is overwritten by every run)
 # Two workarounds, both explained in AGENTS.md "Mutation testing (Infection)":
 # - the JIT is off for the whole run (tests/infection-ini/jit-off.ini): pcov + JIT write a warning to stderr and Infection stops the tests on it
 # - the coverage is made here, not by Infection, and every test in its junit.xml gets the time of its whole class (bin/infection-junit.php): Infection allows a mutant
@@ -255,7 +258,8 @@ infection: test-build test-database
 	rm -rf $(INFECTION_COVERAGE)
 	umask 000 && $(INFECTION_PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Mutation,Regression,Security,Negative --skip-group=jit-settings --skip-group=serial --no-colors --coverage-phpunit coverage-xml --xml junit.xml -o "paths: output: $(CURDIR)/$(INFECTION_COVERAGE)" -o "coverage: enabled: true" -o "coverage: include: [app/*]" --disable-coverage-php > /dev/null
 	php bin/infection-junit.php $(INFECTION_COVERAGE)/junit.xml
-	umask 000 && $(INFECTION_PHP) vendor/bin/infection --coverage=$(INFECTION_COVERAGE) --skip-initial-tests --show-mutations --only-covering-test-cases $(FILTER)
+	umask 000 && $(INFECTION_PHP) vendor/bin/infection --coverage=$(INFECTION_COVERAGE) --skip-initial-tests --show-mutations --only-covering-test-cases --threads=$(or $(THREADS),1) $(if $(PART),--filter=$(PART),) $(FILTER)
+	@if [ -n "$(PART)" ]; then cp temp/infection/infection.log "tests/_output/infection-$$(echo $(PART) | tr '/' '-').log"; fi
 
 # Only the lines changed since BASE (a commit / branch, default origin/main): used by .github/workflows/mutant.yml on every push.
 # Fails when a mutant of a changed line escapes (--min-msi=100); a change outside the source of infection.json5 has nothing to mutate.

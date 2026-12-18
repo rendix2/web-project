@@ -243,3 +243,13 @@ infection: test-build
 	umask 000 && $(INFECTION_PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Mutation,Regression,Security,Negative --skip-group=jit-settings --skip-group=serial --no-colors --coverage-phpunit coverage-xml --xml junit.xml -o "paths: output: $(CURDIR)/$(INFECTION_COVERAGE)" -o "coverage: enabled: true" -o "coverage: include: [app/*]" --disable-coverage-php > /dev/null
 	php bin/infection-junit.php $(INFECTION_COVERAGE)/junit.xml
 	umask 000 && $(INFECTION_PHP) vendor/bin/infection --coverage=$(INFECTION_COVERAGE) --skip-initial-tests --show-mutations --only-covering-test-cases $(FILTER)
+
+# Only the lines changed since BASE (a commit / branch, default origin/main): used by .github/workflows/mutant.yml on every push.
+# Fails when a mutant of a changed line escapes (--min-msi=100); a change outside the source of infection.json5 has nothing to mutate.
+BASE ?= origin/main
+infection-diff: test-build
+	rm -rf $(INFECTION_COVERAGE)
+	umask 000 && $(INFECTION_PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Mutation,Regression,Security,Negative --skip-group=jit-settings --skip-group=serial --no-colors --coverage-phpunit coverage-xml --xml junit.xml -o "paths: output: $(CURDIR)/$(INFECTION_COVERAGE)" -o "coverage: enabled: true" -o "coverage: include: [app/*]" --disable-coverage-php > /dev/null
+	php bin/infection-junit.php $(INFECTION_COVERAGE)/junit.xml
+	git config --global --add safe.directory $(CURDIR)
+	umask 000 && $(INFECTION_PHP) vendor/bin/infection --coverage=$(INFECTION_COVERAGE) --skip-initial-tests --show-mutations --only-covering-test-cases --git-diff-lines --git-diff-base=$(BASE) --min-msi=100 --min-covered-msi=100

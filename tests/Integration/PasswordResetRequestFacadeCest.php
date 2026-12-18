@@ -84,6 +84,8 @@ class PasswordResetRequestFacadeCest
         $I->assertCount(1, $logged);
         $I->assertSame(MailType::PasswordReset, $logged[0]->type);
         $I->assertSame($I->mailSubject($mail), $logged[0]->subject);
+        // the recipient is "name surname <address>" (createUser: In Process)
+        $I->assertSame('In Process <' . $user->email . '>', $I->mailHeader($mail, 'To'));
     }
 
     public function aNewRequestEndsTheOldLink(IntegrationTester $I) : void
@@ -94,17 +96,28 @@ class PasswordResetRequestFacadeCest
 
         $facade->request($user->email, $this->ip());
         $first = $I->grabService(LinkTokenService::class)->hash($I->mailSecret($I->sentMail($user->email)));
-        $I->em()->clear();
+        // the loaded collection of the account (the entity manager is NOT cleared): the rows the facade deleted must leave it too
+        $I->assertCount(1, $user->passwordRequests);
 
         $facade->request($user->email, $this->ip());
         $second = $I->grabService(LinkTokenService::class)->hash($I->mailSecret($I->sentMail($user->email)));
 
+        $I->assertNotSame($first, $second);
+        $I->assertSame(
+            [$second],
+            array_map(
+                static fn (UserPasswordRequestEntity $request) : string => $request->forgetKeyHash,
+                $user->passwordRequests->toArray(),
+            ),
+            'The collection of the account still holds the deleted request.',
+        );
+
+        $I->em()->clear();
         $hashes = array_map(
             static fn (UserPasswordRequestEntity $request) : string => $request->forgetKeyHash,
             $I->em()->getRepository(UserPasswordRequestEntity::class)->findBy(['user' => $user->id]),
         );
 
-        $I->assertNotSame($first, $second);
         $I->assertSame([$second], $hashes, 'The old link was not ended by the new request.');
     }
 

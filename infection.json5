@@ -57,8 +57,13 @@
         },
         // `$mail->setSubject($subject)` removed: Nette\Mail\Message takes the subject from the <title> of the HTML body when none is set, and
         // the layout of the mails prints the same translated text there, so the mail is the same.
+        // `$this->em->persist($entity)` removed where the entity was loaded by the entity manager itself (AdminRoleRenameFacade::rename, the
+        // account in PasswordResetRequestFacade::request, line 76): it is managed already, the flush at the end of the transaction saves its
+        // changes and cascades the persist to the new children (`cascade: ['persist']`), so the call changes nothing.
         "MethodCallRemoval": {
             "ignore": [
+                "App\\Model\\Facade\\AdminRoleRenameFacade::rename",
+                "App\\Model\\Facade\\PasswordResetRequestFacade::request::76",
                 "App\\Service\\RegistrationMailService::send",
                 "App\\Service\\UserEmailChangeService::send"
             ]

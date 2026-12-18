@@ -120,8 +120,9 @@ class UserEmailChangeServiceCest
         $translator = $I->grabService(Translator::class);
         $I->assertSame($translator->translate('web-user-changeEmail.mail.changed.subject'), $I->mailSubject($told));
         $I->assertSame('In Process <' . $old . '>', $I->mailHeader($told, 'To'));
-        $I->assertStringContainsString($user->username, $told, 'The mail does not name the account.');
-        $I->assertStringContainsString($new, $told, 'The mail does not name the new address.');
+        // the user name is also the local part of the address in the To header: only the body of the template proves it was passed
+        $I->assertStringContainsString('<strong>' . $user->username . '</strong>', $told, 'The mail does not name the account.');
+        $I->assertStringContainsString('<strong>' . $new . '</strong>', $told, 'The mail does not name the new address.');
     }
 
     public function aNewRequestReplacesTheWaitingOneOfTheSameUser(MutationTester $I) : void
@@ -185,9 +186,9 @@ class UserEmailChangeServiceCest
         $requested = $I->sentMail($user->email);
         $I->assertSame('In Process <' . $new . '>', $I->mailHeader($confirm, 'To'));
         $I->assertSame('In Process <' . $user->email . '>', $I->mailHeader($requested, 'To'));
-        $I->assertStringContainsString($user->username, $confirm, 'The mail to the new address does not name the account.');
-        $I->assertStringContainsString($user->username, $requested, 'The warning does not name the account.');
-        $I->assertStringContainsString($new, $requested, 'The warning does not name the new address.');
+        $I->assertStringContainsString('<strong>' . $user->username . '</strong>', $confirm, 'The mail to the new address does not name the account.');
+        $I->assertStringContainsString('<strong>' . $user->username . '</strong>', $requested, 'The warning does not name the account.');
+        $I->assertStringContainsString('<strong>' . $new . '</strong>', $requested, 'The warning does not name the new address.');
     }
 
     public function anAdministratorChangeIsToldToTheOldAddressByName(MutationTester $I) : void

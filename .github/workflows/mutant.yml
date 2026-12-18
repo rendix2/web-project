@@ -11,7 +11,13 @@ on:
       - 'infection.json5'
       - 'Makefile'
       - '.github/workflows/mutant.yml'
+  # by hand: `base` is the commit whose diff is mutated (e.g. the commit before a big change); empty = the default branch
   workflow_dispatch:
+    inputs:
+      base:
+        description: 'Commit / branch the changed lines are counted from'
+        required: false
+        default: ''
 
 concurrency:
   group: mutant-${{ github.ref }}
@@ -28,16 +34,21 @@ jobs:
           # the diff base (the commit before the push, or main) must be in the clone
           fetch-depth: 0
 
-      # the base of the diff: what the push replaced; a new branch (all zeros) or an unreachable commit (force push) -> main
+      # the base of the diff: by hand the `base` input; on a push what the push replaced; a new branch (all zeros) or an unreachable
+      # commit (force push) -> the default branch
       - name: Diff base
         id: base
+        env:
+          INPUT_BASE: ${{ github.event.inputs.base }}
+          BEFORE: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          before='${{ github.event.before }}'
-          if [ -n "$before" ] && [ "$before" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$before^{commit}" 2>/dev/null; then
-            echo "ref=$before" >> "$GITHUB_OUTPUT"
+          candidate="${INPUT_BASE:-$BEFORE}"
+          if [ -n "$candidate" ] && [ "$candidate" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$candidate^{commit}" 2>/dev/null; then
+            echo "ref=$candidate" >> "$GITHUB_OUTPUT"
           else
-            git fetch --no-tags origin main
-            echo "ref=origin/main" >> "$GITHUB_OUTPUT"
+            git fetch --no-tags origin "$DEFAULT_BRANCH"
+            echo "ref=origin/$DEFAULT_BRANCH" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Docker Buildx

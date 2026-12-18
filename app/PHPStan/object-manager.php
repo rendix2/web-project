@@ -9,7 +9,8 @@ require __DIR__ . '/../../vendor/autoload.php';
 // Own context (temp/phpstan): the RobotLoader index, the DI container and the Doctrine proxies of PHPStan are not the ones of
 // bin/console / make db, which may be stale or rebuilt by them in the middle of an analysis.
 
-$entityManager = new Bootstrap()->boot('phpstan')->createContainer()
+$entityManager = new Bootstrap()->boot('phpstan')
+    ->createContainer()
     ->getByType(EntityManagerInterface::class);
 
 // PHPStan asks the autoloaders about names that are no class (a function name like `count`, for one). In debug mode the first such

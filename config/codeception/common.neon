@@ -25,13 +25,28 @@ di:
 
 # The Integration suite runs NetteDIModule with debugMode: false (a stable container class), so %debugMode% is false there.
 # A 403 / 404 must still be thrown to the test, not turned into the error page:
+# The SQL statements of a request are counted by the Performance suite (tests/Support/Doctrine/QueryLog): the logging middleware of
+# the DBAL writes every statement the connection runs to that logger.
+nettrine.dbal:
+    connections:
+        default:
+            middlewares:
+                queryLog: Doctrine\DBAL\Logging\Middleware(@queryLog)
+
 services:
+    # `self`: autowired as QueryLog only, not as the Psr\Log\LoggerInterface (the translator and the migrations ask for that one)
+    queryLog:
+        create: Tests\Support\Doctrine\QueryLog
+        autowired: self
     # as config/env/dev.neon: the mails of a test are files it can read (the database keeps no body), nothing is sent
     mail.mailer: Contributte\Mail\Mailer\FileMailer(%mailDir%)
     # without the debug mode Nette sets the error presenters and the option `application: catchExceptions` cannot undo that
     application.application:
         setup:
             - $catchExceptions = false
+            # the Application of a test keeps every request it ran (in the web server every request has its own): after 20 of them it says
+            # "Too many loops". A test that walks many forms (Negative/EveryFormRefusesGarbageCest) makes more.
+            - $maxLoop = 100000
 
 includes:
     - ../common.neon

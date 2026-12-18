@@ -25,6 +25,7 @@
     "ext-pdo": "*",
     "ext-pdo_sqlite": "*",
     "ext-phar": "*",
+    "ext-redis": "*",
     "ext-session": "*",
     "ext-simplexml": "*",
     "ext-tokenizer": "*",
@@ -34,7 +35,6 @@
     "contributte/guzzlette": "^3.4",
     "contributte/mail": "^0.9.0",
     "contributte/mailing": "^0.7.1",
-    "contributte/redis": "^0.6.2",
     "contributte/translation": "^2.0",
     "donatj/phpuseragentparser": "^1.11",
     "jgxvx/cilician": "^6.1",
@@ -57,11 +57,13 @@
     "nettrine/orm": "^v0.10",
     "ramsey/uuid": "^4.9",
     "ramsey/uuid-doctrine": "^2.1",
+    "psr/clock": "^1.0",
     "symfony/cache": "^8.2",
     "tracy/tracy": "^v2.11",
     "ublaboo/datagrid": "^7.2"
   },
   "require-dev": {
+    "psr/log": "^3.0",
     "codeception/module-asserts": "^3.3",
     "codeception/module-phpbrowser": "^4.1",
     "codeception/module-rest": "^3.4",
@@ -69,6 +71,8 @@
     "contributte/codeception": "^1.6",
     "contributte/qa": "^0.4",
     "dg/composer-frontline": "^0.2.0",
+    "infection/codeception-adapter": "^0.4.7",
+    "infection/infection": "^0.35",
     "nette/phpstan-rules": "^1.0",
     "nette/tester": "^2.5",
     "nikic/php-parser": "^5.0",
@@ -80,7 +84,10 @@
     "phpstan/phpstan-nette": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
     "rector/rector": "^2.9",
-    "roave/security-advisories": "dev-latest"
+    "roave/security-advisories": "dev-latest",
+    "shipmonk/composer-dependency-analyser": "^1.8",
+    "shipmonk/phpstan-rules": "^4.4",
+    "tomasvotruba/type-coverage": "^2.5"
   },
   "conflict": {
     "contributte/codeception": "1.6.1",
@@ -112,7 +119,8 @@
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true,
       "dg/composer-frontline": true,
-      "phpstan/extension-installer": true
+      "phpstan/extension-installer": true,
+      "infection/extension-installer": true
     },
     "optimize-autoloader": true,
     "sort-packages": true,

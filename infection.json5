@@ -1,0 +1,74 @@
+{
+    // Mutation testing (https://infection.github.io): `make infection`. It changes the code of the security core
+    // (small mutations: `>` -> `>=`, `&&` -> `||`, a removed call, ...) and runs the tests; a mutant the tests do not
+    // notice ("escaped") is an assert that is missing, which the line coverage cannot show.
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": [
+            "app/Core",
+            "app/Service",
+            "app/Model/Facade",
+            "app/Model/Rule"
+        ]
+    },
+    "testFramework": "codeception",
+    // Tests of the group `serial` (a limit per IP, counting every row) need the order of `make test` and Infection shuffles: they are
+    // left out here. Unit = source scans and pure classes, Integration = services and facades on the dev database (there the logic is
+    // tested); Functional / Acceptance need the web server and are not measured (like the coverage).
+    "testFrameworkExtraArgs": "Unit,Integration,Mutation,Regression,Security,Negative --skip-group=jit-settings --skip-group=serial",
+    // A mutant that PHPStan (level 10, phpstan.neon) already rejects is killed without running the tests ("A" in the progress):
+    // faster, and the type system counts as a check too.
+    "staticAnalysisTool": "phpstan",
+    "staticAnalysisToolOptions": "--memory-limit=1G",
+    "initialTestsPhpOptions": "-d pcov.enabled=1",
+    "tmpDir": "temp/infection",
+    "logs": {
+        "text": "temp/infection/infection.log",
+        "html": "temp/infection/infection.html",
+        "summary": "temp/infection/summary.log"
+    },
+    // The tests share one database (a limit per IP, counting rows): never run the mutants side by side.
+    "threads": 1,
+    "timeout": 120, // per mutant, seconds
+    "minMsi": 0,
+    "minCoveredMsi": 0,
+    "mutators": {
+        "@default": true,
+        // EQUIVALENT mutants (the code behaves the same, so no test can tell them apart; decided 2026-12-18 by the process in AGENTS.md):
+        // `(int) $others === 0` -> `$others === 0`: the driver (pdo_pgsql) already answers COUNT() as an int; the cast only guards a driver that
+        // answers a string.
+        "CastInt": {
+            "ignore": [
+                "App\\Service\\LastAdministratorService::isLast"
+            ]
+        },
+        // `'+' . 30 . ' days'` -> `'30 days'`: PHP reads both as "in 30 days" (a number without a sign is a positive offset).
+        "ConcatOperandRemoval": {
+            "ignore": [
+                "App\\Core\\AutoLoginTokenService::rotate"
+            ]
+        },
+        // `$id !== null && shape` -> `||` in confirm(): the shape check only spares a query; an id of null or a text that is not a token
+        // finds no request by itself (`user IS NULL`, a hash that no token has), so the answer is the same.
+        "LogicalAnd": {
+            "ignore": [
+                "App\\Service\\UserEmailChangeService::confirm"
+            ]
+        },
+        // `$mail->setSubject($subject)` removed: Nette\Mail\Message takes the subject from the <title> of the HTML body when none is set, and
+        // the layout of the mails prints the same translated text there, so the mail is the same.
+        "MethodCallRemoval": {
+            "ignore": [
+                "App\\Service\\RegistrationMailService::send",
+                "App\\Service\\UserEmailChangeService::send"
+            ]
+        },
+        // `$isActive = false` -> `true` before the account is looked up: for an unknown user name the flag is never read (LoginRule answers
+        // "unknown" first); false is only the safe default (an account that does not exist is not active).
+        "FalseValue": {
+            "ignore": [
+                "App\\Core\\UsernameAndPasswordAuthenticator::authenticate"
+            ]
+        }
+    }
+}

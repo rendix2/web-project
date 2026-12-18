@@ -24,6 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         zip \
         bcmath \
         intl \
+    && pecl install redis && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/*
 
 # OPcache: the same opcache.ini as alfred and family-tree, dev and production

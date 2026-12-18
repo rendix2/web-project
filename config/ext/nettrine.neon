@@ -41,10 +41,15 @@ nettrine.orm:
             connection: default
             entityManagerDecoratorClass: App\Database\EntityManagerDecorator
             customStringFunctions:
-                regexp: App\Database\Functions\Regexp
+                contains_text: App\Database\Functions\ContainsText
             # an entity that is not loaded yet is a lazy object of PHP itself: no proxy classes, no LazyGhost of var-exporter
             lazyNativeObjects: true
-            defaultCache: Symfony\Component\Cache\Adapter\FilesystemAdapter('default', 3600, %nettrineCacheDir%)
+            # the metadata and the query cache (the mapping of the entities and DQL -> SQL, no data) are in Redis (database 0, keys `doctrine:*`,
+            # shared by the web, the console and the scheduler); delete them at a deploy
+            defaultCache: Symfony\Component\Cache\Adapter\RedisAdapter(Symfony\Component\Cache\Adapter\RedisAdapter::createConnection('redis://web-project-redis/0'), 'doctrine', 3600)
+            # NO result cache (decided by the user 2026-12-18: a stale result of a query is dangerous - limits, roles, sessions): the null adapter
+            # keeps nothing even if a query asked for `enableResultCache()` (`NoResultCacheCest` forbids the call too)
+            resultCache: Symfony\Component\Cache\Adapter\NullAdapter()
             mapping:
                 App:
                     type: attributes

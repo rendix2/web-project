@@ -18,6 +18,9 @@ RUN apt install libpq-dev -y --fix-missing
 RUN docker-php-ext-install -j "$(nproc)" pdo
 RUN docker-php-ext-install -j "$(nproc)" pdo_pgsql
 
+# Redis: the native RedisStorage of nette/caching 4 (the cache; sessions stay on Predis through contributte/redis)
+RUN pecl install redis && docker-php-ext-enable redis
+
 # ZIP (needed by composer packages of the test tooling, php-webdriver)
 RUN apt install -y libzip-dev
 RUN docker-php-ext-install zip

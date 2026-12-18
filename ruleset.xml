@@ -30,7 +30,10 @@
         of the method below them, but this check takes any // comment in front of a function for its wrong-style doc comment
         -->
         <exclude name="Squiz.Commenting.FunctionComment.WrongStyle"/>
+        <!-- an arrow function only when it stays on one line (Rendix2.Formatting.ArrowFunctionOnOneLine); a longer body is a closure -->
+        <exclude name="SlevomatCodingStandard.Functions.RequireArrowFunction"/>
     </rule>
+    <rule ref="./tools/phpcs/Rendix2/Sniffs/Formatting/ArrowFunctionOnOneLineSniff.php"/>
 
     <!--
     alfred: Nette Tester (tests/Tester, tests/TesterKnownBugs) runs every test file as a script - the class and then
@@ -46,6 +49,32 @@
         <properties>
             <property name="linesCountBeforeFirstUse" value="0"/>
             <property name="linesCountAfterLastUseWhenLastInClass" value="0"/>
+        </properties>
+    </rule>
+
+
+    <!--
+    a line is at most 160 characters (decided by the user 2026-12-18): a longer CALL is split by SlevomatCodingStandard (every argument on
+    its own line, phpcbf does it), a longer CHAIN by Rendix2.Formatting.MethodChainOnNewLine (every `->` on its own line). A comment (a URL,
+    a long sentence) may be longer.
+    -->
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="160"/>
+            <property name="absoluteLineLimit" value="160"/>
+            <property name="ignoreComments" value="true"/>
+        </properties>
+    </rule>
+    <rule ref="./tools/phpcs/Rendix2/Sniffs/Formatting/MethodChainOnNewLineSniff.php">
+        <properties>
+            <property name="lineLimit" value="160"/>
+        </properties>
+    </rule>
+    <rule ref="./tools/phpcs/Rendix2/Sniffs/Formatting/KeyedArrayOneItemPerLineSniff.php"/>
+    <rule ref="./tools/phpcs/Rendix2/Sniffs/Formatting/MultiLineArgumentOnOwnLinesSniff.php"/>
+    <rule ref="SlevomatCodingStandard.Functions.RequireMultiLineCall">
+        <properties>
+            <property name="minLineLength" value="161"/>
         </properties>
     </rule>
 

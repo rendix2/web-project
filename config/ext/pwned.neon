@@ -1,4 +1,4 @@
 services:
-    - Jgxvx\Cilician\Service\HaveIBeenPwnedApiClient(http: @GuzzleHttp\Client, apiKey: '')
-    - Jgxvx\Cilician\Service\PwnedPasswordsApiClient
-    - Jgxvx\Cilician\Service\Cilician
+    pwned.haveIBeenPwnedApiClient: Jgxvx\Cilician\Service\HaveIBeenPwnedApiClient(http: @GuzzleHttp\Client, apiKey: '')
+    pwned.pwnedPasswordsApiClient: Jgxvx\Cilician\Service\PwnedPasswordsApiClient
+    pwned.cilician: Jgxvx\Cilician\Service\Cilician

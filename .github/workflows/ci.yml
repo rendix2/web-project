@@ -1,13 +1,25 @@
 name: CI
 
+# Two independent branches run side by side, the tests wait for both:
+#
+#   composer  (validate, install, audit, dependency analyser) --> php-checks (lint, phpcs, PHPStan) --+
+#                                                                                                    +--> tests
+#   frontend  (npm install, audit, eslint, stylelint, build) -----------------------------------------+
+#
+# A vulnerable package (composer audit / npm audit) fails its branch, so nothing after it runs and the image is not published.
+# The advisories we accept are in composer.json (`config.policy.advisories.ignore`, each with the reason and the way out).
+# The weekly run (schedule) is only the two audits: a new advisory shows up without a push, but nothing is rebuilt or published.
 on:
   push:
     branches: [ "main" ]
   pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
 
 jobs:
-  checks:
-    name: Lint, PHPStan, front-end build
+  composer:
+    name: Composer (validate, install, audit, dependencies)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -18,6 +30,52 @@ jobs:
           php-version: '8.5'
           tools: composer:v2
           extensions: intl, gd, zip, pdo_pgsql, bcmath
+
+      # no composer.lock in the repository: the manifest is the key of the download cache (the default cache directory of composer on
+      # Linux), the vendor directory is not shared between the jobs
+      - name: Composer download cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('composer.json') }}
+          restore-keys: composer-
+
+      # first and cheap: it needs no install
+      - name: Composer validate
+        run: composer validate
+
+      - name: Composer install
+        run: composer install --prefer-dist --no-progress
+
+      # a known vulnerability that is not ignored in composer.json fails the build
+      - name: Composer audit
+        run: composer audit
+
+      # used but undeclared packages, dev packages in production code, packages nobody uses (composer-dependency-analyser.php)
+      - name: Composer dependency analyser
+        run: php vendor/bin/composer-dependency-analyser
+
+  php-checks:
+    name: Lint, coding standard, PHPStan
+    needs: composer
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          extensions: intl, gd, zip, pdo_pgsql, bcmath
+
+      - name: Composer download cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('composer.json') }}
+          restore-keys: composer-
 
       - name: Composer install
         run: composer install --prefer-dist --no-progress
@@ -31,9 +89,6 @@ jobs:
       - name: PHP syntax
         run: find app -name "*.php" -print0 | xargs -0 -n1 php -l > /dev/null
 
-      - name: Composer validate
-        run: composer validate
-
       # coding standard: parallel-lint + phpcs with ruleset.xml (composer.json "qa")
       - name: Coding standard
         run: composer qa
@@ -45,13 +100,36 @@ jobs:
       - name: PHPStan
         run: php vendor/bin/phpstan analyse --no-progress
 
+  frontend:
+    name: Front-end (install, audit, lint, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
 
       # no package-lock.json in the repository (never committed): `npm ci` and `cache: npm` need one
+      - name: NPM download cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package.json') }}
+          restore-keys: npm-
+
       - name: NPM install
         run: npm install
+
+      # the packages that end up in the browser; the development tools do not reach production
+      - name: NPM audit
+        run: npm audit --omit=dev
+
+      - name: ESLint
+        run: npx eslint
+
+      - name: Stylelint
+        run: npm run lint:css
 
       - name: NPM build
         run: npm run build
@@ -60,6 +138,8 @@ jobs:
   # successful CI) builds and publishes the image only when the tests passed as well.
   tests:
     name: Codeception tests
+    needs: [ php-checks, frontend ]
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

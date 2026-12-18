@@ -21,8 +21,12 @@ class NoMenuPackageCest
         $found = [];
         $needle = 'MenuControl';
 
-        foreach (['app', 'config'] as $dir) {
-            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/' . $dir, \FilesystemIterator::SKIP_DOTS)) as $file) {
+        $dirs = ['app', 'config'];
+
+        foreach ($dirs as $dir) {
+            foreach (new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/' . $dir, \FilesystemIterator::SKIP_DOTS)
+            ) as $file) {
                 if ($file instanceof \SplFileInfo && str_contains((string) file_get_contents($file->getPathname()), $needle)) {
                     $found[] = $file->getPathname();
                 }

@@ -60,7 +60,12 @@ class ContainerIsReleasedCest
         $configurator = new Configurator();
         $configurator->setDebugMode($module['debugMode']);
         $configurator->enableTracy($root . '/log/codeception');
-        $configurator->addStaticParameters(['appDir' => __DIR__ . '/' . $module['appDir'], 'wwwDir' => __DIR__ . '/' . $module['wwwDir']]);
+        $configurator->addStaticParameters(
+            [
+                'appDir' => __DIR__ . '/' . $module['appDir'],
+                'wwwDir' => __DIR__ . '/' . $module['wwwDir'],
+            ],
+        );
         $configurator->setTempDirectory($tempDir);
         // like Tests\Support\Helper\BootstrapParameters of the suite
         $configurator->addStaticParameters(new Bootstrap()->parameters($tempDir));

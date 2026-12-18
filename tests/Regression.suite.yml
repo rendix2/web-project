@@ -1,0 +1,30 @@
+# Suite of the tests of bugs that HAPPENED: one file per bug, tests/Regression/<Area>/<Symptom>Cest.php, and its docblock says what
+# the symptom was, the cause, the fix and how it was checked that the test fails without the fix (tests/Unit/RegressionTestsAreDocumentedCest).
+# The same container and database as Integration (and the shared steps of Helper\AppSteps). Regression = a bug that happened;
+# Mutation = the code was right and nothing watched it (tests/Mutation.suite.yml). See AGENTS.md "Regression tests".
+
+actor: RegressionTester
+suite_namespace: Tests\Regression
+modules:
+    enabled:
+        - Asserts
+        - Contributte\Codeception\Module\NetteDIModule:
+              tempDir: ../../temp/codeception/regression
+              logDir: ../../log/codeception
+              appDir: ../../app
+              wwwDir: ../../www
+              configFiles:
+                  - ../../config/codeception/common.neon
+                  - ../../config/codeception/local.neon
+              newContainerForEachTest: true
+              removeDefaultExtensions: false
+              # false: see tests/Integration.suite.yml (a debug container is never freed, ContainerIsReleasedCest)
+              debugMode: false
+        - Contributte\Codeception\Module\NetteApplicationModule
+        - Tests\Support\Helper\BootstrapParameters
+        # after NetteDIModule: needs the container created for the test
+        - Tests\Support\Helper\CleanupTestData
+        # the steps of the application (createUser, login, sentMail ...): after the three modules they use
+        - Tests\Support\Helper\AppSteps
+        - Tests\Support\Helper\EveryTextIsTranslated
+step_decorators: ~

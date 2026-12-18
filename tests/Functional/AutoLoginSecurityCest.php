@@ -6,7 +6,7 @@ use App\Core\AutoLoginAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Facade\UserFacade;
+use App\Model\Facade\AdminUserUpdateFacade;
 use App\UI\Admin\User\Edit\EditUserValues;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
@@ -112,7 +112,13 @@ class AutoLoginSecurityCest
         $user = $this->createUser($I, 'session');
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => self::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $user->username,
+                'password' => self::PASSWORD,
+            ],
+        );
         $I->amOnPage('/web.user.login/');
         $I->see('Již jste přihlášeni.');
 
@@ -139,8 +145,8 @@ class AutoLoginSecurityCest
         $values->username = $user->username;
         $values->isActive = false;
 
-        /** @var UserFacade $facade */
-        $facade = $I->grabService(UserFacade::class);
+        /** @var AdminUserUpdateFacade $facade */
+        $facade = $I->grabService(AdminUserUpdateFacade::class);
         $facade->update((string) $user->uuid, $values);
 
         $I->assertSame(0, $this->rowCount($I, $user), 'Deactivating the user did not delete his tokens.');
@@ -150,7 +156,13 @@ class AutoLoginSecurityCest
     {
         $I->amOnPage('/web.user.login/');
         $I->checkOption('#frm-loginForm-stayLoggedIn');
-        $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => self::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $user->username,
+                'password' => self::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 

@@ -70,7 +70,9 @@ class FlashMessageIsAnObjectCest
             }
 
             // every object is built field by field: a place, a type and a message per call
-            foreach (['place', 'type', 'message'] as $field) {
+            $fields = ['place', 'type', 'message'];
+
+            foreach ($fields as $field) {
                 $assigned = preg_match_all('~\$flash\w*->' . $field . '\s*=~', $content);
 
                 if ($assigned < $withObject) {

@@ -42,7 +42,13 @@ class SchedulerScriptCest
             [1 => ['pipe', 'w']],
             $pipes,
             null,
-            ['CLEANUP_COMMAND' => $command, 'CLEANUP_RUNS' => (string) $runs, 'CLEANUP_INTERVAL' => '0', 'CLEANUP_RETRY' => '0', 'PATH' => '/usr/local/bin:/usr/bin:/bin'],
+            [
+                'CLEANUP_COMMAND' => $command,
+                'CLEANUP_RUNS' => (string) $runs,
+                'CLEANUP_INTERVAL' => '0',
+                'CLEANUP_RETRY' => '0',
+                'PATH' => '/usr/local/bin:/usr/bin:/bin',
+            ],
         );
         $I->assertIsResource($process);
 

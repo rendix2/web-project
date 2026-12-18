@@ -30,7 +30,13 @@ class GeoIpServiceCest
         $ip = $example['ip'];
         assert(is_string($ip));
 
-        $I->assertSame(['country' => 'Local', 'city' => 'Local'], $service->getInfo($ip));
+        $I->assertSame(
+            [
+                'country' => 'Local',
+                'city' => 'Local',
+            ],
+            $service->getInfo($ip),
+        );
     }
 
     /**

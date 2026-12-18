@@ -39,21 +39,24 @@ class BigIntIdentifiersCest
         /** @var Connection $connection */
         $connection = $I->grabService(Connection::class);
 
-        $columns = $connection->fetchFirstColumn(<<<'SQL'
-            SELECT DISTINCT c.table_name || '.' || c.column_name || ' (' || c.data_type || ')'
-            FROM information_schema.columns c
-            JOIN information_schema.key_column_usage k
-                ON k.table_schema = c.table_schema AND k.table_name = c.table_name AND k.column_name = c.column_name
-            JOIN information_schema.table_constraints t
-                ON t.constraint_schema = k.constraint_schema AND t.constraint_name = k.constraint_name AND t.table_name = k.table_name
-            WHERE c.table_schema = current_schema()
-                AND t.constraint_type IN ('PRIMARY KEY', 'FOREIGN KEY')
-                AND c.data_type IN ('integer', 'smallint')
-            ORDER BY 1
-            SQL);
+        $columns = $connection->fetchFirstColumn(
+            <<<'SQL'
+                SELECT DISTINCT c.table_name || '.' || c.column_name || ' (' || c.data_type || ')'
+                FROM information_schema.columns c
+                JOIN information_schema.key_column_usage k
+                    ON k.table_schema = c.table_schema AND k.table_name = c.table_name AND k.column_name = c.column_name
+                JOIN information_schema.table_constraints t
+                    ON t.constraint_schema = k.constraint_schema AND t.constraint_name = k.constraint_name AND t.table_name = k.table_name
+                WHERE c.table_schema = current_schema()
+                    AND t.constraint_type IN ('PRIMARY KEY', 'FOREIGN KEY')
+                    AND c.data_type IN ('integer', 'smallint')
+                ORDER BY 1
+                SQL,
+        );
 
         $sequences = $connection->fetchFirstColumn(
-            "SELECT sequencename || ' (' || data_type::text || ')' FROM pg_sequences WHERE schemaname = current_schema() AND data_type::text IN ('integer', 'smallint') ORDER BY 1",
+            "SELECT sequencename || ' (' || data_type::text || ')' FROM pg_sequences WHERE schemaname = current_schema() "
+            . "AND data_type::text IN ('integer', 'smallint') ORDER BY 1",
         );
 
         $I->assertSame([], $columns, 'Primary/foreign key columns that are not BIGINT.');

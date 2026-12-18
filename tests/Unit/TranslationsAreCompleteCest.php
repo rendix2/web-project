@@ -94,7 +94,11 @@ class TranslationsAreCompleteCest
             }
 
             // a literal key of a page or of the shared messages; a key ending with a dot is finished at run time
-            preg_match_all('~(?:[\'"]|\{_)((?:(?:admin|web)-[A-Za-z]+(?:-[A-Za-z]+)*|messages)\.[A-Za-z0-9_.]*[A-Za-z0-9_])(?=[\'"}|,])~', (string) file_get_contents($file->getPathname()), $matches);
+            preg_match_all(
+                '~(?:[\'"]|\{_)((?:(?:admin|web)-[A-Za-z]+(?:-[A-Za-z]+)*|messages)\.[A-Za-z0-9_.]*[A-Za-z0-9_])(?=[\'"}|,])~',
+                (string) file_get_contents($file->getPathname()),
+                $matches
+            );
 
             foreach ($matches[1] as $key) {
                 $used++;
@@ -117,7 +121,9 @@ class TranslationsAreCompleteCest
         foreach ($this->localised('json') as $domain) {
             $content = (string) file_get_contents($domain . '.cs.json');
 
-            foreach (['Přechozí', '"Cancel"', 'andresu', ' is povinn', 'obsahovat číslicí'] as $typo) {
+            $typos = ['Přechozí', '"Cancel"', 'andresu', ' is povinn', 'obsahovat číslicí'];
+
+            foreach ($typos as $typo) {
                 if (str_contains($content, $typo)) {
                     $problems[] = $domain . '.cs.json: ' . $typo;
                 }

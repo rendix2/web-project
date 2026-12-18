@@ -43,7 +43,9 @@ class DemoUserFixtureCest
 
             $counts = [];
 
-            foreach ([UserLoginEntity::class, UserPasswordEntity::class, UserEmailEntity::class, UserAutoLoginEntity::class] as $entity) {
+            $entities = [UserLoginEntity::class, UserPasswordEntity::class, UserEmailEntity::class, UserAutoLoginEntity::class];
+
+            foreach ($entities as $entity) {
                 $counts[] = $em->getRepository($entity)->count(['user' => $user]);
             }
 

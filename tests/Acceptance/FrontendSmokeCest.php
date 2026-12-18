@@ -55,7 +55,9 @@ class FrontendSmokeCest
 
         $problems = [];
 
-        foreach (['/', '/web.user.login/', '/web.user.registration/', '/web.user.forget-password.request/', '/web.user.resend-activation/'] as $page) {
+        $pages = ['/', '/web.user.login/', '/web.user.registration/', '/web.user.forget-password.request/', '/web.user.resend-activation/'];
+
+        foreach ($pages as $page) {
             $problems = array_merge($problems, $check($page));
         }
 

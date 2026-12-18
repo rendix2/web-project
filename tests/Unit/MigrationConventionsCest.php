@@ -64,14 +64,22 @@ class MigrationConventionsCest
 
     public function migrationsChangeTheStructureThroughTheSchemaApi(UnitTester $I) : void
     {
-        $this->assertRule($I, self::RULE_SCHEMA_API, 'Use the Schema API ($schema->createTable(), getTable()->addColumn(), ...) instead of raw DDL; '
-            . 'addSql() is for data and for what DBAL cannot express, with a comment why');
+        $this->assertRule(
+            $I,
+            self::RULE_SCHEMA_API,
+            'Use the Schema API ($schema->createTable(), getTable()->addColumn(), ...) instead of raw DDL; '
+                . 'addSql() is for data and for what DBAL cannot express, with a comment why',
+        );
     }
 
     public function indexesAndKeysHaveConventionalNames(UnitTester $I) : void
     {
-        $this->assertRule($I, self::RULE_NAMING, 'Name indexes and keys explicitly: K__<Table>__<Columns> (columns joined by _), UK__... (unique), FK__... (foreign key), '
-            . '<Table> / <Column> the real name with a capital first letter');
+        $this->assertRule(
+            $I,
+            self::RULE_NAMING,
+            'Name indexes and keys explicitly: K__<Table>__<Columns> (columns joined by _), UK__... (unique), FK__... (foreign key), '
+            . '<Table> / <Column> the real name with a capital first letter',
+        );
     }
 
     public function downRevertsUpOrThrows(UnitTester $I) : void
@@ -137,10 +145,20 @@ class MigrationConventionsCest
             $methods[$method->name->toString()] = $method;
         }
 
-        $this->migrationViolations = [self::RULE_SCHEMA_API => [], self::RULE_NAMING => [], self::RULE_DOWN => [], self::RULE_ONE_TABLE => []];
-        $tables = ['up' => [], 'down' => []];
+        $this->migrationViolations = [
+            self::RULE_SCHEMA_API => [],
+            self::RULE_NAMING => [],
+            self::RULE_DOWN => [],
+            self::RULE_ONE_TABLE => [],
+        ];
+        $tables = [
+            'up' => [],
+            'down' => [],
+        ];
 
-        foreach (['up', 'down'] as $name) {
+        $names = ['up', 'down'];
+
+        foreach ($names as $name) {
             if (!isset($methods[$name])) {
                 $this->migrationViolations[self::RULE_DOWN][] = $name . '() is missing';
 
@@ -308,7 +326,13 @@ class MigrationConventionsCest
             return true;
         }
 
-        if (preg_match('~^CREATE\s+(?:UNIQUE\s+)?INDEX\b.*?\bON\s+(?:ONLY\s+)?\S+\s*(?:USING\s+(\w+)\s*)?\((.*)\)\s*(\bWHERE\b.*)?;?$~s', $statement, $match) !== 1) {
+        $isIndex = preg_match(
+            '~^CREATE\s+(?:UNIQUE\s+)?INDEX\b.*?\bON\s+(?:ONLY\s+)?\S+\s*(?:USING\s+(\w+)\s*)?\((.*)\)\s*(\bWHERE\b.*)?;?$~s',
+            $statement,
+            $match,
+        );
+
+        if ($isIndex !== 1) {
             return false;
         }
 
@@ -316,7 +340,7 @@ class MigrationConventionsCest
             return true;
         }
 
-        return array_any(explode(',', $match[2]), fn ($column) : bool => preg_match('~^\s*"?\w+"?(?:\s+(?:ASC|DESC))?\s*$~', $column) !== 1);
+        return array_any(explode(',', $match[2]), fn (string $column) : bool => preg_match('~^\s*"?\w+"?(?:\s+(?:ASC|DESC))?\s*$~', $column) !== 1);
     }
 
     /**
@@ -405,8 +429,14 @@ class MigrationConventionsCest
      */
     private function hasComment(MethodCall $call, ClassMethod $method) : bool
     {
-        return array_any(new NodeFinder()->findInstanceOf($method->stmts ?? [], Node\Stmt::class), fn (Stmt $statement) : bool => $statement->getStartFilePos() <= $call->getStartFilePos() && $call->getEndFilePos() <= $statement->getEndFilePos()
-            && $statement->getComments() !== []);
+        return array_any(
+            new NodeFinder()->findInstanceOf($method->stmts ?? [], Node\Stmt::class),
+            static function (Stmt $statement) use ($call) : bool {
+                return $statement->getStartFilePos() <= $call->getStartFilePos()
+                    && $call->getEndFilePos() <= $statement->getEndFilePos()
+                    && $statement->getComments() !== [];
+            },
+        );
     }
 
     private function argument(MethodCall $call, int $position, string $name) : ?Expr

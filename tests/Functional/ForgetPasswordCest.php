@@ -118,15 +118,24 @@ class ForgetPasswordCest
         $I->dontSeeInSource('id="tracy-bs"');
         $I->see('Nastavení nového hesla');
 
-        $I->submitForm('#frm-changePasswordForm', [
-            'password' => self::NEW_PASSWORD,
-            'password2' => self::NEW_PASSWORD,
-        ]);
+        $I->submitForm(
+            '#frm-changePasswordForm',
+            [
+                'password' => self::NEW_PASSWORD,
+                'password2' => self::NEW_PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $userEntity->username, 'password' => self::NEW_PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $userEntity->username,
+                'password' => self::NEW_PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->see('Úspěšně přihlášen');

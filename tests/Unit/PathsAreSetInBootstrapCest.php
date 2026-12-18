@@ -15,7 +15,9 @@ class PathsAreSetInBootstrapCest
         $root = dirname(__DIR__, 2);
         $found = [];
 
-        foreach (['config', 'app'] as $directory) {
+        $directories = ['config', 'app'];
+
+        foreach ($directories as $directory) {
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . '/' . $directory, \FilesystemIterator::SKIP_DOTS)) as $file) {
                 if (!$file instanceof \SplFileInfo || !in_array($file->getExtension(), ['neon', 'php'], true) || $file->getFilename() === 'Bootstrap.php') {
                     continue;

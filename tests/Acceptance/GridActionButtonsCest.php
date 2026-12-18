@@ -26,12 +26,17 @@ class GridActionButtonsCest
         $I->click(Locator::find('button', ['name' => 'login']));
         $I->wait(1);
 
-        foreach (['/admin.role.list/', '/admin.user.list/', '/admin.user.edit/default/' . $user->uuid] as $page) {
+        $pages = ['/admin.role.list/', '/admin.user.list/', '/admin.user.edit/default/' . $user->uuid];
+
+        foreach ($pages as $page) {
             $I->amOnPage($page);
             $I->wait(1);
 
             /** @var list<string> $sizes */
-            $sizes = $I->executeJS('return [...new Set([...document.querySelectorAll("td.col-action .btn")].map((button) => Math.round(button.getBoundingClientRect().height) + "px " + getComputedStyle(button).fontSize))];');
+            $sizes = $I->executeJS(
+                'return [...new Set([...document.querySelectorAll("td.col-action .btn")'
+                . '].map((button) => Math.round(button.getBoundingClientRect().height) + "px " + getComputedStyle(button).fontSize))];'
+            );
 
             Assert::assertCount(1, $sizes, $page . ': ' . implode(', ', $sizes));
         }

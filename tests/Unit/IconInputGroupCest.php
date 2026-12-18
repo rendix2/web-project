@@ -89,7 +89,8 @@ class IconInputGroupCest
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-sign-in-alt');
 
         $I->assertMatchesRegularExpression(
-            '~<button type="submit" name="login" class="[^"]*btn-success[^"]*btn-lg[^"]*w-100[^"]*"><i class="fas fa-sign-in-alt fa-fw" aria-hidden="true"></i> Přihlásit</button>~',
+            '~<button type="submit" name="login" class="[^"]*btn-success[^"]*btn-lg[^"]*w-100[^"]*">'
+            . '<i class="fas fa-sign-in-alt fa-fw" aria-hidden="true"></i> Přihlásit</button>~',
             (string) $form
         );
     }
@@ -131,7 +132,11 @@ class IconInputGroupCest
         $html = (string) $form;
 
         $I->assertStringNotContainsString('has-validation', $html);
-        $I->assertMatchesRegularExpression('~<div class="input-group"><span class="input-group-text">.*?</span><input class="form-control"|<div class="input-group"><span class="input-group-text">.*?</span><input [^>]*class="form-control"~', $html);
+        $I->assertMatchesRegularExpression(
+            '~<div class="input-group"><span class="input-group-text">.*?</span><input class="form-control"'
+            . '|<div class="input-group"><span class="input-group-text">.*?</span><input [^>]*class="form-control"~',
+            $html
+        );
     }
 
     public function theErrorOfControlInAnInputGroupIsVisible(UnitTester $I) : void
@@ -182,11 +187,14 @@ class IconInputGroupCest
     private function phpFiles() : iterable
     {
         $root = dirname(__DIR__, 2) . '/app';
+        $files = [];
 
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)) as $file) {
             if ($file instanceof \SplFileInfo && $file->getExtension() === 'php') {
-                yield substr($file->getPathname(), strlen($root) + 1) => (string) file_get_contents($file->getPathname());
+                $files[substr($file->getPathname(), strlen($root) + 1)] = (string) file_get_contents($file->getPathname());
             }
         }
+
+        return $files;
     }
 }

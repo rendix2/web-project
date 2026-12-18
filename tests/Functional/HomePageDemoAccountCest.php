@@ -17,7 +17,13 @@ class HomePageDemoAccountCest
         $password = $I->grabTextFrom(Locator::find('code', ['data-demo-password']));
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm(Locator::find('form', ['id' => 'frm-loginForm']), ['username' => $username, 'password' => $password]);
+        $I->submitForm(
+            Locator::find('form', ['id' => 'frm-loginForm']),
+            [
+                'username' => $username,
+                'password' => $password,
+            ],
+        );
 
         $I->amOnPage('/web.user.edit/');
         $I->seeInCurrentUrl('/web.user.edit/');

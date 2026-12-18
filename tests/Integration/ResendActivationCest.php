@@ -6,7 +6,7 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\MailType;
-use App\Model\Facade\UserFacade;
+use App\Model\Facade\AdminUserUpdateFacade;
 use App\UI\Admin\User\Edit\EditUserValues;
 use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
@@ -67,9 +67,11 @@ class ResendActivationCest
     public function anAccountTheAdminActivatedAndDeactivatedCannotActivateItself(IntegrationTester $I) : void
     {
         $user = $this->waitingUser($I, new DateTimeImmutable('+1 day'));
-        $facade = $I->grabService(UserFacade::class);
+        $facade = $I->grabService(AdminUserUpdateFacade::class);
 
-        foreach ([true, false] as $isActive) {
+        $isActives = [true, false];
+
+        foreach ($isActives as $isActive) {
             $values = new EditUserValues();
             $values->name = $user->name;
             $values->surname = $user->surname;

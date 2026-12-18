@@ -20,7 +20,14 @@ class CleanupFacadeCest
         $tokens->issue($user, '127.0.0.1', null, null);
         $tokens->issue($user, '127.0.0.2', null, null);
 
-        $expired = $I->em()->getRepository(UserAutoLoginEntity::class)->findOneBy(['user' => $user->id, 'ipAddress' => '127.0.0.1']);
+        $expired = $I->em()
+            ->getRepository(UserAutoLoginEntity::class)
+            ->findOneBy(
+                [
+                    'user' => $user->id,
+                    'ipAddress' => '127.0.0.1',
+                ],
+            );
         $I->assertNotNull($expired);
         $expired->validUntil = new DateTimeImmutable('-1 minute');
 

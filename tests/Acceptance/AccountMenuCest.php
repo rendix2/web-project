@@ -21,7 +21,15 @@ class AccountMenuCest
 
         $toggle = Locator::find('a', ['data-account-toggle' => '1']);
 
-        foreach (['view' => 'web.user.view', 'edit' => 'web.user.edit', 'password' => 'web.user.change-password', 'email' => 'web.user.change-email', 'logins' => 'web.user.login-history'] as $item => $url) {
+        $urls = [
+            'view' => 'web.user.view',
+            'edit' => 'web.user.edit',
+            'password' => 'web.user.change-password',
+            'email' => 'web.user.change-email',
+            'logins' => 'web.user.login-history',
+        ];
+
+        foreach ($urls as $item => $url) {
             $link = Locator::find('a', ['data-account' => $item]);
 
             $I->amOnPage('/');
@@ -33,13 +41,21 @@ class AccountMenuCest
         }
 
         // the same links are under the cards of the account pages
-        foreach (['view' => 'web.user.view', 'password' => 'web.user.change-password', 'email' => 'web.user.change-email'] as $item => $url) {
+        $items = [
+            'view' => 'web.user.view',
+            'password' => 'web.user.change-password',
+            'email' => 'web.user.change-email',
+        ];
+
+        foreach ($items as $item => $url) {
             $I->amOnPage('/web.user.edit/');
             $I->click(Locator::find('a', ['data-account-link' => $item]));
             $I->seeInCurrentUrl($url);
         }
 
-        foreach (['/web.user.edit/', '/web.user.change-password/', '/web.user.change-email/', '/web.user.login-history/'] as $page) {
+        $pages = ['/web.user.edit/', '/web.user.change-password/', '/web.user.change-email/', '/web.user.login-history/'];
+
+        foreach ($pages as $page) {
             $this->seeCentredCard($I, $page);
         }
 
@@ -57,7 +73,10 @@ class AccountMenuCest
         $I->wait(1);
 
         /** @var int $difference */
-        $difference = $I->executeJS('const r = document.querySelector(".card").getBoundingClientRect(); return Math.round(Math.abs(r.left - (document.documentElement.clientWidth - r.right)));');
+        $difference = $I->executeJS(
+            'const r = document.querySelector(".card").getBoundingClientRect(); '
+            . 'return Math.round(Math.abs(r.left - (document.documentElement.clientWidth - r.right)));'
+        );
 
         $I->assertLessThanOrEqual(2, $difference, 'The card is not in the middle of the page.');
     }

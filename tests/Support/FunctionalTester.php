@@ -29,9 +29,9 @@ class FunctionalTester extends Actor
     use _generated\FunctionalTesterActions;
 
     /** the roles of the smoke tests: nobody logged in, a plain user (role Normal), an admin (role Admin) */
-    public const ROLE_ANONYMOUS = 'anonymous';
-    public const ROLE_USER = 'User';
-    public const ROLE_ADMIN = 'Admin';
+    public const string ROLE_ANONYMOUS = 'anonymous';
+    public const string ROLE_USER = 'User';
+    public const string ROLE_ADMIN = 'Admin';
 
     public const string PASSWORD = 'Abcdefgh1234!x';
 
@@ -57,7 +57,13 @@ class FunctionalTester extends Actor
     public function login(string $username, string $password) : void
     {
         $this->amOnPage('/web.user.login/');
-        $this->submitForm('#frm-loginForm', ['username' => $username, 'password' => $password]);
+        $this->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $username,
+                'password' => $password,
+            ],
+        );
         $this->seeResponseCodeIs(200);
         $this->dontSeeElement('#frm-loginForm');
     }

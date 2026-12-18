@@ -22,7 +22,8 @@ class LoginLogCest
         $logins = $I->em()->getRepository(UserLoginEntity::class)->findBy(['user' => $user->id]);
         $I->assertCount(1, $logins);
         $I->assertSame(LoginMethod::Password, $logins[0]->method);
-        $I->assertNotSame('', $logins[0]->ipAddress);
+        $I->assertNotFalse(filter_var($logins[0]->ipAddress, FILTER_VALIDATE_IP), 'The address of the sign in is not an IP address: ' . $logins[0]->ipAddress);
+        $I->assertSame($user->id, $logins[0]->user->id);
     }
 
     public function aWrongPasswordIsNotRecorded(IntegrationTester $I) : void
@@ -30,7 +31,13 @@ class LoginLogCest
         $user = $I->createUser('inloginlogbad');
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => 'wrong-Password-1']);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $user->username,
+                'password' => 'wrong-Password-1',
+            ],
+        );
 
         $I->assertSame(0, $I->em()->getRepository(UserLoginEntity::class)->count(['user' => $user->id]));
     }
@@ -76,11 +83,27 @@ class LoginLogCest
         $I->see('Zůstat přihlášen', 'select');
         $I->dontSee('admin-loginHistory-list.');
 
-        $I->amOnPage('/admin.login-history.list/?' . http_build_query(['grid-filter' => ['ipAddress' => '203.0.113.77', 'method' => 'password']]));
+        $I->amOnPage(
+            '/admin.login-history.list/?' . http_build_query(
+                [
+                    'grid-filter' => [
+                        'ipAddress' => '203.0.113.77',
+                        'method' => 'password',
+                    ]],
+            ),
+        );
         $I->see($user->username, 'table');
 
         // not an address: nothing, not an error of the database
-        $I->amOnPage('/admin.login-history.list/?' . http_build_query(['grid-filter' => ['ipAddress' => '203.0', 'username' => $user->username]]));
+        $I->amOnPage(
+            '/admin.login-history.list/?' . http_build_query(
+                [
+                    'grid-filter' => [
+                        'ipAddress' => '203.0',
+                        'username' => $user->username,
+                    ]],
+            ),
+        );
         $I->dontSee('203.0.113.77', 'table');
     }
 

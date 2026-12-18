@@ -21,7 +21,7 @@ final class DefaultsContainer extends Container
     public function setDefaults(array|object $values, bool $erase = false) : static
     {
         /** @var array<string, mixed> $defaults */
-        $defaults = (array) $values;
+        $defaults = is_array($values) ? $values : get_object_vars($values);
         $this->defaults = $defaults;
 
         return $this;

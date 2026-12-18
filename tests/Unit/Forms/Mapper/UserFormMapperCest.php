@@ -27,12 +27,15 @@ class UserFormMapperCest
         $container = new DefaultsContainer();
         new UserFormMapper()->fill($container, $user);
 
-        $I->assertSame([
-            'name' => 'Eva',
-            'surname' => 'Nováková',
-            'username' => 'eva',
-            'isActive' => true,
-        ], $container->defaults);
+        $I->assertSame(
+            [
+                'name' => 'Eva',
+                'surname' => 'Nováková',
+                'username' => 'eva',
+                'isActive' => true,
+            ],
+            $container->defaults,
+        );
     }
 
     public function anEditWritesThePlainFieldsAndLeavesTheEmailAndPassword(UnitTester $I) : void

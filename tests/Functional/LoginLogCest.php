@@ -23,7 +23,14 @@ class LoginLogCest
 
         $I->haveHttpHeader('User-Agent', self::AGENT);
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => FunctionalTester::PASSWORD, 'stayLoggedIn' => true]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $user->username,
+                'password' => FunctionalTester::PASSWORD,
+                'stayLoggedIn' => true,
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         $cookie = $I->grabCookie('autoLogin');
@@ -37,7 +44,10 @@ class LoginLogCest
         $em->clear();
         $logins = $em->getRepository(UserLoginEntity::class)->findBy(['user' => $user->id], ['id' => 'ASC']);
 
-        $I->assertSame([LoginMethod::Password, LoginMethod::RememberMe], array_map(static fn (UserLoginEntity $login) : LoginMethod => $login->method, $logins));
+        $I->assertSame(
+            [LoginMethod::Password, LoginMethod::RememberMe],
+            array_map(static fn (UserLoginEntity $login) : LoginMethod => $login->method, $logins)
+        );
         $I->assertSame('Chrome', $logins[0]->browser);
         $I->assertSame('140.0.0.0', $logins[0]->browserVersion);
         $I->assertSame('Linux', $logins[0]->platform);

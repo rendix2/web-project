@@ -10,17 +10,20 @@ use Nette\Http\RequestFactory;
  * Adds isFrom() (used by Nette\Application\UI\AccessPolicy since nette/application 3.3),
  * which Contributte\Codeception\Http\Request does not implement. Codeception's internal
  * test requests never carry a real Sec-Fetch-Site header, so - like the pre-existing
- * isSameSite() stub on the parent class - this always reports same-origin/same-site.
+ * isSameSite() stub on the parent class - this reports same-origin/same-site, until a test calls comeFromAnotherSite().
  */
 class Request extends \Contributte\Codeception\Http\Request
 {
     private bool $remoteAddressHidden;
+
+    private bool $crossSite;
 
     public function __construct(RequestFactory $factory)
     {
         parent::__construct($factory);
 
         $this->remoteAddressHidden = false;
+        $this->crossSite = false;
     }
 
     /**
@@ -29,6 +32,14 @@ class Request extends \Contributte\Codeception\Http\Request
     public function hideRemoteAddress() : void
     {
         $this->remoteAddressHidden = true;
+    }
+
+    /**
+     * From now on the requests of this container come from ANOTHER site (`Sec-Fetch-Site: cross-site`): isFrom() says so.
+     */
+    public function comeFromAnotherSite() : void
+    {
+        $this->crossSite = true;
     }
 
     public function getRemoteAddress() : ?string
@@ -42,6 +53,6 @@ class Request extends \Contributte\Codeception\Http\Request
      */
     public function isFrom(FetchSite|array $site, FetchDest|array|null $dest = null, ?bool $user = null) : bool
     {
-        return true;
+        return !$this->crossSite;
     }
 }

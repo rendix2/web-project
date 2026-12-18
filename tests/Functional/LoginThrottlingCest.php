@@ -4,7 +4,7 @@ namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
-use App\UI\Web\User\Login\UserLoginAttemptCheckService;
+use App\Service\UserLoginAttemptCheckService;
 use Codeception\Attribute\Group;
 use Tests\Support\FunctionalTester;
 
@@ -34,7 +34,9 @@ class LoginThrottlingCest
     {
         $service = $this->service($I);
 
-        foreach (['ghost-a', 'ghost-b', 'ghost-c', 'ghost-d'] as $username) {
+        $usernames = ['ghost-a', 'ghost-b', 'ghost-c', 'ghost-d'];
+
+        foreach ($usernames as $username) {
             $service->logAttempt($username, self::IP);
         }
 
@@ -67,7 +69,9 @@ class LoginThrottlingCest
     {
         $service = $this->service($I);
 
-        foreach (['throttle-case', 'THROTTLE-CASE', 'Throttle-Case', 'tHROTTLE-cASE', 'throttle-CASE'] as $i => $username) {
+        $is = ['throttle-case', 'THROTTLE-CASE', 'Throttle-Case', 'tHROTTLE-cASE', 'throttle-CASE'];
+
+        foreach ($is as $i => $username) {
             $service->logAttempt($username, '10.77.77.' . (100 + $i));
         }
 
@@ -90,7 +94,10 @@ class LoginThrottlingCest
     {
         /** @var EntityManagerDecorator $em */
         $em = $I->grabService(EntityManagerDecorator::class);
-        $em->createQuery('DELETE FROM ' . UserLoginAttemptEntity::class . " a WHERE a.username LIKE 'ghost-%' OR LOWER(a.username) LIKE 'throttle-%'")->execute();
+        $em->createQuery(
+            'DELETE FROM ' . UserLoginAttemptEntity::class . " a WHERE a.username LIKE 'ghost-%' OR LOWER(a.username) LIKE 'throttle-%'"
+        )
+            ->execute();
         $em->getConnection()->executeStatement("DELETE FROM user_login_attempt WHERE ip_address <<= '10.77.77.0/24'::inet");
     }
 }

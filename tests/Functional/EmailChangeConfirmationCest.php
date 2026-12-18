@@ -62,7 +62,11 @@ class EmailChangeConfirmationCest
         $toNew = $this->mailTo($I, $newEmail);
         $I->assertNotNull($toNew, 'The confirmation was not sent to the NEW address.');
         $I->assertSame(MailType::EmailChangeConfirm, $toNew->type);
-        $I->assertMatchesRegularExpression('~web\.user\.confirm-email/\?userId=' . $user->id . '&(?:amp;)?key=[0-9a-f]{64}~', $this->sentMail($newEmail), 'The mail that was sent holds no link.');
+        $I->assertMatchesRegularExpression(
+            '~web\.user\.confirm-email/\?userId=' . $user->id . '&(?:amp;)?key=[0-9a-f]{64}~',
+            $this->sentMail($newEmail),
+            'The mail that was sent holds no link.'
+        );
 
         $toOld = $this->mailTo($I, $user->email);
         $I->assertNotNull($toOld, 'The OLD address was not warned.');
@@ -101,7 +105,18 @@ class EmailChangeConfirmationCest
 
         $I->assertSame($newEmail, $this->reload($I, $user)->email);
         $I->assertNull($this->request($I, $user), 'The used request stayed.');
-        $I->assertSame(1, $this->em($I)->getRepository(UserEmailEntity::class)->count(['user' => $user->id, 'email' => $newEmail]), 'The new e-mail is not in the history.');
+        $I->assertSame(
+            1,
+            $this->em($I)
+                ->getRepository(UserEmailEntity::class)
+                ->count(
+                    [
+                        'user' => $user->id,
+                        'email' => $newEmail,
+                    ],
+                ),
+            'The new e-mail is not in the history.'
+        );
 
         // the old address is told that it happened
         $I->assertCount(2, $this->mailsTo($I, $oldEmail), 'The old address was not told that the e-mail changed.');
@@ -143,7 +158,14 @@ class EmailChangeConfirmationCest
 
         // somebody registers with it before the link is opened
         $other = $this->createUser($I, 'ectakenother');
-        $this->em($I)->createQuery('UPDATE ' . UserEntity::class . ' u SET u.email = :e WHERE u.id = :id')->setParameter('e', $newEmail)->setParameter('id', $other->id)->execute();
+        $this->em($I)
+            ->createQuery('UPDATE ' . UserEntity::class . ' u SET u.email = :e WHERE u.id = :id')
+            ->setParameter('e', $newEmail)
+            ->setParameter(
+                'id',
+                $other->id
+            )
+            ->execute();
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
         $I->dontSeeInSource('id="tracy-bs"');
@@ -158,7 +180,11 @@ class EmailChangeConfirmationCest
 
         $this->submitChange($I, $newEmail, self::PASSWORD);
         $key = $this->keyFromMail($I, $newEmail);
-        $I->assertSame(1, preg_match('~cancel-email-change/\?userId=' . $user->id . '&(?:amp;)?key=([0-9a-f]{64})~', $this->sentMail($user->email), $m), 'The warning has no cancel link.');
+        $I->assertSame(
+            1,
+            preg_match('~cancel-email-change/\?userId=' . $user->id . '&(?:amp;)?key=([0-9a-f]{64})~', $this->sentMail($user->email), $m),
+            'The warning has no cancel link.'
+        );
         $url = '/web.user.cancel-email-change/?userId=' . $user->id . '&key=' . ($m[1] ?? '');
 
         // a mail scanner opens every link: that alone cancels nothing
@@ -214,7 +240,13 @@ class EmailChangeConfirmationCest
     private function submitChange(FunctionalTester $I, string $email, string $password) : void
     {
         $I->amOnPage('/web.user.change-email/');
-        $I->submitForm('#frm-changeEmailForm', ['currentPassword' => $password, 'email' => $email]);
+        $I->submitForm(
+            '#frm-changeEmailForm',
+            [
+                'currentPassword' => $password,
+                'email' => $email,
+            ],
+        );
     }
 
     private function newEmail(UserEntity $user, string $suffix = 'new') : string
@@ -274,11 +306,14 @@ class EmailChangeConfirmationCest
     private function sentMail(string $email) : string
     {
         $files = glob(dirname(__DIR__, 2) . '/temp/web/mails/*');
-        usort($files, static function (string $a, string $b) : int {
-            $byTime = filemtime($b) <=> filemtime($a);
+        usort(
+            $files,
+            static function (string $a, string $b) : int {
+                $byTime = (int) filemtime($b) <=> (int) filemtime($a);
 
-            return $byTime !== 0 ? $byTime : strcmp($b, $a);
-        });
+                return $byTime !== 0 ? $byTime : strcmp($b, $a);
+            },
+        );
 
         foreach ($files as $file) {
             $content = (string) file_get_contents($file);
@@ -296,7 +331,13 @@ class EmailChangeConfirmationCest
         $user = $this->createUser($I, $label);
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => self::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $user->username,
+                'password' => self::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         return $user;

@@ -34,7 +34,16 @@ class SecurityHeadersCest
 
         $policy = $response->getHeaderLine('Content-Security-Policy');
 
-        foreach (["default-src 'self'", "script-src 'self' 'nonce-", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"] as $directive) {
+        $directives = [
+            "default-src 'self'",
+            "script-src 'self' 'nonce-",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'none'",
+        ];
+
+        foreach ($directives as $directive) {
             $I->assertStringContainsString($directive, $policy);
         }
 

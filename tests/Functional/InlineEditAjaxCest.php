@@ -26,7 +26,13 @@ class InlineEditAjaxCest
         assert(is_string($page));
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => 'TestUsername', 'password' => 'secret']);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => 'TestUsername',
+                'password' => 'secret',
+            ],
+        );
 
         /** @var EntityManagerDecorator $em */
         $em = $I->grabService(EntityManagerDecorator::class);
@@ -46,7 +52,13 @@ class InlineEditAjaxCest
     public function userListHasInlineEditLinks(FunctionalTester $I) : void
     {
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => 'TestUsername', 'password' => 'secret']);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => 'TestUsername',
+                'password' => 'secret',
+            ],
+        );
         $I->amOnPage('/admin.user.list/');
 
         $I->seeInSource('datagrid-inline-edit-trigger');

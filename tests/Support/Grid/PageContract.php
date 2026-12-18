@@ -54,9 +54,17 @@ final readonly class PageContract
             'title' => $this->normalize($title->count() > 0 ? $title->text() : ''),
             'headings' => $this->texts($this->crawler->filterXPath('//h1|//h2|//h3|//h4|//h5|//h6')),
             'breadcrumb' => $this->texts($this->crawler->filterXPath('//*[contains(@class, "breadcrumb")]//li')),
-            'navigation' => $this->texts($this->crawler->filterXPath('//nav[contains(concat(" ", normalize-space(@class), " "), " navbar ")]//a[normalize-space(.) != ""]')),
+            'navigation' => $this->texts(
+                $this->crawler->filterXPath('//nav[contains(concat(" ", normalize-space(@class), " "), " navbar ")]//a[normalize-space(.) != ""]')
+            ),
             'forms' => $this->forms(),
-            'buttons' => $this->texts($this->crawler->filterXPath('//button[not(ancestor::*[contains(@class, "datagrid")])][normalize-space(.) != ""]|//a[contains(concat(" ", normalize-space(@class), " "), " btn ")][not(ancestor::*[contains(@class, "datagrid")])]')),
+            'buttons' => $this->texts(
+                $this->crawler
+                    ->filterXPath(
+                        '//button[not(ancestor::*[contains(@class, "datagrid")])][normalize-space(.) != ""]'
+                        . '|//a[contains(concat(" ", normalize-space(@class), " "), " btn ")][not(ancestor::*[contains(@class, "datagrid")])]'
+                    )
+            ),
             'grids' => $grids,
         ];
     }
@@ -87,7 +95,9 @@ final readonly class PageContract
             $root = $this->crawler->filterXPath('//div[contains(concat(" ", normalize-space(@class), " "), " datagrid-' . $grid . ' ")]');
         }
 
-        return $this->texts($root->filterXPath('.//thead//th[contains(@class, "col-") and .//a[starts-with(@id, "datagrid-sort-")] or contains(@class, "col-action")]'));
+        return $this->texts(
+            $root->filterXPath('.//thead//th[contains(@class, "col-") and .//a[starts-with(@id, "datagrid-sort-")] or contains(@class, "col-action")]')
+        );
     }
 
     /**
@@ -95,29 +105,37 @@ final readonly class PageContract
      */
     private function forms() : array
     {
-        return $this->crawler->filterXPath('//form[not(ancestor::*[contains(@class, "datagrid")])][not(contains(@id, "-filter"))]')->each(
-            function (Crawler $form) : array {
-                $fields = $form->filterXPath('.//input[@name and not(@type="hidden")]|.//select[@name]|.//textarea[@name]')->each(
-                    static fn (Crawler $field) : array => [
-                        'name' => (string) $field->attr('name'),
-                        'tag' => $field->nodeName(),
-                        'type' => $field->attr('type') ?? '',
-                        'required' => $field->attr('required') !== null,
-                    ],
-                );
+        return $this->crawler
+            ->filterXPath('//form[not(ancestor::*[contains(@class, "datagrid")])][not(contains(@id, "-filter"))]')
+            ->each(
+                function (Crawler $form) : array {
+                    $fields = $form->filterXPath('.//input[@name and not(@type="hidden")]|.//select[@name]|.//textarea[@name]')
+                        ->each(
+                            static function (Crawler $field) : array {
+                                return [
+                                    'name' => (string) $field->attr('name'),
+                                    'tag' => $field->nodeName(),
+                                    'type' => $field->attr('type') ?? '',
+                                    'required' => $field->attr('required') !== null,
+                                ];
+                            },
+                        );
 
-                return [
-                    'id' => (string) $form->attr('id'),
-                    'fields' => array_values(array_filter(
-                        $fields,
-                        static fn (array $field) : bool => !str_starts_with($field['name'], '_') && !str_starts_with($field['name'], 'perPage'),
-                    )),
-                    'labels' => $this->texts($form->filter('label')),
-                    'submit' => $form->filterXPath('.//input[@type="submit"]|.//button[@type="submit"]')->each(
-                        static fn (Crawler $button) : string => trim($button->attr('value') ?? $button->text()),
-                    ),
-                ];
-            },
-        );
+                    return [
+                        'id' => (string) $form->attr('id'),
+                        'fields' => array_values(
+                            array_filter(
+                                $fields,
+                                static fn (array $field) : bool => !str_starts_with($field['name'], '_') && !str_starts_with($field['name'], 'perPage'),
+                            ),
+                        ),
+                        'labels' => $this->texts($form->filter('label')),
+                        'submit' => $form->filterXPath('.//input[@type="submit"]|.//button[@type="submit"]')
+                            ->each(
+                                static fn (Crawler $button) : string => trim($button->attr('value') ?? $button->text()),
+                            ),
+                    ];
+                },
+            );
     }
 }

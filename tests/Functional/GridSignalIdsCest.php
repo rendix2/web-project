@@ -28,13 +28,33 @@ class GridSignalIdsCest
     {
         $role = $this->createRole($I);
 
-        foreach (['abc', '1.5', '', '99999999999999999999999', '1 OR 1=1', '2147483648', '999999999'] as $id) {
-            $I->amOnPage('/admin.role.list/?' . http_build_query(['grid-__id' => $id, 'grid-__key' => 'delete', 'do' => 'grid-actionCallback']));
+        $ids = ['abc', '1.5', '', '99999999999999999999999', '1 OR 1=1', '2147483648', '999999999'];
+
+        foreach ($ids as $id) {
+            $I->amOnPage(
+                '/admin.role.list/?' . http_build_query(
+                    [
+                        'grid-__id' => $id,
+                        'grid-__key' => 'delete',
+                        'do' => 'grid-actionCallback',
+                    ],
+                ),
+            );
             $I->seeRefused(404, 'role delete ' . $id);
         }
 
-        foreach (['abc', '1', Uuid::uuid4()->toString()] as $id) {
-            $I->amOnPage('/admin.user.list/?' . http_build_query(['grid-__id' => $id, 'grid-__key' => 'delete', 'do' => 'grid-actionCallback']));
+        $idsList = ['abc', '1', Uuid::uuid4()->toString()];
+
+        foreach ($idsList as $id) {
+            $I->amOnPage(
+                '/admin.user.list/?' . http_build_query(
+                    [
+                        'grid-__id' => $id,
+                        'grid-__key' => 'delete',
+                        'do' => 'grid-actionCallback',
+                    ],
+                ),
+            );
             $I->seeRefused(404, 'user delete ' . $id);
         }
 
@@ -43,27 +63,59 @@ class GridSignalIdsCest
 
     public function aMalformedOrMissingIdOfTheInlineEditIsNotFound(FunctionalTester $I) : void
     {
-        foreach (['abc', '1.5', '99999999999999999999999'] as $id) {
+        $idsList2 = ['abc', '1.5', '99999999999999999999999'];
+
+        foreach ($idsList2 as $id) {
             $this->ajax($I);
-            $I->sendAjaxGetRequest('/admin.role.list/?' . http_build_query(['grid-id' => $id, 'do' => 'grid-inlineEdit']));
+            $I->sendAjaxGetRequest(
+                '/admin.role.list/?' . http_build_query(
+                    [
+                        'grid-id' => $id,
+                        'do' => 'grid-inlineEdit',
+                    ],
+                ),
+            );
             $I->seeRefused(404, 'role inline edit ' . $id);
         }
 
         $role = $this->createRole($I);
 
-        foreach (['abc', '999999999'] as $id) {
+        $idsList2 = ['abc', '999999999'];
+
+        foreach ($idsList2 as $id) {
             $this->ajax($I);
-            $I->sendAjaxPostRequest('/admin.role.list/?do=grid-filter-submit', [
-                'inline_edit' => ['_id' => $id, '_primary_where_column' => 'id', 'name' => 'Hacked' . $role->id, 'submit' => 'Uložit'],
-            ]);
+            $I->sendAjaxPostRequest(
+                '/admin.role.list/?do=grid-filter-submit',
+                [
+                    'inline_edit' => [
+                        '_id' => $id,
+                        '_primary_where_column' => 'id',
+                        'name' => 'Hacked' . $role->id,
+                        'submit' => 'Uložit',
+                    ],
+                ],
+            );
             $I->seeRefused(404, 'role inline submit ' . $id);
         }
 
-        foreach (['abc', Uuid::uuid4()->toString()] as $id) {
+        $idsList2 = ['abc', Uuid::uuid4()->toString()];
+
+        foreach ($idsList2 as $id) {
             $this->ajax($I);
-            $I->sendAjaxPostRequest('/admin.user.list/?do=grid-filter-submit', [
-                'inline_edit' => ['_id' => $id, '_primary_where_column' => 'uuid', 'fullName' => 'Hacked User', 'username' => 'hacked' . $role->id, 'email' => 'hacked' . $role->id . '@example.com', 'isActive' => '1', 'submit' => 'Uložit'],
-            ]);
+            $I->sendAjaxPostRequest(
+                '/admin.user.list/?do=grid-filter-submit',
+                [
+                    'inline_edit' => [
+                        '_id' => $id,
+                        '_primary_where_column' => 'uuid',
+                        'fullName' => 'Hacked User',
+                        'username' => 'hacked' . $role->id,
+                        'email' => 'hacked' . $role->id . '@example.com',
+                        'isActive' => '1',
+                        'submit' => 'Uložit',
+                    ],
+                ],
+            );
             $I->seeRefused(404, 'user inline submit ' . $id);
         }
 
@@ -76,16 +128,35 @@ class GridSignalIdsCest
         $user = $this->createUser($I);
 
         $this->ajax($I);
-        $I->sendAjaxPostRequest('/admin.role.list/?do=grid-filter-submit', [
-            'inline_edit' => ['_id' => (string) $role->id, '_primary_where_column' => 'id) OR (1=1', 'name' => $role->name . 'x', 'submit' => 'Uložit'],
-        ]);
+        $I->sendAjaxPostRequest(
+            '/admin.role.list/?do=grid-filter-submit',
+            [
+                'inline_edit' => [
+                    '_id' => (string) $role->id,
+                    '_primary_where_column' => 'id) OR (1=1',
+                    'name' => $role->name . 'x',
+                    'submit' => 'Uložit',
+                ],
+            ],
+        );
         $I->dontSeeInSource('id="tracy-bs"');
         $I->assertSame($role->name . 'x', $this->roleName($I, $role->id), 'The inline edit with a forged column did not save (the test request is wrong).');
 
         $this->ajax($I);
-        $I->sendAjaxPostRequest('/admin.user.list/?do=grid-filter-submit', [
-            'inline_edit' => ['_id' => (string) $user->uuid, '_primary_where_column' => 'nope', 'fullName' => 'Grid Renamed', 'username' => $user->username, 'email' => $user->email, 'isActive' => '1', 'submit' => 'Uložit'],
-        ]);
+        $I->sendAjaxPostRequest(
+            '/admin.user.list/?do=grid-filter-submit',
+            [
+                'inline_edit' => [
+                    '_id' => (string) $user->uuid,
+                    '_primary_where_column' => 'nope',
+                    'fullName' => 'Grid Renamed',
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'isActive' => '1',
+                    'submit' => 'Uložit',
+                ],
+            ],
+        );
         $I->dontSeeInSource('id="tracy-bs"');
     }
 

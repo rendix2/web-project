@@ -87,12 +87,15 @@ class AdminFormMappingCest
         $this->login($I);
 
         $I->amOnPage('/admin.user.edit/default/' . $user->uuid);
-        $I->submitForm('#frm-userDetails-form', [
-            'name' => 'NewName',
-            'surname' => 'NewSurname',
-            'username' => 'mapnew' . $tag,
-            'isActive' => '1',
-        ]);
+        $I->submitForm(
+            '#frm-userDetails-form',
+            [
+                'name' => 'NewName',
+                'surname' => 'NewSurname',
+                'username' => 'mapnew' . $tag,
+                'isActive' => '1',
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
@@ -125,7 +128,16 @@ class AdminFormMappingCest
 
         $em = $this->em($I);
         $I->assertSame($newEmail, $em->getRepository(UserEntity::class)->find($user->id)?->email);
-        $I->assertSame(1, $em->getRepository(UserEmailEntity::class)->count(['user' => $user->id, 'email' => $newEmail]));
+        $I->assertSame(
+            1,
+            $em->getRepository(UserEmailEntity::class)
+                ->count(
+                    [
+                        'user' => $user->id,
+                        'email' => $newEmail,
+                    ],
+                ),
+        );
     }
 
     public function thePasswordFormChangesThePasswordAndRemembersIt(FunctionalTester $I) : void
@@ -138,11 +150,14 @@ class AdminFormMappingCest
         $I->amOnPage('/admin.user.edit/default/' . $user->uuid);
         $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
         $I->haveHttpHeader('X-Requested-With', 'XMLHttpRequest');
-        $I->sendAjaxPostRequest('/admin.user.edit/default/' . $user->uuid . '?do=userPassword-form-submit', [
-            'password' => self::PASSWORD . 'N',
-            'password2' => self::PASSWORD . 'N',
-            'send' => 'x',
-        ]);
+        $I->sendAjaxPostRequest(
+            '/admin.user.edit/default/' . $user->uuid . '?do=userPassword-form-submit',
+            [
+                'password' => self::PASSWORD . 'N',
+                'password2' => self::PASSWORD . 'N',
+                'send' => 'x',
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
@@ -170,15 +185,18 @@ class AdminFormMappingCest
         $tag = (string) random_int(100000, 999999);
 
         $I->amOnPage('/admin.user.create/');
-        $I->submitForm('#frm-createForm', [
-            'name' => 'Created',
-            'surname' => 'Person',
-            'username' => 'mapcreate' . $tag,
-            'email' => 'mapcreate' . $tag . '@example.com',
-            'password' => self::PASSWORD,
-            'password2' => self::PASSWORD,
-            'isActive' => '1',
-        ]);
+        $I->submitForm(
+            '#frm-createForm',
+            [
+                'name' => 'Created',
+                'surname' => 'Person',
+                'username' => 'mapcreate' . $tag,
+                'email' => 'mapcreate' . $tag . '@example.com',
+                'password' => self::PASSWORD,
+                'password2' => self::PASSWORD,
+                'isActive' => '1',
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
@@ -200,7 +218,13 @@ class AdminFormMappingCest
     private function login(FunctionalTester $I) : void
     {
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => 'TestUsername', 'password' => 'secret']);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => 'TestUsername',
+                'password' => 'secret',
+            ],
+        );
         $I->seeResponseCodeIs(200);
     }
 

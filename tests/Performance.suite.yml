@@ -1,0 +1,32 @@
+# Suite of the cost of the application, measured by what is DETERMINISTIC: the number of SQL statements of a request (a budget per page,
+# and a request must not run more statements for more rows: N+1). A time is not asserted here: it differs from a machine to a machine
+# (k6 / PHPBench, not a Codeception suite). The same container and database as Integration, the statements are counted by the DBAL
+# logging middleware of the test container (config/codeception/common.neon). See AGENTS.md "Performance tests".
+
+actor: PerformanceTester
+suite_namespace: Tests\Performance
+modules:
+    enabled:
+        - Asserts
+        - Contributte\Codeception\Module\NetteDIModule:
+              tempDir: ../../temp/codeception/performance
+              logDir: ../../log/codeception
+              appDir: ../../app
+              wwwDir: ../../www
+              configFiles:
+                  - ../../config/codeception/common.neon
+                  - ../../config/codeception/local.neon
+              newContainerForEachTest: true
+              removeDefaultExtensions: false
+              # false: see tests/Integration.suite.yml (a debug container is never freed, ContainerIsReleasedCest)
+              debugMode: false
+        - Contributte\Codeception\Module\NetteApplicationModule
+        - Tests\Support\Helper\BootstrapParameters
+        # after NetteDIModule: needs the container created for the test
+        - Tests\Support\Helper\CleanupTestData
+        # the steps of the application (createUser, login, sentMail ...): after the three modules they use
+        - Tests\Support\Helper\AppSteps
+        # the number of the SQL statements an action ran
+        - Tests\Support\Helper\PerformanceSteps
+        - Tests\Support\Helper\EveryTextIsTranslated
+step_decorators: ~

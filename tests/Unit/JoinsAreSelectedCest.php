@@ -19,15 +19,27 @@ class JoinsAreSelectedCest
     {
         $I->assertCount(1, $this->violations("<?php \$q = \$r->createQueryBuilder('p')->leftJoin('p.town', 't')->getQuery();"));
         // 't' is selected, 'c' is not
-        $I->assertSame([[1, 'p.country AS c']], $this->violations("<?php \$q = \$r->createQueryBuilder('p')->join('p.town', 't')->innerJoin('p.country', 'c')->addSelect('t')->getQuery();"));
+        $I->assertSame(
+            [[1, 'p.country AS c']],
+            $this->violations("<?php \$q = \$r->createQueryBuilder('p')->join('p.town', 't')->innerJoin('p.country', 'c')->addSelect('t')->getQuery();")
+        );
     }
 
     public function theDetectorAcceptsSelectedAndScalarAndMarkedJoins(UnitTester $I) : void
     {
         $I->assertSame([], $this->violations("<?php \$q = \$r->createQueryBuilder('p')->addSelect('t')->leftJoin('p.town', 't')->getQuery();"));
-        $I->assertSame([], $this->violations("<?php \$q = \$r->createQueryBuilder('p')->addSelect('t', 'c')->leftJoin('p.town', 't')->join('p.country', 'c')->getQuery();"));
-        $I->assertSame([], $this->violations("<?php \$q = \$r->createQueryBuilder('p')->select('t.name')->addSelect('COUNT(p.id) AS n')->join('p.town', 't')->getQuery();"));
-        $I->assertSame([], $this->violations("<?php \$q = \$r->createQueryBuilder('e')->join('e.chats', 'c') /* @join-filter-only */ ->where('c = :c')->getQuery();"));
+        $I->assertSame(
+            [],
+            $this->violations("<?php \$q = \$r->createQueryBuilder('p')->addSelect('t', 'c')->leftJoin('p.town', 't')->join('p.country', 'c')->getQuery();")
+        );
+        $I->assertSame(
+            [],
+            $this->violations("<?php \$q = \$r->createQueryBuilder('p')->select('t.name')->addSelect('COUNT(p.id) AS n')->join('p.town', 't')->getQuery();")
+        );
+        $I->assertSame(
+            [],
+            $this->violations("<?php \$q = \$r->createQueryBuilder('e')->join('e.chats', 'c') /* @join-filter-only */ ->where('c = :c')->getQuery();")
+        );
     }
 
     public function everyJoinOfTheAppIsSelected(UnitTester $I) : void

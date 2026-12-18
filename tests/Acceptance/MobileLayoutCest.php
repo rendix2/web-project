@@ -75,7 +75,12 @@ class MobileLayoutCest
         $this->emulatePhone($I);
         $this->login($I);
 
-        foreach (['web' => '/', 'admin' => '/admin.user.list/'] as $menu => $page) {
+        $menus = [
+            'web' => '/',
+            'admin' => '/admin.user.list/',
+        ];
+
+        foreach ($menus as $menu => $page) {
             $link = Locator::find('a', ['data-menu' => $menu . '-first']);
 
             $I->amOnPage($page);
@@ -89,14 +94,20 @@ class MobileLayoutCest
     // a window of Chrome cannot be narrower than 500 px: the phone is emulated
     private function emulatePhone(AcceptanceTester $I) : void
     {
-        $I->executeInSelenium(static function (RemoteWebDriver $webDriver) : void {
-            (new ChromeDevToolsDriver($webDriver))->execute('Emulation.setDeviceMetricsOverride', [
-                'width' => self::WIDTH,
-                'height' => 844,
-                'deviceScaleFactor' => 1,
-                'mobile' => true,
-            ]);
-        });
+        $I->executeInSelenium(
+            static function (RemoteWebDriver $webDriver) : void {
+                (new ChromeDevToolsDriver($webDriver))
+                    ->execute(
+                        'Emulation.setDeviceMetricsOverride',
+                        [
+                            'width' => self::WIDTH,
+                            'height' => 844,
+                            'deviceScaleFactor' => 1,
+                            'mobile' => true,
+                        ],
+                    );
+            },
+        );
     }
 
     private function login(AcceptanceTester $I) : void

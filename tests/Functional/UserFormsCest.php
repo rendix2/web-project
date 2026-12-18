@@ -17,7 +17,9 @@ class UserFormsCest
 
     public function publicPagesRender(FunctionalTester $I) : void
     {
-        foreach (['/', '/web.user.login/', '/web.user.registration/', '/web.user.forget-password.request/'] as $url) {
+        $urls = ['/', '/web.user.login/', '/web.user.registration/', '/web.user.forget-password.request/'];
+
+        foreach ($urls as $url) {
             $I->amOnPage($url);
             $I->seeResponseCodeIs(200);
             $I->dontSeeInSource('id="tracy-bs"');
@@ -29,14 +31,17 @@ class UserFormsCest
         $tag = (string) random_int(100000, 999999);
 
         $I->amOnPage('/web.user.registration/');
-        $I->submitForm('#frm-registrationForm', [
-            'name' => 'Reg',
-            'surname' => 'Test',
-            'username' => 'regtest' . $tag,
-            'email' => 'regtest' . $tag . '@example.com',
-            'password' => self::PASSWORD,
-            'password2' => self::PASSWORD,
-        ]);
+        $I->submitForm(
+            '#frm-registrationForm',
+            [
+                'name' => 'Reg',
+                'surname' => 'Test',
+                'username' => 'regtest' . $tag,
+                'email' => 'regtest' . $tag . '@example.com',
+                'password' => self::PASSWORD,
+                'password2' => self::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
@@ -50,7 +55,13 @@ class UserFormsCest
     public function loginWithWrongPasswordShowsAnError(FunctionalTester $I) : void
     {
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => 'TestUsername', 'password' => 'definitely-wrong']);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => 'TestUsername',
+                'password' => 'definitely-wrong',
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         // the same message as for an unknown username (LoginDoesNotRevealAccountsCest)
@@ -70,18 +81,21 @@ class UserFormsCest
         $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
         $I->haveHttpHeader('X-Requested-With', 'XMLHttpRequest');
 
-        $I->sendAjaxPostRequest('/admin.user.list/?do=grid-filter-submit', [
-            'inline_edit' => [
-                '_id' => (string) $user->uuid,
-                '_primary_where_column' => 'uuid',
-                'fullName' => 'Grid Renamed',
-                'username' => 'regtest' . $tag,
-                'email' => 'regtest' . $tag . '@example.com',
-                'isActive' => '1',
-                'submit' => 'x',
+        $I->sendAjaxPostRequest(
+            '/admin.user.list/?do=grid-filter-submit',
+            [
+                'inline_edit' => [
+                    '_id' => (string) $user->uuid,
+                    '_primary_where_column' => 'uuid',
+                    'fullName' => 'Grid Renamed',
+                    'username' => 'regtest' . $tag,
+                    'email' => 'regtest' . $tag . '@example.com',
+                    'isActive' => '1',
+                    'submit' => 'x',
+                ],
+                'perPage' => '20',
             ],
-            'perPage' => '20',
-        ]);
+        );
         $I->seeResponseCodeIs(200);
 
         $em->clear();
@@ -112,10 +126,18 @@ class UserFormsCest
         $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
         $I->haveHttpHeader('X-Requested-With', 'XMLHttpRequest');
 
-        $I->sendAjaxPostRequest('/admin.role.list/?do=grid-filter-submit', [
-            'inline_edit' => ['_id' => (string) $role->id, '_primary_where_column' => 'id', 'name' => $role->name . 'X', 'submit' => 'x'],
-            'perPage' => '20',
-        ]);
+        $I->sendAjaxPostRequest(
+            '/admin.role.list/?do=grid-filter-submit',
+            [
+                'inline_edit' => [
+                    '_id' => (string) $role->id,
+                    '_primary_where_column' => 'id',
+                    'name' => $role->name . 'X',
+                    'submit' => 'x',
+                ],
+                'perPage' => '20',
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         $em->clear();
@@ -125,21 +147,30 @@ class UserFormsCest
     private function login(FunctionalTester $I) : void
     {
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => 'TestUsername', 'password' => 'secret']);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => 'TestUsername',
+                'password' => 'secret',
+            ],
+        );
         $I->seeResponseCodeIs(200);
     }
 
     private function registerUser(FunctionalTester $I, string $tag) : UserEntity
     {
         $I->amOnPage('/web.user.registration/');
-        $I->submitForm('#frm-registrationForm', [
-            'name' => 'Reg',
-            'surname' => 'Test',
-            'username' => 'regtest' . $tag,
-            'email' => 'regtest' . $tag . '@example.com',
-            'password' => self::PASSWORD,
-            'password2' => self::PASSWORD,
-        ]);
+        $I->submitForm(
+            '#frm-registrationForm',
+            [
+                'name' => 'Reg',
+                'surname' => 'Test',
+                'username' => 'regtest' . $tag,
+                'email' => 'regtest' . $tag . '@example.com',
+                'password' => self::PASSWORD,
+                'password2' => self::PASSWORD,
+            ],
+        );
 
         $user = $this->findUser($I, 'regtest' . $tag);
         $I->assertNotNull($user, 'The registration did not create the user.');

@@ -52,7 +52,9 @@ class GridRowPermissionsCest
         $other = $this->createUser($I);
 
         // "edit" is a link, no callback; "nope" does not exist: the datagrid threw DatagridException (a 500 in production)
-        foreach (['nope', 'edit'] as $action) {
+        $actions = ['nope', 'edit'];
+
+        foreach ($actions as $action) {
             $I->amOnPage($this->deleteUrl($action, (string) $other->uuid));
             $I->seeRefused(404, 'action ' . $action);
         }
@@ -62,7 +64,13 @@ class GridRowPermissionsCest
 
     private function deleteUrl(string $action, string $id) : string
     {
-        return '/admin.user.list/?' . http_build_query(['grid-__id' => $id, 'grid-__key' => $action, 'do' => 'grid-actionCallback']);
+        return '/admin.user.list/?' . http_build_query(
+            [
+                'grid-__id' => $id,
+                'grid-__key' => $action,
+                'do' => 'grid-actionCallback',
+            ],
+        );
     }
 
     private function userExists(FunctionalTester $I, string $uuid) : bool

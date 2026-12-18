@@ -27,9 +27,23 @@ class AdminRolePagesCest
         $I->amOnPage(self::LIST . '?' . http_build_query(['grid-filter' => ['id' => (string) $role->id]]));
         $I->assertSame([(string) $role->id], $this->rowIds($I));
 
-        $I->amOnPage(self::LIST . '?' . http_build_query(['grid-sort' => ['name' => 'ASC'], 'grid-perPage' => 100]));
+        $I->amOnPage(
+            self::LIST . '?' . http_build_query(
+                [
+                    'grid-sort' => ['name' => 'ASC'],
+                    'grid-perPage' => 100,
+                ],
+            ),
+        );
         $ascending = $this->rowIds($I);
-        $I->amOnPage(self::LIST . '?' . http_build_query(['grid-sort' => ['name' => 'DESC'], 'grid-perPage' => 100]));
+        $I->amOnPage(
+            self::LIST . '?' . http_build_query(
+                [
+                    'grid-sort' => ['name' => 'DESC'],
+                    'grid-perPage' => 100,
+                ],
+            ),
+        );
         $I->assertSame(array_reverse($ascending), $this->rowIds($I));
     }
 
@@ -42,10 +56,18 @@ class AdminRolePagesCest
 
         $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
         $I->haveHttpHeader('X-Requested-With', 'XMLHttpRequest');
-        $I->sendAjaxPostRequest(self::LIST . '?do=grid-filter-submit', [
-            'inline_edit' => ['_id' => (string) $role->id, '_primary_where_column' => 'id', 'name' => $newName, 'submit' => 'x'],
-            'perPage' => '20',
-        ]);
+        $I->sendAjaxPostRequest(
+            self::LIST . '?do=grid-filter-submit',
+            [
+                'inline_edit' => [
+                    '_id' => (string) $role->id,
+                    '_primary_where_column' => 'id',
+                    'name' => $newName,
+                    'submit' => 'x',
+                ],
+                'perPage' => '20',
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         $I->assertSame($newName, $I->reload(RoleEntity::class, $role->id)?->name);
@@ -57,7 +79,15 @@ class AdminRolePagesCest
         $roleId = $role->id;
         $I->loginAsAdmin();
 
-        $I->amOnPage(self::LIST . '?' . http_build_query(['grid-__id' => $roleId, 'grid-__key' => 'delete', 'do' => 'grid-actionCallback']));
+        $I->amOnPage(
+            self::LIST . '?' . http_build_query(
+                [
+                    'grid-__id' => $roleId,
+                    'grid-__key' => 'delete',
+                    'do' => 'grid-actionCallback',
+                ],
+            ),
+        );
         $I->seeResponseCodeIs(200);
 
         $I->assertNull($I->reload(RoleEntity::class, $roleId));

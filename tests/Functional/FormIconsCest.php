@@ -119,26 +119,37 @@ class FormIconsCest
     private function login(FunctionalTester $I) : void
     {
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => 'TestUsername', 'password' => 'secret']);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => 'TestUsername',
+                'password' => 'secret',
+            ],
+        );
         $I->seeResponseCodeIs(200);
     }
 
     private function seeSubmitIcon(FunctionalTester $I, string $name, string $icon) : void
     {
-        $I->seeElement(sprintf(
-            '//button[@type="submit" and @name="%s"]/i[contains(concat(" ", normalize-space(@class), " "), " %s ")]',
-            $name,
-            $icon
-        ));
+        $I->seeElement(
+            sprintf(
+                '//button[@type="submit" and @name="%s"]/i[contains(concat(" ", normalize-space(@class), " "), " %s ")]',
+                $name,
+                $icon
+            ),
+        );
     }
 
     private function seeIcon(FunctionalTester $I, string $name, string $icon, string $element) : void
     {
-        $I->seeElement(sprintf(
-            '//div[contains(@class, "input-group")]/span[@class="input-group-text"]/i[contains(concat(" ", normalize-space(@class), " "), " %s ")]/parent::span/following-sibling::%s[@name="%s"]',
-            $icon,
-            $element,
-            $name
-        ));
+        $I->seeElement(
+            sprintf(
+                '//div[contains(@class, "input-group")]/span[@class="input-group-text"]'
+                . '/i[contains(concat(" ", normalize-space(@class), " "), " %s ")]/parent::span/following-sibling::%s[@name="%s"]',
+                $icon,
+                $element,
+                $name
+            ),
+        );
     }
 }

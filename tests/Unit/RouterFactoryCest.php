@@ -17,24 +17,50 @@ class RouterFactoryCest
 
     public function theHomePageIsTheDefaultActionOfWebHome(UnitTester $I) : void
     {
-        $I->assertSame(['presenter' => 'Web:Home', 'action' => 'default'], $this->match(''));
+        $I->assertSame(
+            [
+                'presenter' => 'Web:Home',
+                'action' => 'default',
+            ],
+            $this->match(''),
+        );
     }
 
     public function aPresenterAndAnActionAreMatched(UnitTester $I) : void
     {
-        $I->assertSame(['presenter' => 'Web:User:Login', 'action' => 'default'], $this->match('web.user.login/default'));
+        $I->assertSame(
+            [
+                'presenter' => 'Web:User:Login',
+                'action' => 'default',
+            ],
+            $this->match('web.user.login/default'),
+        );
     }
 
     public function aNumericIdIsMatched(UnitTester $I) : void
     {
-        $I->assertSame(['presenter' => 'Admin:User:Edit', 'action' => 'default', 'id' => '12'], $this->match('admin.user.edit/default/12'));
+        $I->assertSame(
+            [
+                'presenter' => 'Admin:User:Edit',
+                'action' => 'default',
+                'id' => '12',
+            ],
+            $this->match('admin.user.edit/default/12'),
+        );
     }
 
     public function aUuidIsMatched(UnitTester $I) : void
     {
         $uuid = '0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d';
 
-        $I->assertSame(['presenter' => 'Web:User:Activation', 'action' => 'default', 'uuid' => $uuid], $this->match('web.user.activation/default/' . $uuid));
+        $I->assertSame(
+            [
+                'presenter' => 'Web:User:Activation',
+                'action' => 'default',
+                'uuid' => $uuid,
+            ],
+            $this->match('web.user.activation/default/' . $uuid),
+        );
     }
 
     public function anIdThatIsNoNumberAndNoUuidIsNotMatched(UnitTester $I) : void
@@ -45,7 +71,14 @@ class RouterFactoryCest
     public function aLinkIsBuiltBackToTheSameUrl(UnitTester $I) : void
     {
         $router = $this->factory()->create();
-        $url = $router->constructUrl(['presenter' => 'Admin:User:Edit', 'action' => 'default', 'id' => 12], new UrlScript(self::BASE, '/'));
+        $url = $router->constructUrl(
+            [
+                'presenter' => 'Admin:User:Edit',
+                'action' => 'default',
+                'id' => 12,
+            ],
+            new UrlScript(self::BASE, '/'),
+        );
 
         $I->assertSame(self::BASE . 'admin.user.edit/default/12', $url);
     }
@@ -53,7 +86,10 @@ class RouterFactoryCest
     public function theLanguageOfThePageStaysInTheBuiltLinks(UnitTester $I) : void
     {
         $router = $this->factory('?locale=en')->create();
-        $params = ['presenter' => 'Web:User:Login', 'action' => 'default'];
+        $params = [
+            'presenter' => 'Web:User:Login',
+            'action' => 'default',
+        ];
 
         $I->assertSame(self::BASE . 'web.user.login/?locale=en', $router->constructUrl($params, new UrlScript(self::BASE, '/')));
         $I->assertSame(self::BASE . 'web.user.login/?locale=sk', $router->constructUrl($params + ['locale' => 'sk'], new UrlScript(self::BASE, '/')));
@@ -61,7 +97,15 @@ class RouterFactoryCest
 
     public function aPageWithoutLanguageBuildsLinksWithoutIt(UnitTester $I) : void
     {
-        $url = $this->factory()->create()->constructUrl(['presenter' => 'Web:User:Login', 'action' => 'default'], new UrlScript(self::BASE, '/'));
+        $url = $this->factory()
+            ->create()
+            ->constructUrl(
+                [
+                    'presenter' => 'Web:User:Login',
+                    'action' => 'default',
+                ],
+                new UrlScript(self::BASE, '/'),
+            );
 
         $I->assertSame(self::BASE . 'web.user.login/', $url);
     }

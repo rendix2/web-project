@@ -33,7 +33,7 @@ class DatagridTranslationsCest
         $text = '';
 
         foreach ($grids as $grid) {
-            $text .= $grid->ownerDocument?->saveHTML($grid);
+            $text .= (string) $grid->ownerDocument?->saveHTML($grid);
         }
 
         $I->assertDoesNotMatchRegularExpression('~\b(?:contributte|ublaboo)_datagrid\.\w+~', $text, $url . ': a datagrid text is not translated.');
@@ -47,7 +47,9 @@ class DatagridTranslationsCest
     {
         $examples = [];
 
-        foreach (['/admin.user.list/', '/admin.role.list/'] as $url) {
+        $urls = ['/admin.user.list/', '/admin.role.list/'];
+
+        foreach ($urls as $url) {
             $examples[$url] = [$url];
         }
 

@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Latte\TimeAgoFilter;
+use App\Service\SystemClock;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
 use DateTimeImmutable;
@@ -61,13 +62,16 @@ class TimeAgoFilterCest
 
     private function filter() : TimeAgoFilter
     {
-        return new TimeAgoFilter(new class () implements Translator {
-            public function translate(string|\Stringable $message, mixed ...$parameters) : string
-            {
-                $count = $parameters[0] ?? null;
+        return new TimeAgoFilter(
+            new class () implements Translator {
+                public function translate(string|\Stringable $message, mixed ...$parameters) : string
+                {
+                    $count = $parameters[0] ?? null;
 
-                return $message . (is_int($count) ? ' ' . $count : '');
-            }
-        });
+                    return $message . (is_int($count) ? ' ' . $count : '');
+                }
+            },
+            new SystemClock(),
+        );
     }
 }

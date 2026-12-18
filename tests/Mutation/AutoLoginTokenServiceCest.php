@@ -1,0 +1,101 @@
+<?php declare(strict_types=1);
+
+namespace Tests\Mutation;
+
+use App\Core\AutoLoginTokenService;
+use App\Model\Entity\UserAutoLoginEntity;
+use App\Model\Entity\UserEntity;
+use Tests\Support\MutationTester;
+
+/**
+ * The "stay logged in" tokens (AutoLoginTokenService): the token is 256 random bits as 64 hex characters, only its SHA-256 goes to the
+ * database, and removing every token of a user also empties the collection the identity map holds for him.
+ *
+ * Target: app/Core/AutoLoginTokenService.php
+ * Missed because: no test looked at the LENGTH of a token (32 +- 1 random bytes) or at the loaded collection after revokeAll()
+ * Found: 2026-12-18 by `make infection`
+ */
+class AutoLoginTokenServiceCest
+{
+    public function anIssuedTokenIsSixtyFourHexCharactersAndOnlyItsHashIsStored(MutationTester $I) : void
+    {
+        $user = $I->createUser('intokissue');
+        $other = $I->createUser('intokissueother');
+        $tokens = $I->grabService(AutoLoginTokenService::class);
+
+        $token = $tokens->issue($user, '127.0.0.1', 'CZ', 'Agent/1.0');
+
+        $I->assertMatchesRegularExpression('~^[0-9a-f]{64}$~', $token);
+        $rows = $I->em()->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $user->id]);
+        $I->assertCount(1, $rows);
+        $I->assertSame(hash('sha256', $token), $rows[0]->tokenHash);
+        $I->assertSame('127.0.0.1', $rows[0]->ipAddress);
+        $I->assertSame('CZ', $rows[0]->countryCode);
+        $I->assertSame('Agent/1.0', $rows[0]->userAgent);
+        $I->assertSame([], $I->em()->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $other->id]));
+    }
+
+    public function everyIssuedTokenIsDifferent(MutationTester $I) : void
+    {
+        $user = $I->createUser('intokdiff');
+        $tokens = $I->grabService(AutoLoginTokenService::class);
+
+        $first = $tokens->issue($user, '127.0.0.1', null, null);
+        $second = $tokens->issue($user, '127.0.0.1', null, null);
+
+        $I->assertNotSame($first, $second);
+    }
+
+    public function aRotatedTokenIsSixtyFourHexCharactersAndReplacesTheHash(MutationTester $I) : void
+    {
+        $user = $I->createUser('intokrotate');
+        $tokens = $I->grabService(AutoLoginTokenService::class);
+        $old = $tokens->issue($user, '127.0.0.1', null, null);
+        $record = $tokens->find($old);
+        $I->assertNotNull($record);
+
+        $new = $tokens->rotate($record);
+
+        $I->assertMatchesRegularExpression('~^[0-9a-f]{64}$~', $new);
+        $I->assertNotSame($old, $new);
+        $I->assertSame(hash('sha256', $new), $record->tokenHash);
+        $I->assertNull($tokens->find($old), 'The old token still works after the rotation.');
+        $I->assertNotNull($tokens->find($new));
+    }
+
+    public function revokingEveryTokenOfUserEmptiesHisLoadedCollectionAndKeepsTheOthers(MutationTester $I) : void
+    {
+        $user = $I->createUser('intokall');
+        $other = $I->createUser('intokallother');
+        $tokens = $I->grabService(AutoLoginTokenService::class);
+        $tokens->issue($user, '127.0.0.1', null, null);
+        $tokens->issue($user, '127.0.0.2', null, null);
+        $kept = $tokens->issue($other, '127.0.0.3', null, null);
+        $id = $user->id;
+
+        // the user is read again with the collection LOADED (the state of a request that has just read the devices)
+        $I->em()->clear();
+        $loaded = $I->em()->getRepository(UserEntity::class)->find($id);
+        $I->assertNotNull($loaded);
+        $I->assertCount(2, $loaded->autoLogins);
+
+        $tokens->revokeAll($loaded);
+
+        $I->assertCount(0, $loaded->autoLogins, 'The collection in the identity map still holds the removed records.');
+        $I->assertSame([], $I->em()->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $id]));
+        $I->assertNotNull($tokens->find($kept), 'The token of another user was removed.');
+    }
+
+    public function revokingOneTokenKeepsTheOtherTokensOfTheSameUser(MutationTester $I) : void
+    {
+        $user = $I->createUser('intokone');
+        $tokens = $I->grabService(AutoLoginTokenService::class);
+        $gone = $tokens->issue($user, '127.0.0.1', null, null);
+        $kept = $tokens->issue($user, '127.0.0.2', null, null);
+
+        $tokens->revoke($gone);
+
+        $I->assertNull($tokens->find($gone));
+        $I->assertNotNull($tokens->find($kept));
+    }
+}

@@ -47,7 +47,25 @@ class CardHeaderTitleIconCest
         preg_match_all('/\.(fa-[a-z0-9-]+)(?=[,{:])/', (string) file_get_contents($css), $defined);
         $known = array_flip($defined[1]);
         // sizing/animation modifiers are not icons
-        $modifiers = ['fa-fw', 'fa-lg', 'fa-xs', 'fa-sm', 'fa-2x', 'fa-3x', 'fa-4x', 'fa-5x', 'fa-spin', 'fa-pulse', 'fa-ul', 'fa-li', 'fa-border', 'fa-inverse', 'fa-stack', 'fa-stack-1x', 'fa-stack-2x'];
+        $modifiers = [
+            'fa-fw',
+            'fa-lg',
+            'fa-xs',
+            'fa-sm',
+            'fa-2x',
+            'fa-3x',
+            'fa-4x',
+            'fa-5x',
+            'fa-spin',
+            'fa-pulse',
+            'fa-ul',
+            'fa-li',
+            'fa-border',
+            'fa-inverse',
+            'fa-stack',
+            'fa-stack-1x',
+            'fa-stack-2x',
+        ];
         $unknown = [];
 
         foreach ($this->templates() as $path => $content) {
@@ -85,7 +103,9 @@ class CardHeaderTitleIconCest
         $known = array_flip($defined[1]);
         $used = [];
 
-        foreach ([$root . '/vendor/ublaboo/datagrid/src', $root . '/app'] as $directory) {
+        $directories = [$root . '/vendor/ublaboo/datagrid/src', $root . '/app'];
+
+        foreach ($directories as $directory) {
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS)) as $file) {
                 if (!$file instanceof \SplFileInfo || !in_array($file->getExtension(), ['php', 'latte'], true)) {
                     continue;
@@ -225,7 +245,10 @@ class CardHeaderTitleIconCest
                     }
                 }
 
-                $h1[] = ['line' => $line, 'header' => $inside];
+                $h1[] = [
+                    'line' => $line,
+                    'header' => $inside,
+                ];
 
                 continue;
             }
@@ -235,12 +258,21 @@ class CardHeaderTitleIconCest
 
             if ($isHeader) {
                 $index = count($headers);
-                $headers[$index] = ['line' => $line, 'html' => ''];
+                $headers[$index] = [
+                    'line' => $line,
+                    'html' => '',
+                ];
             }
 
-            $stack[] = ['header' => $index, 'offset' => $offset];
+            $stack[] = [
+                'header' => $index,
+                'offset' => $offset,
+            ];
         }
 
-        return ['headers' => array_values($headers), 'h1' => $h1];
+        return [
+            'headers' => array_values($headers),
+            'h1' => $h1,
+        ];
     }
 }

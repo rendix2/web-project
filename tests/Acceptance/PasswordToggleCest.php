@@ -14,8 +14,20 @@ class PasswordToggleCest
     public function theEyeButtonShowsAndHidesThePassword(AcceptanceTester $I) : void
     {
         $button = Locator::firstElement('button[data-password-toggle]');
-        $hidden = Locator::find('input', ['name' => 'password', 'type' => 'password']);
-        $shown = Locator::find('input', ['name' => 'password', 'type' => 'text']);
+        $hidden = Locator::find(
+            'input',
+            [
+                'name' => 'password',
+                'type' => 'password',
+            ],
+        );
+        $shown = Locator::find(
+            'input',
+            [
+                'name' => 'password',
+                'type' => 'text',
+            ],
+        );
 
         $I->amOnPage('/web.user.registration/');
         $I->seeElement($hidden);

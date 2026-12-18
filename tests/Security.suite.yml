@@ -1,0 +1,28 @@
+# Security suite: the attacks on the application, one folder per kind (tests/Security/Authorization, Csrf, Xss, Passwords, Injection,
+# Session, Secrets, RateLimit). `make security` runs all of them, `codecept run Security Xss` one folder. The same container and database as
+# Integration (and the shared steps of Helper\AppSteps). See AGENTS.md "Security tests".
+actor: SecurityTester
+suite_namespace: Tests\Security
+modules:
+    enabled:
+        - Asserts
+        - Contributte\Codeception\Module\NetteDIModule:
+              tempDir: ../../temp/codeception/security
+              logDir: ../../log/codeception
+              appDir: ../../app
+              wwwDir: ../../www
+              configFiles:
+                  - ../../config/codeception/common.neon
+                  - ../../config/codeception/local.neon
+              newContainerForEachTest: true
+              removeDefaultExtensions: false
+              # false: see tests/Integration.suite.yml (a debug container is never freed, ContainerIsReleasedCest)
+              debugMode: false
+        - Contributte\Codeception\Module\NetteApplicationModule
+        - Tests\Support\Helper\BootstrapParameters
+        # after NetteDIModule: needs the container created for the test
+        - Tests\Support\Helper\CleanupTestData
+        # the steps of the application (createUser, login, sentMail ...): after the three modules they use
+        - Tests\Support\Helper\AppSteps
+        - Tests\Support\Helper\EveryTextIsTranslated
+step_decorators: ~

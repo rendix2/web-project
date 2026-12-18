@@ -41,7 +41,11 @@ class AccountHardeningCest
     {
         $user = $I->createUser('inguessforms');
         $I->login($user->username, IntegrationTester::PASSWORD);
-        $wrong = ['currentPassword' => 'Wrong-Password-123', 'password' => 'Another-Password-123', 'password2' => 'Another-Password-123'];
+        $wrong = [
+            'currentPassword' => 'Wrong-Password-123',
+            'password' => 'Another-Password-123',
+            'password2' => 'Another-Password-123',
+        ];
 
         for ($i = 0; $i < 5; $i++) {
             $I->amOnPage('/web.user.change-password/');
@@ -49,7 +53,13 @@ class AccountHardeningCest
         }
 
         $I->amOnPage('/web.user.delete-account/');
-        $I->submitForm('#frm-deleteForm', ['currentPassword' => IntegrationTester::PASSWORD, 'confirm' => true]);
+        $I->submitForm(
+            '#frm-deleteForm',
+            [
+                'currentPassword' => IntegrationTester::PASSWORD,
+                'confirm' => true,
+            ],
+        );
         $I->see('Příliš mnoho nesprávných pokusů');
         $I->assertNotNull($I->reload(UserEntity::class, $user->id));
     }
@@ -57,7 +67,16 @@ class AccountHardeningCest
     public function theOwnerIsToldAboutNewPassword(IntegrationTester $I) : void
     {
         $user = $I->createUser('inpwmail');
-        $mails = static fn () : int => $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $user->email, 'type' => MailType::PasswordChanged]);
+        $mails = static function () use ($I, $user) : int {
+            return $I->em()
+                ->getRepository(MailEntity::class)
+                ->count(
+                    [
+                        'emailTo' => $user->email,
+                        'type' => MailType::PasswordChanged,
+                    ],
+                );
+        };
 
         $I->grabService(PasswordChangeFacade::class)->change($user, 'Changed-Password-123');
         $I->assertSame(1, $mails());
@@ -67,7 +86,13 @@ class AccountHardeningCest
 
         $I->loginAsAdmin();
         $I->amOnPage('/admin.user.edit/default/' . $user->uuid->toString());
-        $I->submitForm('#frm-userPassword-form', ['password' => 'Admin-Password-12345', 'password2' => 'Admin-Password-12345']);
+        $I->submitForm(
+            '#frm-userPassword-form',
+            [
+                'password' => 'Admin-Password-12345',
+                'password2' => 'Admin-Password-12345',
+            ],
+        );
         $I->assertSame(3, $mails());
     }
 
@@ -83,6 +108,44 @@ class AccountHardeningCest
         $I->submitForm('#frm-editForm', ['name' => 'Renamed']);
         $I->see('Roli Admin nelze přejmenovat');
         $I->assertSame(BuiltInRole::Admin->value, $I->reload(RoleEntity::class, $role->id)?->name);
+    }
+
+    public function theQuickEditOfTheListCannotDeactivateTheLastAdministrator(IntegrationTester $I) : void
+    {
+        $admin = $I->em()->getRepository(UserEntity::class)->findOneByUsername('TestUsername');
+        $I->assertNotNull($admin);
+
+        $I->loginAsAdmin();
+        $I->amOnPage('/admin.user.list/');
+        $I->em()->getConnection()->beginTransaction();
+
+        try {
+            $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
+            $I->haveHttpHeader('X-Requested-With', 'XMLHttpRequest');
+            $I->sendAjaxPostRequest(
+                '/admin.user.list/?do=grid-filter-submit',
+                [
+                    'inline_edit' => [
+                        '_id' => (string) $admin->uuid,
+                        '_primary_where_column' => 'uuid',
+                        'fullName' => 'Changed Name',
+                        'username' => $admin->username,
+                        'isActive' => '0',
+                        'submit' => 'x',
+                    ],
+                    'perPage' => '20',
+                ],
+            );
+
+            $I->see('Poslední aktivní správce musí zůstat aktivní');
+            $reloaded = $I->reload(UserEntity::class, $admin->id);
+            $I->assertNotNull($reloaded);
+            $I->assertTrue($reloaded->isActive);
+            $I->assertNotSame('Changed', $reloaded->name, 'A refused quick edit saved the other fields.');
+        } finally {
+            $I->em()->getConnection()->rollBack();
+            $I->em()->clear();
+        }
     }
 
     public function theLastAdministratorCannotDeactivateOrDemoteHimself(IntegrationTester $I) : void
@@ -104,7 +167,15 @@ class AccountHardeningCest
             $I->submitForm('#frm-userDetails-form', ['isActive' => false]);
             $I->see('Poslední aktivní správce musí zůstat aktivní');
 
-            $I->amOnPage($url . '?' . http_build_query(['rolesGrid-__id' => $role->id, 'rolesGrid-__key' => 'deleteRole', 'do' => 'rolesGrid-actionCallback']));
+            $I->amOnPage(
+                $url . '?' . http_build_query(
+                    [
+                        'rolesGrid-__id' => $role->id,
+                        'rolesGrid-__key' => 'deleteRole',
+                        'do' => 'rolesGrid-actionCallback',
+                    ],
+                ),
+            );
             $I->see('Poslední aktivní správce musí zůstat aktivní');
 
             $reloaded = $I->reload(UserEntity::class, $admin->id);

@@ -13,7 +13,9 @@ class TranslationsOfThePagesCest
 {
     public function thePagesOfVisitor(IntegrationTester $I) : void
     {
-        foreach (['/web.user.login/', '/web.user.registration/', '/web.user.resend-activation/', '/web.user.forget-password.request/'] as $page) {
+        $pagesList = ['/web.user.login/', '/web.user.registration/', '/web.user.resend-activation/', '/web.user.forget-password.request/'];
+
+        foreach ($pagesList as $page) {
             $I->amOnPage($page);
             $I->seeResponseCodeIs(200);
         }

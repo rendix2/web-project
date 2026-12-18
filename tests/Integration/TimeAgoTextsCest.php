@@ -29,7 +29,9 @@ class TimeAgoTextsCest
             $translator->setLocale($locale);
             $said = [];
 
-            foreach (['-1 day', '-2 days', '-5 days', '+1 day', '+2 days', '+5 days'] as $time) {
+            $times = ['-1 day', '-2 days', '-5 days', '+1 day', '+2 days', '+5 days'];
+
+            foreach ($times as $time) {
                 $said[] = $filter->format($now->modify($time), $now);
             }
 

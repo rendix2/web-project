@@ -16,7 +16,13 @@ class GridFilterCest
     public function roleGridFilterIgnoresCaseAndAccents(FunctionalTester $I) : void
     {
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => 'TestUsername', 'password' => 'secret']);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => 'TestUsername',
+                'password' => 'secret',
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         /** @var EntityManagerDecorator $em */
@@ -32,19 +38,27 @@ class GridFilterCest
         $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
         $I->haveHttpHeader('X-Requested-With', 'XMLHttpRequest');
 
-        foreach (['admingrid' . $tag, 'ADMINGRID' . $tag, 'ÁdminGrid' . $tag] as $filter) {
-            $I->sendAjaxPostRequest('/admin.role.list/?do=grid-filter-submit', [
-                'filter' => ['name' => $filter],
-                'perPage' => '20',
-            ]);
+        $filters = ['admingrid' . $tag, 'ADMINGRID' . $tag, 'ÁdminGrid' . $tag];
+
+        foreach ($filters as $filter) {
+            $I->sendAjaxPostRequest(
+                '/admin.role.list/?do=grid-filter-submit',
+                [
+                    'filter' => ['name' => $filter],
+                    'perPage' => '20',
+                ],
+            );
             $I->seeResponseCodeIs(200);
             $I->seeInSource($role->name);
         }
 
-        $I->sendAjaxPostRequest('/admin.role.list/?do=grid-filter-submit', [
-            'filter' => ['name' => 'admingrid-not-there' . $tag],
-            'perPage' => '20',
-        ]);
+        $I->sendAjaxPostRequest(
+            '/admin.role.list/?do=grid-filter-submit',
+            [
+                'filter' => ['name' => 'admingrid-not-there' . $tag],
+                'perPage' => '20',
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource($role->name);
     }

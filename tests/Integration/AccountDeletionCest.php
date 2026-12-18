@@ -25,12 +25,24 @@ class AccountDeletionCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.delete-account/');
-        $I->submitForm('#frm-deleteForm', ['currentPassword' => 'wrong password', 'confirm' => '1']);
+        $I->submitForm(
+            '#frm-deleteForm',
+            [
+                'currentPassword' => 'wrong password',
+                'confirm' => '1',
+            ],
+        );
         $I->see('Heslo není správné.');
         $I->assertNotNull($I->reload(UserEntity::class, $id));
 
         $I->amOnPage('/web.user.delete-account/');
-        $I->submitForm('#frm-deleteForm', ['currentPassword' => IntegrationTester::PASSWORD, 'confirm' => '1']);
+        $I->submitForm(
+            '#frm-deleteForm',
+            [
+                'currentPassword' => IntegrationTester::PASSWORD,
+                'confirm' => '1',
+            ],
+        );
         $I->see('Váš účet byl smazán.');
 
         $I->assertNull($I->reload(UserEntity::class, $id));

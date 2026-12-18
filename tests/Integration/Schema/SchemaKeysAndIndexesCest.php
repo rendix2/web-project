@@ -35,7 +35,7 @@ class SchemaKeysAndIndexesCest
 
             foreach ($table->getForeignKeys() as $foreignKey) {
                 $columns = $this->schema->foreignKeyColumns($foreignKey);
-                $covered = array_any($leadingColumns, fn ($indexColumns) : bool => array_slice($indexColumns, 0, count($columns)) === $columns);
+                $covered = array_any($leadingColumns, fn (array $indexColumns) : bool => array_slice($indexColumns, 0, count($columns)) === $columns);
 
                 if (!$covered) {
                     $missing[] = $tableName . '.' . implode(', ', $columns) . ' (' . $this->schema->foreignKeyName($foreignKey)

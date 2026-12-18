@@ -50,7 +50,9 @@ class SchemaNamingCest
     {
         $wrong = [];
         foreach ($this->schema->entities() as $meta) {
-            foreach ([...$meta->getFieldNames(), ...$meta->getAssociationNames()] as $property) {
+            $properties = [...$meta->getFieldNames(), ...$meta->getAssociationNames()];
+
+            foreach ($properties as $property) {
                 if (preg_match(self::CAMEL_CASE, $property) !== 1) {
                     $wrong[] = $this->schema->label($meta, $property) . ": expected a camelCase property name, got \"$property\"";
                 }

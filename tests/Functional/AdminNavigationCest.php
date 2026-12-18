@@ -46,7 +46,9 @@ class AdminNavigationCest
         $user = $em->getRepository(UserEntity::class)->findOneBy(['username' => 'TestUsername']);
         $I->assertNotNull($user);
 
-        foreach (['/admin.user.edit/default/' . $user->uuid, '/admin.user.create/'] as $url) {
+        $urls = ['/admin.user.edit/default/' . $user->uuid, '/admin.user.create/'];
+
+        foreach ($urls as $url) {
             $I->amOnPage($url);
             $I->seeElement(self::USERS . '[contains(concat(" ", normalize-space(@class), " "), " active ")]');
             $I->dontSeeElement(self::ROLES . '[contains(concat(" ", normalize-space(@class), " "), " active ")]');
@@ -62,7 +64,9 @@ class AdminNavigationCest
         $role = $em->getRepository(RoleEntity::class)->findOneBy([], ['id' => 'ASC']);
         $I->assertNotNull($role);
 
-        foreach (['/admin.role.edit/default/' . $role->id, '/admin.role.create/'] as $url) {
+        $urlsList = ['/admin.role.edit/default/' . $role->id, '/admin.role.create/'];
+
+        foreach ($urlsList as $url) {
             $I->amOnPage($url);
             $I->seeElement(self::ROLES . '[contains(concat(" ", normalize-space(@class), " "), " active ")]');
             $I->dontSeeElement(self::USERS . '[contains(concat(" ", normalize-space(@class), " "), " active ")]');
@@ -90,7 +94,13 @@ class AdminNavigationCest
     private function login(FunctionalTester $I) : void
     {
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => 'TestUsername', 'password' => 'secret']);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => 'TestUsername',
+                'password' => 'secret',
+            ],
+        );
         $I->seeResponseCodeIs(200);
     }
 }

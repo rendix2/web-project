@@ -19,7 +19,8 @@ class QueriesUseTheQueryBuilderCest
         '~->createQuery\s*\((?!\s*\$\w+->getDQL\(\)\s*\))\s*[^)\s]~' => 'hand-written DQL (createQuery)',
         '~->createNativeQuery\s*\(~' => 'hand-written SQL (createNativeQuery)',
         '~->(?:executeQuery|executeStatement|executeUpdate)\s*\(\s*[^)\s]~' => 'hand-written SQL (execute* with an SQL string)',
-        '~->fetch(?:One|Associative|AllAssociative|AllNumeric|FirstColumn|AllKeyValue|AllAssociativeIndexed)\s*\(\s*[^)\s]~' => 'hand-written SQL (fetch* with an SQL string)',
+        '~->fetch(?:One|Associative|AllAssociative|AllNumeric|FirstColumn|AllKeyValue|AllAssociativeIndexed)'
+            . '\s*\(\s*[^)\s]~' => 'hand-written SQL (fetch* with an SQL string)',
     ];
 
     public function theApplicationWritesNoQueriesByHand(UnitTester $I) : void

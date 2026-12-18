@@ -19,7 +19,9 @@ class NoDeprecatedHtmlFactoriesCest
         $found = [];
         $scanned = 0;
 
-        foreach (['app', 'tests'] as $directory) {
+        $directories = ['app', 'tests'];
+
+        foreach ($directories as $directory) {
             $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . '/' . $directory, \FilesystemIterator::SKIP_DOTS));
 
             foreach ($files as $file) {
@@ -28,7 +30,10 @@ class NoDeprecatedHtmlFactoriesCest
                 }
 
                 // this very test names the deprecated calls
-                if ($file->getFilename() === basename(__FILE__) || str_contains($file->getPathname(), '/_output/') || str_contains($file->getPathname(), '/_generated/')) {
+                if ($file->getFilename() === basename(__FILE__) || str_contains($file->getPathname(), '/_output/') || str_contains(
+                    $file->getPathname(),
+                    '/_generated/'
+                )) {
                     continue;
                 }
 
@@ -37,7 +42,10 @@ class NoDeprecatedHtmlFactoriesCest
 
                 if (preg_match_all(self::PATTERN, $content, $matches, PREG_OFFSET_CAPTURE) > 0) {
                     foreach ($matches[0] as [$match, $offset]) {
-                        $found[] = substr($file->getPathname(), strlen($root) + 1) . ':' . (substr_count(substr($content, 0, $offset), "\n") + 1) . ' ' . $match;
+                        $found[] = substr($file->getPathname(), strlen($root) + 1) . ':' . (substr_count(
+                            substr($content, 0, $offset),
+                            "\n"
+                        ) + 1) . ' ' . $match;
                     }
                 }
             }

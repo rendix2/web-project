@@ -2,12 +2,15 @@
 
 namespace Tests\Unit;
 
+use Codeception\Attribute\Group;
 use Tests\Support\UnitTester;
 
 /**
  * OPcache is on and set the same way in alfred, web-project and family-tree (the same opcache.ini, in the dev and the production
  * image): the PHP running the tests uses every setting of the file, and both Dockerfiles copy it.
  */
+// `make infection` runs PHP with the JIT off (tests/infection-ini/jit-off.ini): this test cannot see the settings of the file there
+#[Group('jit-settings')]
 class OpcacheSettingsCest
 {
     private const string FILE = '.docker/web/config/opcache.ini';
@@ -29,7 +32,9 @@ class OpcacheSettingsCest
 
     public function bothImagesCopyTheFile(UnitTester $I) : void
     {
-        foreach (['.docker/web/Dockerfile', '.docker/web/prod.Dockerfile'] as $dockerfile) {
+        $dockerfiles = ['.docker/web/Dockerfile', '.docker/web/prod.Dockerfile'];
+
+        foreach ($dockerfiles as $dockerfile) {
             $source = (string) file_get_contents(dirname(__DIR__, 2) . '/' . $dockerfile);
             $I->assertStringContainsString(dirname(self::FILE) . '/', $source, $dockerfile . ' does not copy ' . self::FILE);
             $I->assertDoesNotMatchRegularExpression('~echo\s+"opcache\.~', $source, $dockerfile . ' sets OPcache on its own - use ' . self::FILE);

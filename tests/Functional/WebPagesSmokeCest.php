@@ -26,31 +26,111 @@ class WebPagesSmokeCest
      * url => expected answer per role (200 = rendered, LOGIN = sent to the login, otherwise the code it is refused with)
      */
     private const array PAGES = [
-        '/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
-        '/web.user.login/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
-        '/web.user.registration/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
-        '/web.user.resend-activation/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
-        '/web.user.forget-password.request/' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        '/' => [
+            'anonymous' => self::OK,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
+        '/web.user.login/' => [
+            'anonymous' => self::OK,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
+        '/web.user.registration/' => [
+            'anonymous' => self::OK,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
+        '/web.user.resend-activation/' => [
+            'anonymous' => self::OK,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
+        '/web.user.forget-password.request/' => [
+            'anonymous' => self::OK,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
         // the link of the warning about an e-mail change: opening it changes nothing, whatever the key
-        '/web.user.cancel-email-change/?userId=1&key=none' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.cancel-email-change/?userId=1&key=none' => [
+            'anonymous' => self::OK,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
         // the public profile of a user
-        '/web.user.view/default/{user}' => ['anonymous' => self::OK, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.view/default/{user}' => [
+            'anonymous' => self::OK,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
 
-        '/web.user.edit/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
-        '/web.user.change-password/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
-        '/web.user.change-email/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
-        '/web.user.delete-account/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
-        '/web.user.login-history/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
-        '/web.user.devices/' => ['anonymous' => self::LOGIN, 'User' => self::OK, 'Admin' => self::OK],
+        '/web.user.edit/' => [
+            'anonymous' => self::LOGIN,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
+        '/web.user.change-password/' => [
+            'anonymous' => self::LOGIN,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
+        '/web.user.change-email/' => [
+            'anonymous' => self::LOGIN,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
+        '/web.user.delete-account/' => [
+            'anonymous' => self::LOGIN,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
+        '/web.user.login-history/' => [
+            'anonymous' => self::LOGIN,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
+        '/web.user.devices/' => [
+            'anonymous' => self::LOGIN,
+            'User' => self::OK,
+            'Admin' => self::OK,
+        ],
 
         // #[RequiresPermission] (PresenterAccessService): the login page without a login, 403 without the permission
-        '/admin.user.list/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
-        '/admin.user.create/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
-        '/admin.user.edit/default/{user}' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
-        '/admin.login-history.list/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
-        '/admin.role.list/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
-        '/admin.role.create/' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
-        '/admin.role.edit/default/{role}' => ['anonymous' => self::LOGIN, 'User' => 403, 'Admin' => self::OK],
+        '/admin.user.list/' => [
+            'anonymous' => self::LOGIN,
+            'User' => 403,
+            'Admin' => self::OK,
+        ],
+        '/admin.user.create/' => [
+            'anonymous' => self::LOGIN,
+            'User' => 403,
+            'Admin' => self::OK,
+        ],
+        '/admin.user.edit/default/{user}' => [
+            'anonymous' => self::LOGIN,
+            'User' => 403,
+            'Admin' => self::OK,
+        ],
+        '/admin.login-history.list/' => [
+            'anonymous' => self::LOGIN,
+            'User' => 403,
+            'Admin' => self::OK,
+        ],
+        '/admin.role.list/' => [
+            'anonymous' => self::LOGIN,
+            'User' => 403,
+            'Admin' => self::OK,
+        ],
+        '/admin.role.create/' => [
+            'anonymous' => self::LOGIN,
+            'User' => 403,
+            'Admin' => self::OK,
+        ],
+        '/admin.role.edit/default/{role}' => [
+            'anonymous' => self::LOGIN,
+            'User' => 403,
+            'Admin' => self::OK,
+        ],
     ];
 
     /**

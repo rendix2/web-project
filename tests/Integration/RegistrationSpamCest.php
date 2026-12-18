@@ -59,15 +59,18 @@ class RegistrationSpamCest
     private function register(IntegrationTester $I, string $tag, string $homepage) : void
     {
         $I->amOnPage('/web.user.registration/');
-        $I->submitForm('#frm-registrationForm', [
-            'name' => 'Reg',
-            'surname' => 'Spam',
-            'username' => $tag,
-            'email' => $tag . '@example.com',
-            'password' => IntegrationTester::PASSWORD,
-            'password2' => IntegrationTester::PASSWORD,
-            'homepage' => $homepage,
-        ]);
+        $I->submitForm(
+            '#frm-registrationForm',
+            [
+                'name' => 'Reg',
+                'surname' => 'Spam',
+                'username' => $tag,
+                'email' => $tag . '@example.com',
+                'password' => IntegrationTester::PASSWORD,
+                'password2' => IntegrationTester::PASSWORD,
+                'homepage' => $homepage,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->em()->clear();
     }

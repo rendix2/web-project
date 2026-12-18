@@ -14,7 +14,9 @@ use Tests\Support\UnitTester;
  */
 class NoFloatsCest
 {
-    private const string PATTERN = '~\bfloat-(?:start|end|left|right|none|sm-\w+|md-\w+|lg-\w+|xl-\w+|xxl-\w+)\b|\bpull-(?:left|right)\b|\bclearfix\b|\bfloat\s*:\s*(?:left|right|inline-start|inline-end)\b~';
+    private const string PATTERN = '~\bfloat-(?:start|end|left|right|none|sm-\w+|md-\w+|lg-\w+|xl-\w+|xxl-\w+)\b'
+        . '|\bpull-(?:left|right)\b|\bclearfix\b'
+        . '|\bfloat\s*:\s*(?:left|right|inline-start|inline-end)\b~';
 
     public function nothingInTheApplicationFloats(UnitTester $I) : void
     {
@@ -22,7 +24,9 @@ class NoFloatsCest
         $found = [];
         $scanned = 0;
 
-        foreach (['app', 'assets'] as $directory) {
+        $directories = ['app', 'assets'];
+
+        foreach ($directories as $directory) {
             if (!is_dir($root . '/' . $directory)) {
                 continue;
             }
@@ -44,7 +48,10 @@ class NoFloatsCest
 
                 if (preg_match_all(self::PATTERN, $content, $matches, PREG_OFFSET_CAPTURE) > 0) {
                     foreach ($matches[0] as [$match, $offset]) {
-                        $found[] = substr($file->getPathname(), strlen($root) + 1) . ':' . (substr_count(substr($content, 0, $offset), "\n") + 1) . ' ' . $match;
+                        $found[] = substr($file->getPathname(), strlen($root) + 1) . ':' . (substr_count(
+                            substr($content, 0, $offset),
+                            "\n"
+                        ) + 1) . ' ' . $match;
                     }
                 }
             }

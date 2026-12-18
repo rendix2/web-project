@@ -26,7 +26,13 @@ class LoginLogoutCest
 
         $I->amOnPage('/web.user.login/');
         $I->checkOption('#frm-loginForm-stayLoggedIn');
-        $I->submitForm('#frm-loginForm', ['username' => $userEntity->username, 'password' => self::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $userEntity->username,
+                'password' => self::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->seeCookie(AutoLoginAuthenticator::COOKIE_NAME);
@@ -53,7 +59,13 @@ class LoginLogoutCest
         $userEntity = $this->createActiveUser($I, 'nostay');
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $userEntity->username, 'password' => self::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $userEntity->username,
+                'password' => self::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->dontSeeCookie(AutoLoginAuthenticator::COOKIE_NAME);
@@ -70,7 +82,13 @@ class LoginLogoutCest
 
         $I->amOnPage('/web.user.login/');
         $I->checkOption('#frm-loginForm-stayLoggedIn');
-        $I->submitForm('#frm-loginForm', ['username' => $userEntity->username, 'password' => self::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $userEntity->username,
+                'password' => self::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->seeCookie(AutoLoginAuthenticator::COOKIE_NAME);
 

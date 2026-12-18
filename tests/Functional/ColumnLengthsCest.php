@@ -27,10 +27,12 @@ class ColumnLengthsCest
 
         foreach ($columns as [$class, $table, $field, $column, $length]) {
             $mapped = $em->getClassMetadata($class)->getFieldMapping($field)->length;
-            $stored = $em->getConnection()->fetchOne(
-                'SELECT character_maximum_length FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?',
-                [$table, $column]
-            );
+            $stored = $em->getConnection()
+                ->fetchOne(
+                    'SELECT character_maximum_length FROM information_schema.columns '
+                    . 'WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?',
+                    [$table, $column]
+                );
 
             $I->assertSame($length, $mapped, $class . '::$' . $field . ' (mapping)');
             $I->assertSame($length, is_numeric($stored) ? (int) $stored : null, $table . '.' . $column . ' (database)');

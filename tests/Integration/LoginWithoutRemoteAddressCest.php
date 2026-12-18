@@ -22,7 +22,13 @@ class LoginWithoutRemoteAddressCest
 
         $I->amOnPage('/web.user.login/');
         $I->checkOption('#frm-loginForm-stayLoggedIn');
-        $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => IntegrationTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $user->username,
+                'password' => IntegrationTester::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         $em = $I->em();

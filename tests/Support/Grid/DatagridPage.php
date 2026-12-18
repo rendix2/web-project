@@ -27,23 +27,25 @@ final readonly class DatagridPage
      */
     public function gridNames() : array
     {
-        $names = $this->crawler->filterXPath('//div[contains(concat(" ", normalize-space(@class), " "), " datagrid ")]')->each(
-            static function (Crawler $grid) : array {
-                if ($grid->attr('data-datagrid-name') !== null) { // contributte/datagrid 7
-                    return [$grid->attr('data-datagrid-name')];
-                }
-
-                $names = [];
-
-                foreach (explode(' ', (string) $grid->attr('class')) as $class) { // ublaboo/datagrid 6
-                    if (str_starts_with($class, 'datagrid-')) {
-                        $names[] = substr($class, strlen('datagrid-'));
+        $names = $this->crawler
+            ->filterXPath('//div[contains(concat(" ", normalize-space(@class), " "), " datagrid ")]')
+            ->each(
+                static function (Crawler $grid) : array {
+                    if ($grid->attr('data-datagrid-name') !== null) { // contributte/datagrid 7
+                        return [$grid->attr('data-datagrid-name')];
                     }
-                }
 
-                return $names;
-            },
-        );
+                        $names = [];
+
+                    foreach (explode(' ', (string) $grid->attr('class')) as $class) { // ublaboo/datagrid 6
+                        if (str_starts_with($class, 'datagrid-')) {
+                            $names[] = substr($class, strlen('datagrid-'));
+                        }
+                    }
+
+                        return $names;
+                },
+            );
 
         return array_values(array_unique(array_merge(...$names)));
     }
@@ -58,9 +60,11 @@ final readonly class DatagridPage
      */
     public function columns(string $grid) : array
     {
-        $keys = $this->grid($grid)->filterXPath('.//thead//th[contains(@class, "col-")]')->each(
-            fn (Crawler $th) : ?string => $this->columnKey($th),
-        );
+        $keys = $this->grid($grid)
+            ->filterXPath('.//thead//th[contains(@class, "col-")]')
+            ->each(
+                fn (Crawler $th) : ?string => $this->columnKey($th),
+            );
 
         return array_values(array_unique(array_filter($keys, static fn (?string $key) : bool => $key !== null && $key !== 'action')));
     }
@@ -70,9 +74,11 @@ final readonly class DatagridPage
      */
     public function sortUrls(string $grid) : array
     {
-        $links = $this->grid($grid)->filterXPath('.//thead//a[starts-with(@id, "datagrid-sort-")]')->each(
-            static fn (Crawler $link) : array => [substr((string) $link->attr('id'), strlen('datagrid-sort-')), (string) $link->attr('href')],
-        );
+        $links = $this->grid($grid)
+            ->filterXPath('.//thead//a[starts-with(@id, "datagrid-sort-")]')
+            ->each(
+                static fn (Crawler $link) : array => [substr((string) $link->attr('id'), strlen('datagrid-sort-')), (string) $link->attr('href')],
+            );
 
         return array_column($links, 1, 0);
     }
@@ -82,29 +88,39 @@ final readonly class DatagridPage
      */
     public function filters(string $grid) : array
     {
-        $fields = $this->grid($grid)->filterXPath('.//thead//*[(self::input or self::select) and starts-with(@name, "filter[")]')->each(
-            static function (Crawler $field) : ?array {
-                $name = (string) $field->attr('name');
-                if (preg_match('~^filter\[([^\]]+)\]~', $name, $m) !== 1) {
-                    return null;
-                }
+        $fields = $this->grid($grid)
+            ->filterXPath('.//thead//*[(self::input or self::select) and starts-with(@name, "filter[")]')
+            ->each(
+                static function (Crawler $field) : ?array {
+                        $name = (string) $field->attr('name');
+                    if (preg_match('~^filter\[([^\]]+)\]~', $name, $m) !== 1) {
+                        return null;
+                    }
 
-                $options = [];
-                $kind = 'text';
+                        $options = [];
+                        $kind = 'text';
 
-                if (preg_match('~^filter\[[^\]]+\]\[(from|to)\]$~', $name) === 1) {
-                    $kind = 'range';
-                } elseif ($field->nodeName() === 'select') {
-                    $kind = $field->attr('multiple') !== null ? 'multiselect' : 'select';
-                    $values = $field->filter('option')->each(static fn (Crawler $option) : string => (string) $option->attr('value'));
-                    $options = array_values(array_filter($values, static fn (string $value) : bool => $value !== ''));
-                } elseif ($field->attr('data-provide') === 'datepicker' || $field->attr('data-datagrid-datepicker') !== null || str_contains((string) $field->attr('class'), 'datepicker')) {
-                    $kind = 'date';
-                }
+                    if (preg_match('~^filter\[[^\]]+\]\[(from|to)\]$~', $name) === 1) {
+                        $kind = 'range';
+                    } elseif ($field->nodeName() === 'select') {
+                        $kind = $field->attr('multiple') !== null ? 'multiselect' : 'select';
+                        $values = $field->filter('option')->each(static fn (Crawler $option) : string => (string) $option->attr('value'));
+                        $options = array_values(array_filter($values, static fn (string $value) : bool => $value !== ''));
+                    } elseif ($field->attr('data-provide') === 'datepicker' || $field->attr('data-datagrid-datepicker') !== null || str_contains(
+                        (string) $field->attr('class'),
+                        'datepicker'
+                    )) {
+                        $kind = 'date';
+                    }
 
-                return ['key' => $m[1], 'name' => $name, 'kind' => $kind, 'options' => $options];
-            },
-        );
+                        return [
+                            'key' => $m[1],
+                            'name' => $name,
+                            'kind' => $kind,
+                            'options' => $options,
+                        ];
+                },
+            );
 
         $filters = [];
         $ranges = [];
@@ -133,9 +149,11 @@ final readonly class DatagridPage
      */
     public function rowIds(string $grid) : array
     {
-        return $this->grid($grid)->filterXPath('.//tbody/tr[@data-id]')->each(
-            static fn (Crawler $row) : string => (string) $row->attr('data-id'),
-        );
+        return $this->grid($grid)
+            ->filterXPath('.//tbody/tr[@data-id]')
+            ->each(
+                static fn (Crawler $row) : string => (string) $row->attr('data-id'),
+            );
     }
 
     /**
@@ -143,13 +161,15 @@ final readonly class DatagridPage
      */
     public function cells(string $grid, string $column) : array
     {
-        return $this->grid($grid)->filterXPath('.//tbody/tr[@data-id]')->each(
-            static function (Crawler $row) use ($column) : string {
-                $cell = $row->filterXPath('.//td[contains(concat(" ", normalize-space(@class), " "), " col-' . $column . ' ")]');
+        return $this->grid($grid)
+            ->filterXPath('.//tbody/tr[@data-id]')
+            ->each(
+                static function (Crawler $row) use ($column) : string {
+                        $cell = $row->filterXPath('.//td[contains(concat(" ", normalize-space(@class), " "), " col-' . $column . ' ")]');
 
-                return $cell->count() === 0 ? '' : trim(preg_replace('~\s+~u', ' ', $cell->text()));
-            },
-        );
+                        return $cell->count() === 0 ? '' : trim(preg_replace('~\s+~u', ' ', $cell->text()));
+                },
+            );
     }
 
     /**
@@ -187,9 +207,11 @@ final readonly class DatagridPage
      */
     public function perPageOptions(string $grid) : array
     {
-        return $this->grid($grid)->filterXPath('.//select[@name="perPage"]/option')->each(
-            static fn (Crawler $option) : string => (string) $option->attr('value'),
-        );
+        return $this->grid($grid)
+            ->filterXPath('.//select[@name="perPage"]/option')
+            ->each(
+                static fn (Crawler $option) : string => (string) $option->attr('value'),
+            );
     }
 
     /**
@@ -226,9 +248,11 @@ final readonly class DatagridPage
      */
     public function summary(string $grid) : array
     {
-        $cells = $this->grid($grid)->filterXPath('.//tr[contains(@class, "datagrid-row-columns-summary")]/td')->each(
-            fn (Crawler $td) : array => [$this->columnKey($td), trim(preg_replace('~\s+~u', ' ', $td->text()))],
-        );
+        $cells = $this->grid($grid)
+            ->filterXPath('.//tr[contains(@class, "datagrid-row-columns-summary")]/td')
+            ->each(
+                fn (Crawler $td) : array => [$this->columnKey($td), trim(preg_replace('~\s+~u', ' ', $td->text()))],
+            );
 
         $summary = [];
 
@@ -246,9 +270,11 @@ final readonly class DatagridPage
      */
     public function rowActionTitles(string $grid) : array
     {
-        return $this->grid($grid)->filterXPath('(.//tbody/tr[@data-id])[1]//td[contains(@class, "col-action")]//a')->each(
-            static fn (Crawler $a) : string => trim($a->attr('title') ?? $a->text()),
-        );
+        return $this->grid($grid)
+            ->filterXPath('(.//tbody/tr[@data-id])[1]//td[contains(@class, "col-action")]//a')
+            ->each(
+                static fn (Crawler $a) : string => trim($a->attr('title') ?? $a->text()),
+            );
     }
 
     private function grid(string $name) : Crawler
@@ -282,9 +308,11 @@ final readonly class DatagridPage
      */
     private function columnLinks(string $grid, string $signal) : array
     {
-        $hrefs = $this->grid($grid)->filterXPath('.//a[contains(@href, "do=' . $grid . '-' . $signal . '")]')->each(
-            static fn (Crawler $link) : string => (string) $link->attr('href'),
-        );
+        $hrefs = $this->grid($grid)
+            ->filterXPath('.//a[contains(@href, "do=' . $grid . '-' . $signal . '")]')
+            ->each(
+                static fn (Crawler $link) : string => (string) $link->attr('href'),
+            );
 
         $urls = [];
 

@@ -6,7 +6,7 @@ use App\Core\AutoLoginTokenService;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
-use App\Model\Enum\PasswordResetLinkState;
+use App\Model\Enum\LinkState;
 use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
 use App\Service\UserPasswordService;
@@ -52,13 +52,13 @@ class PasswordFacadesCest
         $I->em()->persist($request);
         $I->em()->flush();
 
-        $I->assertSame(PasswordResetLinkState::Valid, $facade->inspect((string) $user->id, 'key-' . $user->id));
-        $I->assertSame(PasswordResetLinkState::Unknown, $facade->inspect((string) $user->id, 'another key'));
+        $I->assertSame(LinkState::Valid, $facade->inspect((string) $user->id, 'key-' . $user->id));
+        $I->assertSame(LinkState::Unknown, $facade->inspect((string) $user->id, 'another key'));
 
         $request->validUntil = new DateTimeImmutable('-1 minute');
         $I->em()->flush();
 
-        $I->assertSame(PasswordResetLinkState::Expired, $facade->inspect((string) $user->id, 'key-' . $user->id));
+        $I->assertSame(LinkState::Expired, $facade->inspect((string) $user->id, 'key-' . $user->id));
         $I->assertSame(0, $I->em()->getRepository(UserPasswordRequestEntity::class)->count(['user' => $user->id]), 'An expired link kept its request.');
     }
 

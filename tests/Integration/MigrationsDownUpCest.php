@@ -106,15 +106,17 @@ class MigrationsDownUpCest
     private function factory(Connection $connection) : DependencyFactory
     {
         return DependencyFactory::fromConnection(
-            new ConfigurationArray([
-                'table_storage' => [
-                    'table_name' => 'migrations',
-                    'version_column_name' => 'version',
+            new ConfigurationArray(
+                [
+                    'table_storage' => [
+                        'table_name' => 'migrations',
+                        'version_column_name' => 'version',
+                    ],
+                    'migrations_paths' => [
+                        rtrim(self::NAMESPACE, '\\') => dirname(__DIR__, 2) . '/app/Database/Migrations',
+                    ],
                 ],
-                'migrations_paths' => [
-                    rtrim(self::NAMESPACE, '\\') => dirname(__DIR__, 2) . '/app/Database/Migrations',
-                ],
-            ]),
+            ),
             new ExistingConnection($connection),
         );
     }

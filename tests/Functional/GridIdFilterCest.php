@@ -43,7 +43,9 @@ class GridIdFilterCest
         $url = $example[0];
         assert(is_string($url));
 
-        foreach (['abc', '1.5', '1 OR 1=1', "1' OR '1'='1", '-1', '99999999999999999999999'] as $junk) {
+        $junks = ['abc', '1.5', '1 OR 1=1', "1' OR '1'='1", '-1', '99999999999999999999999'];
+
+        foreach ($junks as $junk) {
             $I->amOnPage($url . '?' . http_build_query(['grid-filter' => ['id' => $junk]]));
             $this->assertPageIsFine($I, $url . ' id = ' . $junk);
 
@@ -94,7 +96,9 @@ class GridIdFilterCest
         clearstatcache();
         $size = 0;
 
-        foreach ([dirname(__DIR__, 2) . '/log/exception.log', dirname(__DIR__, 2) . '/log/web/exception.log'] as $file) {
+        $files = [dirname(__DIR__, 2) . '/log/exception.log', dirname(__DIR__, 2) . '/log/web/exception.log'];
+
+        foreach ($files as $file) {
             $size += is_file($file) ? (int) filesize($file) : 0;
         }
 

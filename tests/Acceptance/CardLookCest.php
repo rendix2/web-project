@@ -34,26 +34,30 @@ class CardLookCest
             $I->wait(1);
 
             /** @var list<array{radius: string, shadow: string, cls: string}> $found */
-            $found = $I->executeJS(<<<'JS'
-                // a card under the mouse is lifted on purpose (the home page): its hover state is not its look
-                return Array.from(document.querySelectorAll('.card')).filter(function (card) {
-                    return !card.matches(':hover');
-                }).map(function (card) {
-                    var s = getComputedStyle(card);
-                    return {
-                        radius: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].join(' '),
-                        shadow: s.boxShadow,
-                        cls: card.className
-                    };
-                });
-JS);
+            $found = $I->executeJS(
+                <<<'JS'
+                    // a card under the mouse is lifted on purpose (the home page): its hover state is not its look
+                    return Array.from(document.querySelectorAll('.card')).filter(function (card) {
+                        return !card.matches(':hover');
+                    }).map(function (card) {
+                        var s = getComputedStyle(card);
+                        return {
+                            radius: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].join(' '),
+                            shadow: s.boxShadow,
+                            cls: card.className
+                        };
+                    });
+    JS,
+            );
 
             return $found;
         };
 
         $found = [];
 
-        foreach (['/', '/web.user.login/', '/web.user.registration/', '/web.user.forget-password.request/'] as $page) {
+        $pages = ['/', '/web.user.login/', '/web.user.registration/', '/web.user.forget-password.request/'];
+
+        foreach ($pages as $page) {
             $found[$page] = $measure($page);
         }
 

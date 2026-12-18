@@ -38,7 +38,9 @@ class Bootstrap5MarkupCest
         $found = [];
         $scanned = 0;
 
-        foreach (['app', 'assets'] as $dir) {
+        $dirs = ['app', 'assets'];
+
+        foreach ($dirs as $dir) {
             $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . '/' . $dir, \FilesystemIterator::SKIP_DOTS));
 
             foreach ($iterator as $file) {
@@ -79,7 +81,14 @@ class Bootstrap5MarkupCest
 
             $content = (string) file_get_contents($file->getPathname());
 
-            if (preg_match('~class="card-header[^"]*">\s*<(?:div|span)[^>]*class="[^"]*\bfloat-(?:start|end|left|right)\b~', $content, $match, PREG_OFFSET_CAPTURE) === 1) {
+            $floated = preg_match(
+                '~class="card-header[^"]*">\s*<(?:div|span)[^>]*class="[^"]*\bfloat-(?:start|end|left|right)\b~',
+                $content,
+                $match,
+                PREG_OFFSET_CAPTURE,
+            );
+
+            if ($floated === 1) {
                 $found[] = substr($file->getPathname(), strlen($root) + 1) . ':' . (substr_count(substr($content, 0, $match[0][1]), "\n") + 1);
             }
 

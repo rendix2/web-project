@@ -45,7 +45,11 @@ class GridExerciserCest
             $before = $this->logSizes[$file] ?? 0;
 
             if ($size > $before) {
-                $problems[] = basename(dirname($file)) . '/' . basename($file) . ":\n" . substr((string) file_get_contents($file, false, null, $before), 0, 1500);
+                $problems[] = basename(dirname($file)) . '/' . basename($file) . ":\n" . substr(
+                    (string) file_get_contents($file, false, null, $before),
+                    0,
+                    1500
+                );
             }
         }
 
@@ -62,7 +66,13 @@ class GridExerciserCest
     public function everyGridOfThePageBehaves(FunctionalTester $I, Example $example) : void
     {
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => 'TestUsername', 'password' => 'secret']);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => 'TestUsername',
+                'password' => 'secret',
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         $page = $example[0];
@@ -113,7 +123,9 @@ class GridExerciserCest
 
         $files = [];
 
-        foreach ([$root . '/exception.log', $root . '/error.log', $root . '/*/exception.log', $root . '/*/error.log'] as $pattern) {
+        $patterns = [$root . '/exception.log', $root . '/error.log', $root . '/*/exception.log', $root . '/*/error.log'];
+
+        foreach ($patterns as $pattern) {
             $files = [...$files, ...glob($pattern)];
         }
 
@@ -180,7 +192,16 @@ class GridExerciserCest
                 'select' => array_slice($filter['options'], 0, 3),
                 'multiselect' => [[$filter['options'][0] ?? '']],
                 'date' => ['1. 1. 2000'],
-                'range' => [['from' => 'zzqq', 'to' => 'zzqq'], ['from' => '1', 'to' => '1000']],
+                'range' => [
+
+                    [
+                        'from' => 'zzqq',
+                        'to' => 'zzqq',
+                    ],
+                    [
+                        'from' => '1',
+                        'to' => '1000',
+                    ]],
                 default => [self::NOTHING . random_int(100000, 999999)],
             };
 
@@ -213,7 +234,11 @@ class GridExerciserCest
                 Assert::assertNotNull($resetUrl, $label . ': no "reset filter" link of the column');
                 $I->amOnPage($resetUrl);
                 $this->assertPageIsFine($I, $label . ' reset');
-                Assert::assertSame($baseIds, $this->gridOf($I, $grid, $label . ' reset')->rowIds($grid), $label . ': resetting the filter did not bring the rows back');
+                Assert::assertSame(
+                    $baseIds,
+                    $this->gridOf($I, $grid, $label . ' reset')->rowIds($grid),
+                    $label . ': resetting the filter did not bring the rows back'
+                );
             }
 
             if ($filter['kind'] === 'date') {

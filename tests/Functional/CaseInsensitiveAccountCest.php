@@ -23,7 +23,13 @@ class CaseInsensitiveAccountCest
         $user = $this->createUser($I, 'CaseLogin');
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => strtolower($user->username), 'password' => self::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => strtolower($user->username),
+                'password' => self::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
@@ -37,14 +43,17 @@ class CaseInsensitiveAccountCest
         $tag = (string) random_int(100000, 999999);
 
         $I->amOnPage('/web.user.registration/');
-        $I->submitForm('#frm-registrationForm', [
-            'name' => 'Reg',
-            'surname' => 'Test',
-            'username' => strtoupper($user->username),
-            'email' => 'other' . $tag . '@example.com',
-            'password' => self::PASSWORD,
-            'password2' => self::PASSWORD,
-        ]);
+        $I->submitForm(
+            '#frm-registrationForm',
+            [
+                'name' => 'Reg',
+                'surname' => 'Test',
+                'username' => strtoupper($user->username),
+                'email' => 'other' . $tag . '@example.com',
+                'password' => self::PASSWORD,
+                'password2' => self::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         $I->assertSame(1, $this->countUsers($I, $user->username), 'A second account with the same username in another case was created.');
@@ -56,19 +65,25 @@ class CaseInsensitiveAccountCest
         $tag = (string) random_int(100000, 999999);
 
         $I->amOnPage('/web.user.registration/');
-        $I->submitForm('#frm-registrationForm', [
-            'name' => 'Reg',
-            'surname' => 'Test',
-            'username' => 'casemailother' . $tag,
-            'email' => strtoupper($user->email),
-            'password' => self::PASSWORD,
-            'password2' => self::PASSWORD,
-        ]);
+        $I->submitForm(
+            '#frm-registrationForm',
+            [
+                'name' => 'Reg',
+                'surname' => 'Test',
+                'username' => 'casemailother' . $tag,
+                'email' => strtoupper($user->email),
+                'password' => self::PASSWORD,
+                'password2' => self::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         $em = $this->em($I);
         $em->clear();
-        $I->assertNull($em->getRepository(UserEntity::class)->findOneBy(['username' => 'casemailother' . $tag]), 'An account with the e-mail of another one (other case) was created.');
+        $I->assertNull(
+            $em->getRepository(UserEntity::class)->findOneBy(['username' => 'casemailother' . $tag]),
+            'An account with the e-mail of another one (other case) was created.'
+        );
     }
 
     public function anEmailIsStoredInLowerCase(FunctionalTester $I) : void
@@ -76,14 +91,17 @@ class CaseInsensitiveAccountCest
         $tag = (string) random_int(100000, 999999);
 
         $I->amOnPage('/web.user.registration/');
-        $I->submitForm('#frm-registrationForm', [
-            'name' => 'Reg',
-            'surname' => 'Test',
-            'username' => 'caseshort' . $tag,
-            'email' => 'Mixed.Case' . $tag . '@Example.COM',
-            'password' => self::PASSWORD,
-            'password2' => self::PASSWORD,
-        ]);
+        $I->submitForm(
+            '#frm-registrationForm',
+            [
+                'name' => 'Reg',
+                'surname' => 'Test',
+                'username' => 'caseshort' . $tag,
+                'email' => 'Mixed.Case' . $tag . '@Example.COM',
+                'password' => self::PASSWORD,
+                'password2' => self::PASSWORD,
+            ],
+        );
 
         $em = $this->em($I);
         $em->clear();
@@ -104,9 +122,18 @@ class CaseInsensitiveAccountCest
 
         $em = $this->em($I);
         $em->clear();
-        $I->assertSame(1, $em->getRepository(UserPasswordRequestEntity::class)->count(['user' => $user->id]), 'No reset request was created for the e-mail in another case.');
+        $I->assertSame(
+            1,
+            $em->getRepository(UserPasswordRequestEntity::class)->count(['user' => $user->id]),
+            'No reset request was created for the e-mail in another case.'
+        );
 
-        $em->createQuery('DELETE FROM ' . UserPasswordRequestAttemptEntity::class . ' a WHERE LOWER(a.email) = :e')->setParameter('e', strtolower($user->email))->execute();
+        $em->createQuery('DELETE FROM ' . UserPasswordRequestAttemptEntity::class . ' a WHERE LOWER(a.email) = :e')
+            ->setParameter(
+                'e',
+                strtolower($user->email)
+            )
+            ->execute();
     }
 
     private function countUsers(FunctionalTester $I, string $username) : int

@@ -83,7 +83,13 @@ class PasswordChangeSignsOutOtherDevicesCest
 
         $this->signIn($I, $admin, false);
         $I->amOnPage('/admin.user.edit/default/' . $admin->uuid->toString());
-        $I->submitForm('#frm-userPassword-form', ['password' => self::NEW, 'password2' => self::NEW]);
+        $I->submitForm(
+            '#frm-userPassword-form',
+            [
+                'password' => self::NEW,
+                'password2' => self::NEW,
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         $I->amOnPage('/admin.user.list/');
@@ -129,7 +135,13 @@ class PasswordChangeSignsOutOtherDevicesCest
             $I->checkOption('#frm-loginForm-stayLoggedIn');
         }
 
-        $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => self::OLD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $user->username,
+                'password' => self::OLD,
+            ],
+        );
         $I->see(self::SIGNED_IN);
 
         $session = $I->grabCookie('PHPSESSID');
@@ -137,7 +149,10 @@ class PasswordChangeSignsOutOtherDevicesCest
         $I->assertIsString($session);
         $I->assertIsString($autoLogin);
 
-        return ['session' => $session, 'autoLogin' => $autoLogin];
+        return [
+            'session' => $session,
+            'autoLogin' => $autoLogin,
+        ];
     }
 
     private function forgetCookies(FunctionalTester $I) : void
@@ -153,7 +168,10 @@ class PasswordChangeSignsOutOtherDevicesCest
     {
         $this->forgetCookies($I);
         // the domain and path of the cookies of the server: otherwise the new session id it sends would live BESIDE the set one
-        $where = ['domain' => 'web-project-web', 'path' => '/'];
+        $where = [
+            'domain' => 'web-project-web',
+            'path' => '/',
+        ];
         $I->setCookie('PHPSESSID', $device['session'], $where);
         $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $device['autoLogin'], $where);
     }
@@ -161,7 +179,14 @@ class PasswordChangeSignsOutOtherDevicesCest
     private function changePassword(FunctionalTester $I) : void
     {
         $I->amOnPage('/web.user.change-password/');
-        $I->submitForm('#frm-changePasswordForm', ['currentPassword' => self::OLD, 'password' => self::NEW, 'password2' => self::NEW]);
+        $I->submitForm(
+            '#frm-changePasswordForm',
+            [
+                'currentPassword' => self::OLD,
+                'password' => self::NEW,
+                'password2' => self::NEW,
+            ],
+        );
         $I->seeResponseCodeIs(200);
     }
 

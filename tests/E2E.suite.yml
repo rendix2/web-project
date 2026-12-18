@@ -1,0 +1,36 @@
+# End-to-end tests: a real browser (Selenium / Chrome) walks a whole way of a user through the running web container: the forms, the mail the
+# application sends (the dev mailer of the web server writes it to temp/web/mails, the test reads the link from it), the database. The container
+# of NetteDIModule is only the test's own access to the database (the accounts of the test, CleanupTestData). See AGENTS.md "E2E tests".
+actor: E2ETester
+suite_namespace: Tests\E2E
+modules:
+    enabled:
+        - Asserts
+        - WebDriver:
+              url: http://web-project-web
+              host: selenium-chrome
+              browser: chrome
+              # a wide window: below the width of `lg` the navigation folds behind a toggler and the fixed Tracy bar covers the bottom
+              window_size: 1400x1400
+        - Contributte\Codeception\Module\NetteDIModule:
+              tempDir: ../../temp/codeception/e2e
+              logDir: ../../log/codeception
+              appDir: ../../app
+              wwwDir: ../../www
+              configFiles:
+                  - ../../config/codeception/common.neon
+                  - ../../config/codeception/local.neon
+              newContainerForEachTest: true
+              removeDefaultExtensions: false
+              debugMode: false
+        - Tests\Support\Helper\BootstrapParameters
+        # after NetteDIModule: needs the container created for the test
+        - Tests\Support\Helper\CleanupTestData
+        # the mails are written by the web server, not by the container of the test
+        - Tests\Support\Helper\AppSteps:
+              mailDir: ../../temp/web/mails
+        - Tests\Support\Helper\BrowserSteps
+step_decorators: ~
+# the code of the application runs in the web server here (no c3 / remote coverage)
+coverage:
+    enabled: false

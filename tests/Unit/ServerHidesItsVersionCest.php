@@ -16,7 +16,9 @@ class ServerHidesItsVersionCest
         $ini = parse_ini_file(dirname(__DIR__, 2) . '/.docker/web/config/php.ini', false, INI_SCANNER_RAW);
         $I->assertIsArray($ini);
 
-        foreach (['expose_php', 'display_errors', 'display_startup_errors'] as $setting) {
+        $settings = ['expose_php', 'display_errors', 'display_startup_errors'];
+
+        foreach ($settings as $setting) {
             $I->assertSame('Off', $ini[$setting] ?? null, $setting);
         }
     }

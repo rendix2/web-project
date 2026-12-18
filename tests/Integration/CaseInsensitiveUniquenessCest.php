@@ -33,9 +33,12 @@ class CaseInsensitiveUniquenessCest
         $second->isActive = true;
         $I->em()->persist($second);
 
-        $I->expectThrowable(UniqueConstraintViolationException::class, static function () use ($I) : void {
-            $I->em()->flush();
-        });
+        $I->expectThrowable(
+            UniqueConstraintViolationException::class,
+            static function () use ($I) : void {
+                $I->em()->flush();
+            },
+        );
     }
 
     /**

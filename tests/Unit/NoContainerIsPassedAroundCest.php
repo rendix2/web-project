@@ -29,7 +29,12 @@ class NoContainerIsPassedAroundCest
                 continue;
             }
 
-            if (preg_match('~Nette\\\\DI\\\\Container\b|ContainerInterface|ContainerAware|->getByType\(|->getService\(~', (string) file_get_contents($file->getPathname())) === 1) {
+            $usesContainer = preg_match(
+                '~Nette\\\\DI\\\\Container\b|ContainerInterface|ContainerAware|->getByType\(|->getService\(~',
+                (string) file_get_contents($file->getPathname()),
+            );
+
+            if ($usesContainer === 1) {
                 $found[] = $relative;
             }
         }

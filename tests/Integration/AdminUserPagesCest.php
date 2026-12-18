@@ -45,7 +45,11 @@ class AdminUserPagesCest
         $I->seeResponseCodeIs(200);
 
         // the record of the token (persisted by the test, so removed by CleanupTestData) got a new token
-        $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['tokenHash' => hash('sha256', $token)]), 'The used token was not rotated.');
+        $I->assertSame(
+            0,
+            $I->em()->getRepository(UserAutoLoginEntity::class)->count(['tokenHash' => hash('sha256', $token)]),
+            'The used token was not rotated.'
+        );
     }
 
     public function theListFiltersAndSortsTheUsers(IntegrationTester $I) : void
@@ -57,8 +61,22 @@ class AdminUserPagesCest
         $I->seeResponseCodeIs(200);
         $I->assertContains('grid', new DatagridPage($I->grabPageSource())->gridNames());
 
-        foreach (['username' => $user->username, 'email' => $user->email, 'fullName' => 'In Process', 'id' => (string) $user->id] as $column => $value) {
-            $I->amOnPage(self::LIST . '?' . http_build_query(['grid-filter' => [$column => $value], 'grid-perPage' => 100]));
+        $values = [
+            'username' => $user->username,
+            'email' => $user->email,
+            'fullName' => 'In Process',
+            'id' => (string) $user->id,
+        ];
+
+        foreach ($values as $column => $value) {
+            $I->amOnPage(
+                self::LIST . '?' . http_build_query(
+                    [
+                        'grid-filter' => [$column => $value],
+                        'grid-perPage' => 100,
+                    ],
+                ),
+            );
             $I->seeResponseCodeIs(200);
             $I->assertContains((string) $user->uuid, $this->rowIds($I), 'The filter ' . $column . ' does not find the user.');
         }
@@ -66,7 +84,15 @@ class AdminUserPagesCest
         $I->amOnPage(self::LIST . '?' . http_build_query(['grid-filter' => ['id' => 'abc']]));
         $I->assertSame([], $this->rowIds($I), 'A malformed id matched something.');
 
-        $I->amOnPage(self::LIST . '?' . http_build_query(['grid-filter' => ['isActive' => '1', 'username' => $user->username]]));
+        $I->amOnPage(
+            self::LIST . '?' . http_build_query(
+                [
+                    'grid-filter' => [
+                        'isActive' => '1',
+                        'username' => $user->username,
+                    ]],
+            ),
+        );
         $I->assertSame([(string) $user->uuid], $this->rowIds($I));
 
         $ascending = $this->sortedIds($I, 'ASC');
@@ -97,7 +123,17 @@ class AdminUserPagesCest
         // the e-mail is not part of the quick edit, a forged one is ignored
         $I->assertSame($user->email, $saved->email);
         $I->assertFalse($saved->isActive);
-        $I->assertSame(0, $I->em()->getRepository(UserEmailEntity::class)->count(['user' => $user->id, 'email' => $newEmail]));
+        $I->assertSame(
+            0,
+            $I->em()
+                ->getRepository(UserEmailEntity::class)
+                ->count(
+                    [
+                        'user' => $user->id,
+                        'email' => $newEmail,
+                    ],
+                ),
+        );
         $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]), 'A deactivated user kept his auto logins.');
     }
 
@@ -125,15 +161,18 @@ class AdminUserPagesCest
 
         $I->amOnPage('/admin.user.create/');
         $I->seeResponseCodeIs(200);
-        $I->submitForm('#frm-createForm', [
-            'name' => 'Created',
-            'surname' => 'Person',
-            'username' => $tag,
-            'email' => $tag . '@example.com',
-            'password' => IntegrationTester::PASSWORD,
-            'password2' => IntegrationTester::PASSWORD,
-            'isActive' => '1',
-        ]);
+        $I->submitForm(
+            '#frm-createForm',
+            [
+                'name' => 'Created',
+                'surname' => 'Person',
+                'username' => $tag,
+                'email' => $tag . '@example.com',
+                'password' => IntegrationTester::PASSWORD,
+                'password2' => IntegrationTester::PASSWORD,
+                'isActive' => '1',
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         $em = $I->em();
@@ -146,14 +185,17 @@ class AdminUserPagesCest
         $I->assertSame(1, $em->getRepository(UserEmailEntity::class)->count(['user' => $created->id]));
 
         $I->amOnPage('/admin.user.create/');
-        $I->submitForm('#frm-createForm', [
-            'name' => 'Created',
-            'surname' => 'Twice',
-            'username' => $tag,
-            'email' => $tag . '@example.com',
-            'password' => IntegrationTester::PASSWORD,
-            'password2' => IntegrationTester::PASSWORD,
-        ]);
+        $I->submitForm(
+            '#frm-createForm',
+            [
+                'name' => 'Created',
+                'surname' => 'Twice',
+                'username' => $tag,
+                'email' => $tag . '@example.com',
+                'password' => IntegrationTester::PASSWORD,
+                'password2' => IntegrationTester::PASSWORD,
+            ],
+        );
         $I->see('už existuje');
         $I->assertSame(1, $I->em()->getRepository(UserEntity::class)->count(['username' => $tag]));
     }
@@ -170,7 +212,9 @@ class AdminUserPagesCest
         $I->seeCheckboxIsChecked('#frm-userDetails-form-isActive');
 
         $grids = new DatagridPage($I->grabPageSource())->gridNames();
-        foreach (['rolesGrid', 'emailsGrid', 'passwordHistoryGrid'] as $grid) {
+        $gridsList = ['rolesGrid', 'emailsGrid', 'passwordHistoryGrid'];
+
+        foreach ($gridsList as $grid) {
             $I->assertContains($grid, $grids);
         }
 
@@ -183,16 +227,39 @@ class AdminUserPagesCest
         $I->seeResponseCodeIs(200);
 
         $I->amOnPage($url);
-        $I->submitForm('#frm-userPassword-form', ['password' => IntegrationTester::PASSWORD . 'N', 'password2' => IntegrationTester::PASSWORD . 'N']);
+        $I->submitForm(
+            '#frm-userPassword-form',
+            [
+                'password' => IntegrationTester::PASSWORD . 'N',
+                'password2' => IntegrationTester::PASSWORD . 'N',
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         $I->amOnPage($url);
         $I->uncheckOption('#frm-userDetails-form-isActive');
-        $I->submitForm('#frm-userDetails-form', ['name' => 'Edited', 'surname' => 'User', 'username' => $user->username]);
+        $I->submitForm(
+            '#frm-userDetails-form',
+            [
+                'name' => 'Edited',
+                'surname' => 'User',
+                'username' => $user->username,
+            ],
+        );
         $I->seeResponseCodeIs(200);
 
         // the old address is told about the new one
-        $I->assertSame(1, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $oldEmail, 'type' => MailType::EmailChanged]));
+        $I->assertSame(
+            1,
+            $I->em()
+                ->getRepository(MailEntity::class)
+                ->count(
+                    [
+                        'emailTo' => $oldEmail,
+                        'type' => MailType::EmailChanged,
+                    ],
+                ),
+        );
 
         $saved = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($saved);
@@ -200,7 +267,17 @@ class AdminUserPagesCest
         $I->assertSame($newEmail, $saved->email);
         $I->assertFalse($saved->isActive, 'An unchecked box deactivates the user.');
         $I->assertTrue($I->grabService(Passwords::class)->verify(IntegrationTester::PASSWORD . 'N', $saved->password));
-        $I->assertSame(1, $I->em()->getRepository(UserEmailEntity::class)->count(['user' => $user->id, 'email' => $newEmail]));
+        $I->assertSame(
+            1,
+            $I->em()
+                ->getRepository(UserEmailEntity::class)
+                ->count(
+                    [
+                        'user' => $user->id,
+                        'email' => $newEmail,
+                    ],
+                ),
+        );
         $I->assertSame(1, $I->em()->getRepository(UserPasswordEntity::class)->count(['user' => $user->id]));
 
         $I->seePageIsRefused('/admin.user.edit/default/00000000-0000-4000-8000-000000000000', 404);
@@ -214,17 +291,52 @@ class AdminUserPagesCest
         $I->loginAsAdmin();
         $url = '/admin.user.edit/default/' . $user->uuid;
 
-        $I->amOnPage($url . '?' . http_build_query(['rolesGrid-__id' => $role->id, 'rolesGrid-__key' => 'addRole', 'do' => 'rolesGrid-actionCallback']));
+        $I->amOnPage(
+            $url . '?' . http_build_query(
+                [
+                    'rolesGrid-__id' => $role->id,
+                    'rolesGrid-__key' => 'addRole',
+                    'do' => 'rolesGrid-actionCallback',
+                ],
+            ),
+        );
         $I->seeResponseCodeIs(200);
         $I->assertSame(['Normal'], $this->roleNames($I, $user->id));
 
-        $I->seePageIsRefused($url . '?' . http_build_query(['rolesGrid-__id' => $role->id, 'rolesGrid-__key' => 'addRole', 'do' => 'rolesGrid-actionCallback']), 403);
+        $I->seePageIsRefused(
+            $url . '?' . http_build_query(
+                [
+                    'rolesGrid-__id' => $role->id,
+                    'rolesGrid-__key' => 'addRole',
+                    'do' => 'rolesGrid-actionCallback',
+                ],
+            ),
+            403
+        );
 
-        $I->amOnPage($url . '?' . http_build_query(['rolesGrid-__id' => $role->id, 'rolesGrid-__key' => 'deleteRole', 'do' => 'rolesGrid-actionCallback']));
+        $I->amOnPage(
+            $url . '?' . http_build_query(
+                [
+                    'rolesGrid-__id' => $role->id,
+                    'rolesGrid-__key' => 'deleteRole',
+                    'do' => 'rolesGrid-actionCallback',
+                ],
+            ),
+        );
         $I->seeResponseCodeIs(200);
         $I->assertSame([], $this->roleNames($I, $user->id));
 
-        $I->amOnPage($url . '?' . http_build_query(['rolesGrid-filter' => ['name' => 'norm', 'id' => (string) $role->id], 'rolesGrid-sort' => ['name' => 'DESC']]));
+        $I->amOnPage(
+            $url . '?' . http_build_query(
+                [
+                    'rolesGrid-filter' => [
+                        'name' => 'norm',
+                        'id' => (string) $role->id,
+                    ],
+                    'rolesGrid-sort' => ['name' => 'DESC'],
+                ],
+            )
+        );
         $I->seeResponseCodeIs(200);
         $I->assertSame([(string) $role->id], new DatagridPage($I->grabPageSource())->rowIds('rolesGrid'));
     }
@@ -242,7 +354,14 @@ class AdminUserPagesCest
      */
     private function sortedIds(IntegrationTester $I, string $direction) : array
     {
-        $I->amOnPage(self::LIST . '?' . http_build_query(['grid-sort' => ['fullName' => $direction], 'grid-perPage' => 100]));
+        $I->amOnPage(
+            self::LIST . '?' . http_build_query(
+                [
+                    'grid-sort' => ['fullName' => $direction],
+                    'grid-perPage' => 100,
+                ],
+            ),
+        );
         $I->seeResponseCodeIs(200);
 
         return $this->rowIds($I);
@@ -252,24 +371,33 @@ class AdminUserPagesCest
     {
         $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
         $I->haveHttpHeader('X-Requested-With', 'XMLHttpRequest');
-        $I->sendAjaxPostRequest(self::LIST . '?do=grid-filter-submit', [
-            'inline_edit' => [
-                '_id' => (string) $user->uuid,
-                '_primary_where_column' => 'uuid',
-                'fullName' => $fullName,
-                'username' => $user->username,
-                'email' => $email,
-                'isActive' => $isActive,
-                'submit' => 'x',
+        $I->sendAjaxPostRequest(
+            self::LIST . '?do=grid-filter-submit',
+            [
+                'inline_edit' => [
+                    '_id' => (string) $user->uuid,
+                    '_primary_where_column' => 'uuid',
+                    'fullName' => $fullName,
+                    'username' => $user->username,
+                    'email' => $email,
+                    'isActive' => $isActive,
+                    'submit' => 'x',
+                ],
+                'perPage' => '20',
             ],
-            'perPage' => '20',
-        ]);
+        );
         $I->seeResponseCodeIs(200);
     }
 
     private function deleteUrl(string $uuid) : string
     {
-        return self::LIST . '?' . http_build_query(['grid-__id' => $uuid, 'grid-__key' => 'delete', 'do' => 'grid-actionCallback']);
+        return self::LIST . '?' . http_build_query(
+            [
+                'grid-__id' => $uuid,
+                'grid-__key' => 'delete',
+                'do' => 'grid-actionCallback',
+            ],
+        );
     }
 
     /**

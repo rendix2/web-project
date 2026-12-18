@@ -3,12 +3,12 @@
 namespace Tests\Functional;
 
 use Nette\Http\Session;
-use Predis\Client;
+use Redis;
 use Tests\Support\FunctionalTester;
 
 /**
- * A session in Redis lives as long as `session.expiration`. Without `sessions: {ttl: ...}` in config/ext/redis.neon the
- * handler takes php.ini's session.gc_maxlifetime (24 minutes) and everybody is logged out long before.
+ * A session in Redis (the native handler of the PHP extension `redis`, `session: saveHandler: redis` in config/common.neon) lives as long as
+ * `session.expiration`: Nette sets session.gc_maxlifetime from it, otherwise php.ini's 24 minutes would log everybody out long before.
  */
 class SessionLifetimeCest
 {
@@ -21,10 +21,12 @@ class SessionLifetimeCest
         $id = $I->grabCookie($I->grabService(Session::class)->getName());
         $I->assertIsString($id);
 
-        // the connection `session` of config/ext/redis.neon: database 1
-        $client = new Client('tcp://web-project-redis', ['parameters' => ['database' => 1]]);
+        // `savePath` of config/common.neon: database 1, the handler prefixes the key
+        $client = new Redis();
+        $client->connect('web-project-redis');
+        $client->select(1);
 
-        $ttl = $client->ttl($id);
+        $ttl = $client->ttl('PHPREDIS_SESSION:' . $id);
         $I->assertGreaterThan(self::EXPIRATION - 60, $ttl);
         $I->assertLessThanOrEqual(self::EXPIRATION, $ttl);
     }

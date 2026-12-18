@@ -121,6 +121,24 @@ jobs:
       - name: NPM install
         run: npm install
 
+      # assets/app.js imports the sources of ublaboo/datagrid from vendor/, so the build needs composer's packages (no dev ones)
+      - name: PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          extensions: intl, gd, zip, pdo_pgsql, bcmath
+
+      - name: Composer download cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('composer.json') }}
+          restore-keys: composer-
+
+      - name: Composer install
+        run: composer install --no-dev --prefer-dist --no-progress
+
       # the packages that end up in the browser; the development tools do not reach production
       - name: NPM audit
         run: npm audit --omit=dev

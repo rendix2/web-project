@@ -5,15 +5,13 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 
 // `make deps` (composer-dependency-analyser): a used class of a package missing in composer.json, a package of require-dev used
 // by the production code, a package nobody uses.
-return (new Configuration())
+$configuration = (new Configuration())
     // the tests and the PHPStan extensions are development code: they may use require-dev
     ->addPathToScan(__DIR__ . '/tests', true)
     ->addPathToScan(__DIR__ . '/app/PHPStan', true)
     ->addPathToScan(__DIR__ . '/app/Database/Fixtures', true)
     ->addPathToScan(__DIR__ . '/bin', false)
     ->addPathToScan(__DIR__ . '/config', false)
-    ->addPathToExclude(__DIR__ . '/tests/_output')
-    ->addPathToExclude(__DIR__ . '/tests/Support/_generated')
     // the support classes of the tests (Tests\Support\...) are loaded by Codeception itself, not by the composer autoloader
     ->ignoreUnknownClassesRegex('~^Tests\\\\~')
     // a test may use what Codeception brings (phpunit, webdriver, psr/*, ...): the versions are Codeception's business
@@ -72,3 +70,17 @@ return (new Configuration())
         'nette/robot-loader',
         'nettrine/fixtures',
     ], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);
+
+// generated / git-ignored directories exist only after a test run or `codecept build`; a clean checkout (CI) has neither
+$generated = [
+    __DIR__ . '/tests/_output',
+    __DIR__ . '/tests/Support/_generated',
+];
+
+foreach ($generated as $directory) {
+    if (is_dir($directory)) {
+        $configuration->addPathToExclude($directory);
+    }
+}
+
+return $configuration;

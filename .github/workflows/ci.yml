@@ -11,7 +11,7 @@ name: CI
 # The weekly run (schedule) is only the two audits: a new advisory shows up without a push, but nothing is rebuilt or published.
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "master" ]
   pull_request:
   schedule:
     - cron: '0 6 * * 1'

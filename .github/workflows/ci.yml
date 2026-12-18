@@ -60,15 +60,25 @@ jobs:
     needs: composer
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    # building the DI container connects to Redis (the Doctrine metadata cache, `config/ext/nettrine.neon`), so latte-lint and PHPStan need one
+    services:
+      redis:
+        image: redis:latest
+        ports:
+          - 6379:6379
     steps:
       - uses: actions/checkout@v7
+
+      # the configs name the host `web-project-redis` (the compose service); here Redis listens on the runner
+      - name: Host name of Redis
+        run: echo "127.0.0.1 web-project-redis" | sudo tee -a /etc/hosts
 
       - name: PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
           tools: composer:v2
-          extensions: intl, gd, zip, pdo_pgsql, bcmath
+          extensions: intl, gd, zip, pdo_pgsql, bcmath, redis
 
       - name: Composer download cache
         uses: actions/cache@v6

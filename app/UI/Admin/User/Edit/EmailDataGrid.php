@@ -82,11 +82,14 @@ class EmailDataGrid
                 fn (UserEmailEntity $userEmailEntity) : string => $this->timeFormatter->format($userEmailEntity->createdAt)
             );
 
-        $this->grid->setRowCallback(function (UserEmailEntity $item, Html $tr) : void {
-            if ($item === $this->userEntity->emails->last()) {
-                $tr->addClass('table-primary');
-            }
-        });
+        $this->grid
+            ->setRowCallback(
+                function (UserEmailEntity $item, Html $tr) : void {
+                    if ($item === $this->userEntity->emails->last()) {
+                        $tr->addClass('table-primary');
+                    }
+                },
+            );
 
         return $this->grid;
     }

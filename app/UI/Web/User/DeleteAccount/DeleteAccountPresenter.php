@@ -8,11 +8,11 @@ use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\AccountDeletionResult;
 use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Service\CurrentPasswordCheckService;
-use App\Service\LastAdministratorService;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -33,7 +33,6 @@ class DeleteAccountPresenter extends Presenter
         private readonly Translator             $translator,
         private readonly AccountDeletionFacade  $accountDeletionFacade,
         private readonly CurrentPasswordCheckService $currentPasswords,
-        private readonly LastAdministratorService $administrators,
         private readonly AutoLoginService       $autoLoginService,
         private readonly ILogger                $logger,
     )
@@ -47,6 +46,7 @@ class DeleteAccountPresenter extends Presenter
         $form->setTranslator($this->translator);
 
         $form->addPassword('currentPassword', 'web-user-deleteAccount.form.currentPassword.label')
+            ->setMaxLength(512)
             ->setRequired('web-user-deleteAccount.form.currentPassword.required')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock');
 
@@ -74,8 +74,6 @@ class DeleteAccountPresenter extends Presenter
             $form->addError('web-user-changePassword.form.currentPassword.blocked');
         } elseif ($current === CurrentPasswordResult::Wrong) {
             $form->addError('web-user-deleteAccount.form.currentPassword.notMatch');
-        } elseif ($this->administrators->isLast($userEntity)) {
-            $form->addError('web-user-deleteAccount.lastAdministrator');
         }
     }
 
@@ -84,9 +82,7 @@ class DeleteAccountPresenter extends Presenter
         $userEntity = $this->signedInUser();
 
         try {
-            // the cookie of this device first, the records of all of them go with the account
-            $this->autoLoginService->forget($this);
-            $this->accountDeletionFacade->delete($userEntity);
+            $result = $this->accountDeletionFacade->delete($userEntity);
         } catch (DbalException $exception) {
             $this->logger->log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
@@ -98,6 +94,14 @@ class DeleteAccountPresenter extends Presenter
             $this->redirect('this');
         }
 
+        if ($result === AccountDeletionResult::LastAdministrator) {
+            $form->addError('web-user-deleteAccount.lastAdministrator');
+
+            return;
+        }
+
+        // the cookie of this device: the records of all of them went with the account
+        $this->autoLoginService->forget($this);
         $this->getUser()->logout(true);
 
         $flash = new stdClass();

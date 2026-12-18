@@ -6,7 +6,7 @@ use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Enum\FlashType;
 use App\Model\Enum\FormAttemptType;
-use App\Model\Facade\UserFacade;
+use App\Model\Facade\ActivationFacade;
 use App\Service\FormAttemptService;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -23,7 +23,7 @@ class ResendActivationPresenter extends Presenter
 {
     public function __construct(
         private readonly Translator         $translator,
-        private readonly UserFacade         $userFacade,
+        private readonly ActivationFacade         $activationFacade,
         private readonly FormAttemptService $formAttempts,
         private readonly ILogger            $logger,
     )
@@ -60,7 +60,7 @@ class ResendActivationPresenter extends Presenter
             $this->formAttempts->log($type, $values->email, $ip);
 
             try {
-                $this->userFacade->resendActivation($values->email);
+                $this->activationFacade->resendActivation($values->email);
             } catch (Throwable $exception) {
                 // only logged: an error message only for existing accounts would reveal them
                 $this->logger->log($exception, ILogger::EXCEPTION);

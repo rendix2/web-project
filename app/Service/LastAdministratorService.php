@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BuiltInRole;
+use App\Model\Rule\LastAdministratorRule;
 
 /**
  * The last active administrator stays one: without him nobody can administer the application. Asked before an account is deleted
@@ -16,6 +17,7 @@ class LastAdministratorService
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly LastAdministratorRule $rule,
     )
     {
     }
@@ -25,30 +27,33 @@ class LastAdministratorService
      */
     public function isLast(UserEntity $user) : bool
     {
-        $isAdministrator = false;
+        $names = [];
 
         foreach ($user->roles as $role) {
-            $isAdministrator = $isAdministrator || $role->name === BuiltInRole::Admin->value;
+            $names[] = $role->name;
         }
 
-        if (!$isAdministrator || !$user->isActive) {
-            return false;
-        }
+        return $this->rule
+            ->isLast(
+                $this->rule->isAdministrator($names),
+                $user->isActive,
+                function () use ($user) : int {
+                    $others = $this->em
+                        ->getRepository(UserEntity::class)
+                        ->createQueryBuilder('_user')
+                        ->select('COUNT(_user.id)')
+                        ->join('_user.roles', '_role')
+                        ->where('_role.name = :admin')
+                        ->andWhere('_user.isActive = :active')
+                        ->andWhere('_user.id <> :id')
+                        ->setParameter('admin', BuiltInRole::Admin->value)
+                        ->setParameter('active', true)
+                        ->setParameter('id', $user->id)
+                        ->getQuery()
+                        ->getSingleScalarResult();
 
-        $others = $this->em
-            ->getRepository(UserEntity::class)
-            ->createQueryBuilder('_user')
-            ->select('COUNT(_user.id)')
-            ->join('_user.roles', '_role')
-            ->where('_role.name = :admin')
-            ->andWhere('_user.isActive = :active')
-            ->andWhere('_user.id <> :id')
-            ->setParameter('admin', BuiltInRole::Admin->value)
-            ->setParameter('active', true)
-            ->setParameter('id', $user->id)
-            ->getQuery()
-            ->getSingleScalarResult();
-
-        return (int) $others === 0;
+                    return (int) $others;
+                },
+            );
     }
 }

@@ -4,7 +4,7 @@ namespace App\UI\Admin\User\Edit;
 
 use App\Forms\EmailFormControlFactory;
 use App\Model\Entity\UserEntity;
-use App\Model\Facade\UserFacade;
+use App\Model\Facade\AdminUserEmailFacade;
 use Nette\Localization\Translator;
 use Tracy\ILogger;
 
@@ -14,7 +14,7 @@ class UserEmailControlFactory
         private readonly Translator              $translator,
         private readonly ILogger                 $logger,
         private readonly EmailFormControlFactory $emails,
-        private readonly UserFacade              $userFacade,
+        private readonly AdminUserEmailFacade              $emailFacade,
     )
     {
     }
@@ -26,7 +26,7 @@ class UserEmailControlFactory
             $this->translator,
             $this->logger,
             $this->emails,
-            $this->userFacade,
+            $this->emailFacade,
         );
     }
 }

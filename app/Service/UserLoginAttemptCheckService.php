@@ -1,41 +1,38 @@
 <?php declare(strict_types=1);
 
-namespace App\UI\Web\User\Login;
+namespace App\Service;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
-use App\Service\BrowserNameService;
-use App\Service\GeoIpService;
-use DateTimeImmutable;
+use App\Model\Rule\IpAddressRule;
+use App\Model\Rule\LoginAttemptRule;
 use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;
+use Psr\Clock\ClockInterface;
 
 class UserLoginAttemptCheckService
 {
-    private readonly int $maxAttempts;
-
-    private readonly int $lockTimeSeconds;
-
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly GeoIpService           $geoIpService,
         private readonly BrowserNameService     $browserName,
+        private readonly ClockInterface $clock,
+        private readonly LoginAttemptRule $limits,
+        private readonly IpAddressRule $ips,
     )
     {
-        $this->maxAttempts = 5;
-        $this->lockTimeSeconds = 900;
     }
 
     public function logAttempt(string $username, string $ipAddress) : void
     {
-        if (filter_var($ipAddress, FILTER_VALIDATE_IP) === false) {
+        if (!$this->ips->isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
         $geoIpArray = $this->geoIpService->getInfo($ipAddress);
 
         $userLoginAttemptEntity = new UserLoginAttemptEntity();
-        $userLoginAttemptEntity->username = $this->normalize($username);
+        $userLoginAttemptEntity->username = $this->limits->usernameKey($username);
         $userLoginAttemptEntity->ipAddress = $ipAddress;
         $userLoginAttemptEntity->userAgent = $this->browserName->current();
         $userLoginAttemptEntity->countryCode = $geoIpArray['country'];
@@ -46,9 +43,9 @@ class UserLoginAttemptCheckService
 
     public function isIpBlocked(string $ipAddress) : bool
     {
-        $since = new DateTimeImmutable("-{$this->lockTimeSeconds} seconds");
+        $since = $this->limits->windowStart($this->clock->now());
 
-        if (filter_var($ipAddress, FILTER_VALIDATE_IP) === false) {
+        if (!$this->ips->isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
@@ -67,12 +64,12 @@ class UserLoginAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return $count >= $this->maxAttempts;
+        return $this->limits->isBlocked((int) $count);
     }
 
     public function isUserNameBlocked(string $username) : bool
     {
-        $since = new DateTimeImmutable("-{$this->lockTimeSeconds} seconds");
+        $since = $this->limits->windowStart($this->clock->now());
 
         $count = $this->em
             ->getRepository(UserLoginAttemptEntity::class)
@@ -81,7 +78,11 @@ class UserLoginAttemptCheckService
             ->select('count(_attempt.id)')
 
             ->where('LOWER(_attempt.username) = :username')
-            ->setParameter('username', $this->normalize($username))
+            ->setParameter(
+                'username',
+                $this->limits
+                    ->usernameKey($username),
+            )
 
             ->andWhere('_attempt.createdAt >= :since')
             ->setParameter('since', $since, Types::DATETIMETZ_IMMUTABLE)
@@ -89,7 +90,7 @@ class UserLoginAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return $count >= $this->maxAttempts;
+        return $this->limits->isBlocked((int) $count);
     }
 
     /**
@@ -103,17 +104,13 @@ class UserLoginAttemptCheckService
             ->delete(UserLoginAttemptEntity::class, 'a')
 
             ->where('LOWER(a.username) = :username')
-            ->setParameter('username', $this->normalize($username))
+            ->setParameter(
+                'username',
+                $this->limits
+                    ->usernameKey($username),
+            )
 
             ->getQuery()
             ->execute();
-    }
-
-    /**
-     * `Admin` and `admin` are one account, so one counter (a different case must not avoid the limit).
-     */
-    private function normalize(string $username) : string
-    {
-        return mb_strtolower($username);
     }
 }

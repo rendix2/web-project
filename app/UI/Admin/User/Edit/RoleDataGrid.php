@@ -5,17 +5,19 @@ namespace App\UI\Admin\User\Edit;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Enum\BuiltInRole;
+use App\Model\Enum\AdminUserRoleResult;
 use App\Model\Enum\FlashType;
-use App\Service\LastAdministratorService;
+use App\Model\Facade\AdminUserRoleAddFacade;
+use App\Model\Facade\AdminUserRoleRemoveFacade;
+use App\Service\RoleLookupService;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
-use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
 use stdClass;
+use Stringable;
 use Tracy\ILogger;
 
 class RoleDataGrid
@@ -28,7 +30,9 @@ class RoleDataGrid
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
         private readonly ILogger                $logger,
-        private readonly LastAdministratorService $administrators,
+        private readonly RoleLookupService $roles,
+        private readonly AdminUserRoleAddFacade $addFacade,
+        private readonly AdminUserRoleRemoveFacade $removeFacade,
     )
     {
         $this->grid = new SecuredDatagrid();
@@ -88,8 +92,8 @@ class RoleDataGrid
             )
             ->setFilterText()
             ->setCondition(
-                function (QueryBuilder $queryBuilder, $role) : void {
-                    $queryBuilder->andWhere('REGEXP(_role.name, :roleName) = true')
+                function (QueryBuilder $queryBuilder, mixed $role) : void {
+                    $queryBuilder->andWhere('CONTAINS_TEXT(_role.name, :roleName) = true')
                         ->setParameter('roleName', $role);
                 }
             )
@@ -99,46 +103,23 @@ class RoleDataGrid
     private function createActions() : void
     {
         $addRole = function (string $roleId) : void {
-            /**
-             * @var ?RoleEntity $roleEntity
-             */
-            $roleEntity = $this->em
-                ->getRepository(RoleEntity::class)
-                ->findOneBy(
-                    [
-                        'id' => $roleId,
-                    ]
-                );
+            $roleEntity = $this->roles->byId($roleId);
 
             if ($roleEntity === null) {
                 $this->grid->error('role not found');
             }
 
-            $this->userEntity->addRoleEntity($roleEntity);
-            $this->userEntity->updatedAt = new DateTimeImmutable();
-
             try {
-                $this->em->persist($this->userEntity);
-                $this->em->flush();
-
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Success;
-                $flash->message = $this->translator->translate('admin-user-edit.roleGrid.role.added');
-
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
-                $this->grid->reload();
+                $this->addFacade->add($this->userEntity, $roleEntity);
             } catch (DbalException $exception) {
                 $this->logger->log($exception, ILogger::EXCEPTION);
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Danger;
-                $flash->message = $this->translator->translate('messages.operationFailed');
+                $this->flash(FlashType::Danger, $this->translator->translate('messages.operationFailed'));
 
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
+                return;
             }
+
+            $this->flash(FlashType::Success, $this->translator->translate('admin-user-edit.roleGrid.role.added'));
+            $this->grid->reload();
         };
 
         $this->grid
@@ -146,66 +127,37 @@ class RoleDataGrid
             ->setIcon('plus')
             ->onClick[] = $addRole;
 
-        $this->grid->allowRowsAction(
-            'addRole',
-            fn (RoleEntity $roleEntity) : bool => !$this->userEntity->roles->contains($roleEntity)
-        );
+        $this->grid
+            ->allowRowsAction(
+                'addRole',
+                fn (RoleEntity $roleEntity) : bool => !$this->userEntity->roles->contains($roleEntity)
+            );
 
-        $closure = function (string $roleId) : void {
-            /**
-             * @var ?RoleEntity $roleEntity
-             */
-            $roleEntity = $this->em
-                ->getRepository(RoleEntity::class)
-                ->findOneBy(
-                    [
-                        'id' => $roleId,
-                    ]
-                );
+        $removeRole = function (string $roleId) : void {
+            $roleEntity = $this->roles->byId($roleId);
 
             if ($roleEntity === null) {
                 $this->grid->error('role not found');
             }
 
-            if ($roleEntity->name === BuiltInRole::Admin->value && $this->administrators->isLast($this->userEntity)) {
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Danger;
-                $flash->message = $this->translator->translate('admin-user-edit.lastAdministrator');
-
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
+            try {
+                $result = $this->removeFacade->remove($this->userEntity, $roleEntity);
+            } catch (DbalException $exception) {
+                $this->logger->log($exception, ILogger::EXCEPTION);
+                $this->flash(FlashType::Danger, $this->translator->translate('messages.operationFailed'));
 
                 return;
             }
 
-            $this->userEntity->removeRoleEntity($roleEntity);
-            $this->userEntity->updatedAt = new DateTimeImmutable();
+            if ($result === AdminUserRoleResult::LastAdministrator) {
+                $this->flash(FlashType::Danger, $this->translator->translate('admin-user-edit.lastAdministrator'));
 
-            try {
-                $this->em->persist($this->userEntity);
-                $this->em->flush();
-
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Success;
-                $flash->message = $this->translator->translate('admin-user-edit.roleGrid.role.removed');
-
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
-                $this->grid->reload();
-            } catch (DbalException $exception) {
-                $this->logger->log($exception, ILogger::EXCEPTION);
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Danger;
-                $flash->message = $this->translator->translate('messages.operationFailed');
-
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
+                return;
             }
+
+            $this->flash(FlashType::Success, $this->translator->translate('admin-user-edit.roleGrid.role.removed'));
+            $this->grid->reload();
         };
-        $removeRole = $closure;
 
         $this->grid
             ->addActionCallback('deleteRole', 'admin-user-edit.roleGrid.removeRole')
@@ -213,9 +165,21 @@ class RoleDataGrid
             ->setIcon('trash')
             ->onClick[] = $removeRole;
 
-        $this->grid->allowRowsAction(
-            'deleteRole',
-            fn (RoleEntity $roleEntity) : bool => $this->userEntity->roles->contains($roleEntity)
-        );
+        $this->grid
+            ->allowRowsAction(
+                'deleteRole',
+                fn (RoleEntity $roleEntity) : bool => $this->userEntity->roles->contains($roleEntity)
+            );
+    }
+
+    private function flash(FlashType $type, string|Stringable $message) : void
+    {
+        $flash = new stdClass();
+        $flash->place = 'general';
+        $flash->type = $type;
+        $flash->message = $message;
+
+        $this->grid->getPresenter()->flashMessage($flash);
+        $this->grid->getPresenter()->redrawControl('flashes');
     }
 }

@@ -2,12 +2,8 @@
 
 namespace App\UI\Web\User\Activation;
 
-use App\Database\EntityManagerDecorator;
-use App\Model\Entity\UserActivationEntity;
-use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
-use App\Service\LinkTokenService;
-use DateTimeImmutable;
+use App\Model\Facade\ActivationFacade;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use stdClass;
@@ -15,9 +11,8 @@ use stdClass;
 class ActivationPresenter extends Presenter
 {
     public function __construct(
-        private readonly EntityManagerDecorator $em,
-        private readonly Translator             $translator,
-        private readonly LinkTokenService       $linkTokens,
+        private readonly ActivationFacade $activations,
+        private readonly Translator       $translator,
     )
     {
         parent::__construct();
@@ -25,40 +20,9 @@ class ActivationPresenter extends Presenter
 
     public function actionDefault(string $userId, string $key) : void
     {
-        $userEntity = $this->em
-            ->getRepository(UserEntity::class)
-            ->findOneBy(
-                [
-                    'id' => $userId,
-                ]
-            );
-
-        if ($userEntity === null) {
-            $this->error('User not found');
-        }
-
-        $userActivationEntity = $this->em
-            ->getRepository(UserActivationEntity::class)
-            ->findOneBy(
-                [
-                    'activationKeyHash' => $this->linkTokens->hash($key),
-                    'user' => $userEntity,
-                ]
-            );
-
-        if ($userActivationEntity === null) {
+        if (!$this->activations->activate($userId, $key)) {
             $this->error('Invalid activation key');
         }
-
-        if ((new DateTimeImmutable()) > $userActivationEntity->validUntil) {
-            $this->error('Invalid activation key');
-        }
-
-        $userActivationEntity->user->isActive = true;
-        $userActivationEntity->user->updatedAt = new DateTimeImmutable();
-
-        $this->em->remove($userActivationEntity);
-        $this->em->flush();
 
         $flash = new stdClass();
         $flash->place = 'general';

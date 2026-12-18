@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Enum\FormAttemptType;
+use App\Model\Rule\CurrentPasswordRule;
 use Nette\Http\IRequest;
 
 /**
@@ -19,6 +20,7 @@ class CurrentPasswordCheckService
         private readonly UserPasswordService $passwords,
         private readonly FormAttemptService  $attempts,
         private readonly IRequest            $request,
+        private readonly CurrentPasswordRule $rule,
     )
     {
     }
@@ -27,18 +29,20 @@ class CurrentPasswordCheckService
     {
         $type = FormAttemptType::CurrentPassword;
 
-        if ($this->attempts->isEmailBlocked($type, $user->email)) {
-            return CurrentPasswordResult::Blocked;
-        }
+        $result = $this->rule
+            ->decide(
+                $this->attempts->isEmailBlocked($type, $user->email),
+                fn () : bool => $this->passwords->isCurrent($user, $plain),
+            );
 
-        if ($this->passwords->isCurrent($user, $plain)) {
+        if ($result === CurrentPasswordResult::Correct) {
             $this->attempts->clear($type, $user->email);
-
-            return CurrentPasswordResult::Correct;
         }
 
-        $this->attempts->log($type, $user->email, $this->request->getRemoteAddress() ?? '0.0.0.0');
+        if ($result === CurrentPasswordResult::Wrong) {
+            $this->attempts->log($type, $user->email, $this->request->getRemoteAddress() ?? '0.0.0.0');
+        }
 
-        return CurrentPasswordResult::Wrong;
+        return $result;
     }
 }

@@ -5,7 +5,7 @@ namespace App\UI\Admin\User\Edit;
 use App\Core\AutoLoginService;
 use App\Forms\PasswordFormControlFactory;
 use App\Model\Entity\UserEntity;
-use App\Model\Facade\UserFacade;
+use App\Model\Facade\AdminUserPasswordFacade;
 use Nette\Localization\Translator;
 use Tracy\ILogger;
 
@@ -15,7 +15,7 @@ class UserPasswordControlFactory
         private readonly Translator                 $translator,
         private readonly ILogger                    $logger,
         private readonly PasswordFormControlFactory $passwords,
-        private readonly UserFacade                 $userFacade,
+        private readonly AdminUserPasswordFacade                 $passwordFacade,
         private readonly AutoLoginService           $autoLoginService,
     )
     {
@@ -28,7 +28,7 @@ class UserPasswordControlFactory
             $this->translator,
             $this->logger,
             $this->passwords,
-            $this->userFacade,
+            $this->passwordFacade,
             $this->autoLoginService,
         );
     }

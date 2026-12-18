@@ -5,8 +5,7 @@ namespace App\UI\Admin\User\Edit;
 use App\Forms\Mapper\UserFormMapper;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEntity;
-use App\Model\Facade\UserFacade;
-use App\Service\LastAdministratorService;
+use App\Model\Facade\AdminUserUpdateFacade;
 use Nette\Localization\Translator;
 use Tracy\ILogger;
 
@@ -17,8 +16,7 @@ class UserDetailsControlFactory
         private readonly ILogger                    $logger,
         private readonly UsernameFormControlFactory $usernames,
         private readonly UserFormMapper             $mapper,
-        private readonly UserFacade                 $userFacade,
-        private readonly LastAdministratorService   $administrators,
+        private readonly AdminUserUpdateFacade                 $updateFacade,
     )
     {
     }
@@ -31,8 +29,7 @@ class UserDetailsControlFactory
             $this->logger,
             $this->usernames,
             $this->mapper,
-            $this->userFacade,
-            $this->administrators,
+            $this->updateFacade,
         );
     }
 }

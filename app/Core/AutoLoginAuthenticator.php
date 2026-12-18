@@ -13,7 +13,7 @@ use Nette\Security\IIdentity;
  */
 class AutoLoginAuthenticator implements Authenticator, IdentityHandler
 {
-    public const COOKIE_NAME = 'autoLogin';
+    public const string COOKIE_NAME = 'autoLogin';
 
     public function __construct(
         private readonly AutoLoginTokenService $tokens,

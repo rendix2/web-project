@@ -5,6 +5,8 @@ namespace App\Core;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\SessionVerdict;
+use App\Model\Rule\SessionRule;
 use Nette\Http\Session;
 use Nette\Security\IIdentity;
 
@@ -22,6 +24,7 @@ class SessionIdentityService
         private readonly IdentityFactory        $identities,
         private readonly AutoLoginTokenService  $tokens,
         private readonly Session                $session,
+        private readonly SessionRule $rule,
     )
     {
     }
@@ -32,28 +35,37 @@ class SessionIdentityService
     public function wakeup(IIdentity $identity) : ?IIdentity
     {
         $user = $this->em->getRepository(UserEntity::class)->findOneBy(['id' => $identity->getId()]);
-
-        if ($user === null) {
-            return null;
-        }
-
-        if (!$user->isActive) {
-            $this->tokens->revokeAll($user);
-
-            return null;
-        }
-
-        if (!$this->identities->isCurrent($identity, $user)) {
-            // the tokens of a changed password were deleted by the change itself, a new one of that device must survive
-            $this->session->getSection(AutoLoginService::NOTICE_SECTION)->set(AutoLoginService::PASSWORD_CHANGED, true);
-
-            return null;
-        }
-
         $deviceId = $identity->getData()[IdentityFactory::DEVICE] ?? null;
 
-        if (is_int($deviceId) && $this->em->getRepository(UserAutoLoginEntity::class)->findOneBy(['id' => $deviceId, 'user' => $user]) === null) {
-            // the user signed this device out (SignedInDevicesFacade)
+        $verdict = $this->rule
+            ->decide(
+                $user !== null,
+                $user !== null && $user->isActive,
+                $user !== null && $this->identities->isCurrent($identity, $user),
+                is_int($deviceId) ? $deviceId : null,
+                function (int $id) use ($user) : bool {
+                    return $user !== null && $this->em
+                        ->getRepository(UserAutoLoginEntity::class)
+                        ->findOneBy(
+                            [
+                                'id' => $id,
+                                'user' => $user,
+                            ],
+                        ) !== null;
+                },
+            );
+
+        if ($user !== null && $verdict === SessionVerdict::Deactivated) {
+            $this->tokens->revokeAll($user);
+        }
+
+        if ($verdict === SessionVerdict::PasswordChanged) {
+            // the tokens of a changed password were deleted by the change itself, a new one of that device must survive
+            $this->session->getSection(AutoLoginService::NOTICE_SECTION)->set(AutoLoginService::PASSWORD_CHANGED, true);
+        }
+
+        if ($user === null || $verdict !== SessionVerdict::Valid) {
+            // the account is gone or off, the password changed, or the user signed this device out (SignedInDevicesFacade)
             return null;
         }
 

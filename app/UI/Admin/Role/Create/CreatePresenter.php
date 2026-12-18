@@ -3,12 +3,11 @@
 namespace App\UI\Admin\Role\Create;
 
 use App\Core\Attribute\RequiresPermission;
-use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
-use App\Forms\Mapper\RoleFormMapper;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Enum\AccessResource;
 use App\Model\Enum\FlashType;
+use App\Model\Facade\AdminRoleCreateFacade;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -26,8 +25,7 @@ class CreatePresenter extends Presenter
 {
     public function __construct(
         private readonly Translator                 $translator,
-        private readonly EntityManagerDecorator     $em,
-        private readonly RoleFormMapper             $roleFormMapper,
+        private readonly AdminRoleCreateFacade      $createFacade,
         private readonly ILogger                    $logger,
     )
     {
@@ -58,11 +56,8 @@ class CreatePresenter extends Presenter
     {
         $values = $form->getValues(CreateRoleValues::class);
 
-        $roleEntity = $this->roleFormMapper->apply($values);
-
         try {
-            $this->em->persist($roleEntity);
-            $this->em->flush();
+            $this->createFacade->create($values);
 
             $flash = new stdClass();
             $flash->place = 'general';

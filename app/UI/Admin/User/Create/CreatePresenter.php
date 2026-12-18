@@ -3,20 +3,18 @@
 namespace App\UI\Admin\User\Create;
 
 use App\Core\Attribute\RequiresPermission;
-use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
-use App\Forms\Mapper\UserFormMapper;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Enum\AccessResource;
 use App\Model\Enum\FlashType;
+use App\Model\Facade\AdminUserCreateFacade;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
-use Nette\Security\Passwords;
 use stdClass;
 use Tracy\ILogger;
 
@@ -25,9 +23,7 @@ class CreatePresenter extends Presenter
 {
     public function __construct(
         private readonly Translator                 $translator,
-        private readonly EntityManagerDecorator     $em,
-        private readonly Passwords                  $passwords,
-        private readonly UserFormMapper             $userFormMapper,
+        private readonly AdminUserCreateFacade      $createFacade,
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
@@ -68,6 +64,7 @@ class CreatePresenter extends Presenter
         $form->addComponent($passwordControl, 'password');
 
         $form->addPassword('password2', 'admin-user-edit.form.password2.label')
+            ->setMaxLength(512)
             ->setOmitted()
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->addConditionOn($passwordControl, Form::Filled, true)
@@ -89,17 +86,9 @@ class CreatePresenter extends Presenter
     public function createFormSuccess(Form $form) : void
     {
         $values = $form->getValues(CreateUserValues::class);
-        $userEntity = $this->userFormMapper->apply($values);
-
-        $passwordHash = $this->passwords->hash($values->password);
-
-        // both remember themselves in the history
-        $userEntity->changePassword($passwordHash);
-        $userEntity->changeEmail($values->email);
 
         try {
-            $this->em->persist($userEntity);
-            $this->em->flush();
+            $this->createFacade->create($values);
 
             $flash = new stdClass();
             $flash->place = 'general';

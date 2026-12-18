@@ -8,7 +8,7 @@ use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
-use DateTimeImmutable;
+use App\Model\Facade\UserProfileUpdateFacade;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -28,6 +28,7 @@ class EditPresenter extends Presenter
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
         private readonly ILogger                $logger,
+        private readonly UserProfileUpdateFacade $profiles,
     )
     {
         parent::__construct();
@@ -59,25 +60,14 @@ class EditPresenter extends Presenter
     {
         $values = $form->getValues(EditUserProfileValues::class);
 
-        $userEntity = $this->em
-            ->getRepository(UserEntity::class)
-            ->findOneBy(
-                [
-                    'id' => $this->getUser()->getId(),
-                ]
-            );
+        $userId = $this->getUser()->getId();
 
-        if ($userEntity === null) {
+        if ($userId === null) {
             $this->error('user not found');
         }
 
-        $userEntity->name = $values->name;
-        $userEntity->surname = $values->surname;
-        $userEntity->updatedAt = new DateTimeImmutable();
-
         try {
-            $this->em->persist($userEntity);
-            $this->em->flush();
+            $this->profiles->update($userId, $values);
 
             $flash = new stdClass();
             $flash->place = 'general';

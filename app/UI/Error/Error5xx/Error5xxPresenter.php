@@ -30,12 +30,14 @@ final readonly class Error5xxPresenter implements IPresenter
         $this->logger->log($exception, ILogger::EXCEPTION);
 
         // Display a generic error message to the user
-        return new CallbackResponse(function (IRequest $httpRequest, IResponse $httpResponse) : void {
-            $contentType = (string) $httpResponse->getHeader('Content-Type');
+        return new CallbackResponse(
+            function (IRequest $httpRequest, IResponse $httpResponse) : void {
+                $contentType = (string) $httpResponse->getHeader('Content-Type');
 
-            if (preg_match('#^text/html(?:;|$)#', $contentType) === 1) {
-                require __DIR__ . '/500.phtml';
-            }
-        });
+                if (preg_match('#^text/html(?:;|$)#', $contentType) === 1) {
+                    require __DIR__ . '/500.phtml';
+                }
+            },
+        );
     }
 }

@@ -5,8 +5,9 @@ namespace App\Service;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\FormAttemptEntity;
 use App\Model\Enum\FormAttemptType;
-use DateTimeImmutable;
+use App\Model\Rule\AttemptLimitRule;
 use Doctrine\DBAL\Types\Types;
+use Psr\Clock\ClockInterface;
 
 /**
  * Rate limits of public forms: per IP address and per e-mail, the limits of the form are in FormAttemptType.
@@ -15,6 +16,8 @@ class FormAttemptService
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
+        private readonly AttemptLimitRule $limits,
     )
     {
     }
@@ -23,7 +26,7 @@ class FormAttemptService
     {
         $attempt = new FormAttemptEntity();
         $attempt->type = $type;
-        $attempt->email = mb_strtolower(trim($email));
+        $attempt->email = $this->limits->emailKey($email);
         $attempt->ipAddress = $ipAddress;
 
         $this->em->persist($attempt);
@@ -41,7 +44,11 @@ class FormAttemptService
             ->where('_attempt.type = :type')
             ->setParameter('type', $type)
             ->andWhere('_attempt.email = :email')
-            ->setParameter('email', mb_strtolower(trim($email)))
+            ->setParameter(
+                'email',
+                $this->limits
+                    ->emailKey($email),
+            )
             ->getQuery()
             ->execute();
     }
@@ -53,12 +60,12 @@ class FormAttemptService
 
     public function isEmailBlocked(FormAttemptType $type, string $email) : bool
     {
-        return $this->isBlocked($type, '_attempt.email', mb_strtolower(trim($email)));
+        return $this->isBlocked($type, '_attempt.email', $this->limits->emailKey($email));
     }
 
     private function isBlocked(FormAttemptType $type, string $field, string $value) : bool
     {
-        $since = new DateTimeImmutable('-' . $type->windowSeconds() . ' seconds');
+        $since = $this->limits->windowStart($type, $this->clock->now());
 
         $count = $this->em
             ->getRepository(FormAttemptEntity::class)
@@ -73,6 +80,6 @@ class FormAttemptService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return $count >= $type->maxAttempts();
+        return $this->limits->isBlocked($type, (int) $count);
     }
 }

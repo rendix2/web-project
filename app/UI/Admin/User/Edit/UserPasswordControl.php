@@ -8,7 +8,7 @@ use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
-use App\Model\Facade\UserFacade;
+use App\Model\Facade\AdminUserPasswordFacade;
 use Nette\Application\UI\Control;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
@@ -33,7 +33,7 @@ class UserPasswordControl extends Control
         private readonly Translator                 $translator,
         private readonly ILogger                    $logger,
         private readonly PasswordFormControlFactory $passwords,
-        private readonly UserFacade                 $userFacade,
+        private readonly AdminUserPasswordFacade                 $passwordFacade,
         private readonly AutoLoginService           $autoLoginService,
     )
     {
@@ -54,7 +54,7 @@ class UserPasswordControl extends Control
             // ask BEFORE the change: it deletes the tokens
             $remembered = $this->autoLoginService->remembered($this->getPresenter());
 
-            $userEntity = $this->userFacade->changePassword($this->userEntity->uuid->toString(), $values->password);
+            $userEntity = $this->passwordFacade->changePassword($this->userEntity->uuid->toString(), $values->password);
 
             // the administrator's own password: this device stays signed in
             $this->autoLoginService->keepSignedIn($this->getPresenter(), $userEntity, $remembered);
@@ -97,6 +97,7 @@ class UserPasswordControl extends Control
         $form->addComponent($password, 'password');
 
         $form->addPassword('password2', 'admin-user-edit.form.password2.label')
+            ->setMaxLength(512)
             ->setOmitted()
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->setRequired('admin-user-edit.form.password2.required')

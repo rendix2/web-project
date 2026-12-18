@@ -18,9 +18,9 @@ use Nette\Utils\Html;
  */
 class IconBootstrapRenderer extends BootstrapRenderer
 {
-    public const ICON = 'icon';
+    public const string ICON = 'icon';
 
-    public const HONEYPOT = 'honeypot';
+    public const string HONEYPOT = 'honeypot';
 
     public function renderPair(BaseControl $control) : string
     {
@@ -30,7 +30,13 @@ class IconBootstrapRenderer extends BootstrapRenderer
             return $pair;
         }
 
-        return (string) Html::el('div', ['class' => 'd-none', 'aria-hidden' => 'true'])->addHtml($pair);
+        return (string) Html::el(
+            'div',
+            [
+                'class' => 'd-none',
+                'aria-hidden' => 'true',
+            ],
+        )->addHtml($pair);
     }
 
     public function renderControl(BaseControl $control) : string
@@ -49,7 +55,15 @@ class IconBootstrapRenderer extends BootstrapRenderer
 
         // Bootstrap 5: the addon is a direct child of .input-group (Bootstrap 4 wrapped it in an extra element)
         $addon = Html::el('span', ['class' => 'input-group-text'])
-            ->addHtml(Html::el('i', ['class' => $icon . ' fa-fw', 'aria-hidden' => 'true']));
+            ->addHtml(
+                Html::el(
+                    'i',
+                    [
+                        'class' => $icon . ' fa-fw',
+                        'aria-hidden' => 'true',
+                    ],
+                ),
+            );
 
         return (string) Html::el('div', ['class' => 'input-group'])
             ->addHtml($addon)
@@ -73,7 +87,13 @@ class IconBootstrapRenderer extends BootstrapRenderer
         $element = $control->getControl();
         $control->setOption(RendererOptions::_RENDERED, true);
 
-        $iconHtml = Html::el('i', ['class' => $icon . ' fa-fw', 'aria-hidden' => 'true']);
+        $iconHtml = Html::el(
+            'i',
+            [
+                'class' => $icon . ' fa-fw',
+                'aria-hidden' => 'true',
+            ],
+        );
 
         if ($element->getName() === 'button') {
             $element->insert(0, $iconHtml);

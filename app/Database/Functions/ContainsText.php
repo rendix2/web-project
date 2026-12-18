@@ -9,12 +9,13 @@ use Doctrine\ORM\Query\SqlWalker;
 use Doctrine\ORM\Query\TokenType;
 
 /**
- * DQL REGEXP(column, 'pattern') on PostgreSQL (the grids filter with `REGEXP(...) = true`): PostgreSQL has no REGEXP operator, so it becomes
- * `unaccent(column) ~* unaccent('pattern')` - ignores case AND accents like the old (MySQL era) collation the grids were written for
- * ("adminrole" finds "ÁdminRole"). The unaccent extension is created by a migration.
- * Compare it as `= true`: `~*` is a real boolean in PostgreSQL, so `= 1` would fail.
+ * DQL CONTAINS_TEXT(column, 'text') on PostgreSQL (the grids filter with `CONTAINS_TEXT(...) = true`): does the column contain the text, ignoring
+ * case AND accents ("adminrole" finds "ÁdminRole"; the unaccent extension is created by a migration). The text is a TEXT, never a pattern:
+ * it used to be `unaccent(column) ~* unaccent('text')`, so a visitor of the grid wrote a regular expression - a backslash or `${7*7}` made
+ * PostgreSQL fail ("invalid regular expression") and the grid a 500 (Security/Injection). `strpos()` takes it literally.
+ * Compare it as `= true`: the result is a real boolean in PostgreSQL, so `= 1` would fail.
  */
-class Regexp extends FunctionNode
+class ContainsText extends FunctionNode
 {
     private ?Node $value = null;
 
@@ -33,7 +34,7 @@ class Regexp extends FunctionNode
     public function getSql(SqlWalker $sqlWalker) : string
     {
         return sprintf(
-            '(unaccent(CAST(%s AS TEXT)) ~* unaccent(CAST(%s AS TEXT)))',
+            '(strpos(lower(unaccent(CAST(%s AS TEXT))), lower(unaccent(CAST(%s AS TEXT)))) > 0)',
             $this->value?->dispatch($sqlWalker) ?? '',
             $this->pattern?->dispatch($sqlWalker) ?? '',
         );

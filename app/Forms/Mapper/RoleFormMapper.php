@@ -14,9 +14,11 @@ class RoleFormMapper
 {
     public function fill(Container $form, RoleEntity $role) : void
     {
-        $form->setDefaults([
-            'name' => $role->name,
-        ]);
+        $form->setDefaults(
+            [
+                'name' => $role->name,
+            ],
+        );
     }
 
     /**

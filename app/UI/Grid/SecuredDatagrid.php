@@ -42,6 +42,24 @@ class SecuredDatagrid extends Datagrid
         Types::BIGINT => [PHP_INT_MIN, PHP_INT_MAX],
     ];
 
+    /**
+     * The filter of the address (`grid-filter[username]=x`) holds a value per filter. Every filter of the grids is a text or a select,
+     * so an ARRAY as a value (`grid-filter[username][]=x`) is forged: the data source splits the text by spaces and failed with a
+     * TypeError (a 500, Regression/Grid/ArrayFilterValueIsIgnoredCest). Such a value is dropped, the grid shows the other rows.
+     *
+     * @param array<string, mixed> $params
+     */
+    public function loadState(array $params) : void
+    {
+        $filter = $params['filter'] ?? null;
+
+        if (is_array($filter)) {
+            $params['filter'] = array_filter($filter, static fn (mixed $value) : bool => !is_array($value));
+        }
+
+        parent::loadState($params);
+    }
+
     public function addInlineEdit(?string $primaryWhereColumn = null) : InlineEdit
     {
         $inlineEdit = parent::addInlineEdit($primaryWhereColumn);

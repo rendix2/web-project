@@ -20,7 +20,7 @@
   "form.password.ruleAtLeastUpperChar": "Heslo musí obsahovat velké písmeno",
   "form.password.ruleNotStartUpperChar": "Heslo nesmí začínat velkým písmenem",
   "form.password.ruleNotFinishUpperChar": "Heslo nesmí končit velkým písmenem",
-  "form.password.alreadyUsed": "Heslo už bylo použite, použijte jiné",
+  "form.password.alreadyUsed": "Heslo už bylo použito, použijte jiné",
 
   "form.password2.label": "Heslo pro kontrolu",
   "form.password2.required": "Heslo pro kontrolu je povinné",

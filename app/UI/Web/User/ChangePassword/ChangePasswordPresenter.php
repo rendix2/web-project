@@ -61,6 +61,7 @@ class ChangePasswordPresenter extends Presenter
         $form->addComponent($passwordControl, 'password');
 
         $form->addPassword('password2', 'admin-user-edit.form.password2.label')
+            ->setMaxLength(512)
             ->setOmitted()
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->setRequired('admin-user-edit.form.password2.required')
@@ -87,7 +88,11 @@ class ChangePasswordPresenter extends Presenter
         $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
 
         if ($current !== CurrentPasswordResult::Correct) {
-            $form->addError($current === CurrentPasswordResult::Blocked ? 'web-user-changePassword.form.currentPassword.blocked' : 'web-user-changePassword.form.currentPassword.notMatch');
+            $form->addError(
+                $current === CurrentPasswordResult::Blocked
+                    ? 'web-user-changePassword.form.currentPassword.blocked'
+                    : 'web-user-changePassword.form.currentPassword.notMatch'
+            );
 
             return;
         }

@@ -43,7 +43,11 @@ class LoginHistoryGrid
             ->setCondition(new IdFilterCondition('_login.id'));
 
         $grid->addColumnText('createdAt', 'admin-loginHistory-list.createdAt')
-            ->setRenderer(fn (UserLoginEntity $login) : string => $this->timeFormatter->format($login->createdAt))
+            ->setRenderer(
+                function (UserLoginEntity $login) : string {
+                    return $this->timeFormatter->format($login->createdAt);
+                },
+            )
             ->setSortable(true);
 
         $grid->addColumnText('username', 'admin-loginHistory-list.user')
@@ -59,7 +63,9 @@ class LoginHistoryGrid
         }
 
         $grid->addColumnText('method', 'admin-loginHistory-list.method.name')
-            ->setRenderer(fn (UserLoginEntity $login) : string => (string) $this->translator->translate('admin-loginHistory-list.method.' . $login->method->value))
+            ->setRenderer(
+                fn (UserLoginEntity $login) : string => (string) $this->translator->translate('admin-loginHistory-list.method.' . $login->method->value)
+            )
             ->setSortable(true)
             ->setFilterSelect($methods);
 
@@ -68,7 +74,9 @@ class LoginHistoryGrid
             ->setFilterText()
             ->setCondition($this->filterByAddress(...));
 
-        foreach (['countryCode', 'city', 'browser', 'browserVersion', 'platform'] as $column) {
+        $columns = ['countryCode', 'city', 'browser', 'browserVersion', 'platform'];
+
+        foreach ($columns as $column) {
             $text = $grid->addColumnText($column, 'admin-loginHistory-list.' . $column);
             $text->setSortable(true);
             $text->setFilterText();

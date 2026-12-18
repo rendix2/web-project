@@ -93,7 +93,9 @@ class EmailFormControl extends TextInput
                 ->setParameter('excludeUserId', $this->excludeUserId);
         }
 
-        if ((int) $qbUser->getQuery()->getSingleScalarResult() > 0) {
+        $usedByUsers = (int) $qbUser->getQuery()->getSingleScalarResult();
+
+        if ($usedByUsers > 0) {
             return true;
         }
 

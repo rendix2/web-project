@@ -7,9 +7,9 @@ use App\Forms\Mapper\UserFormMapper;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Enum\FlashType;
-use App\Model\Facade\UserFacade;
-use App\Service\LastAdministratorService;
+use App\Model\Facade\AdminUserUpdateFacade;
 use Nette\Application\UI\Control;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
@@ -35,8 +35,7 @@ class UserDetailsControl extends Control
         private readonly ILogger                    $logger,
         private readonly UsernameFormControlFactory $usernames,
         private readonly UserFormMapper             $mapper,
-        private readonly UserFacade                 $userFacade,
-        private readonly LastAdministratorService   $administrators,
+        private readonly AdminUserUpdateFacade                 $updateFacade,
     )
     {
         $this->onSaved = [];
@@ -48,21 +47,12 @@ class UserDetailsControl extends Control
         $this->getTemplate()->render();
     }
 
-    public function formValidate(Form $form) : void
-    {
-        $values = $form->getUntrustedValues(EditUserValues::class);
-
-        if (!$values->isActive && $this->administrators->isLast($this->userEntity)) {
-            $form->addError('admin-user-edit.lastAdministrator');
-        }
-    }
-
     public function formSuccess(Form $form) : void
     {
         $values = $form->getValues(EditUserValues::class);
 
         try {
-            $this->userFacade->update($this->userEntity->uuid->toString(), $values);
+            $result = $this->updateFacade->update($this->userEntity->uuid->toString(), $values);
         } catch (Throwable $exception) {
             $this->logger->log($exception, ILogger::EXCEPTION);
 
@@ -73,6 +63,13 @@ class UserDetailsControl extends Control
 
             $this->getPresenter()->flashMessage($flash);
             $this->getPresenter()->redrawControl('flashes');
+
+            return;
+        }
+
+        if ($result === AdminUserUpdateResult::LastAdministrator) {
+            $form->addError('admin-user-edit.lastAdministrator');
+            $this->redrawControl('form');
 
             return;
         }
@@ -116,8 +113,6 @@ class UserDetailsControl extends Control
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-save');
 
         $this->mapper->fill($form, $this->userEntity);
-
-        $form->onValidate[] = $this->formValidate(...);
 
         $form->onError[] = function () : void {
             $this->redrawControl('form');

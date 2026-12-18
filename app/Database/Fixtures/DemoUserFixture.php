@@ -56,8 +56,18 @@ class DemoUserFixture implements FixtureInterface, OrderedFixtureInterface, Cont
     private const array CLIENTS = [
         ['Chrome', '140.0.0.0', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'],
         ['Firefox', '143.0', 'Linux', 'Mozilla/5.0 (X11; Linux x86_64; rv:143.0) Gecko/20100101 Firefox/143.0'],
-        ['Safari', '18.6', 'iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1'],
-        ['Edge', '140.0.0.0', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0'],
+        [
+            'Safari',
+            '18.6',
+            'iPhone',
+            'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1',
+        ],
+        [
+            'Edge',
+            '140.0.0.0',
+            'Windows',
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0',
+        ],
     ];
 
     private Passwords $passwords;
@@ -154,7 +164,13 @@ class DemoUserFixture implements FixtureInterface, OrderedFixtureInterface, Cont
 
     private function addDevices(ObjectManager $manager, UserEntity $user) : void
     {
-        foreach ([0 => '-2 days', 2 => '-9 days', 1 => '-20 days'] as $client => $since) {
+        $sinces = [
+            0 => '-2 days',
+            2 => '-9 days',
+            1 => '-20 days',
+        ];
+
+        foreach ($sinces as $client => $since) {
             [$address, $country] = self::PLACES[$client];
 
             $device = new UserAutoLoginEntity();

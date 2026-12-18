@@ -7,11 +7,14 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\EmailChangeVerdict;
 use App\Model\Enum\MailType;
+use App\Model\Rule\EmailChangeRule;
+use App\Model\Rule\ExpiryRule;
 use Contributte\Mailing\IMailBuilderFactory;
-use DateTimeImmutable;
 use Exception;
 use Nette\Localization\Translator;
+use Psr\Clock\ClockInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Throwable;
 use Tracy\Debugger;
@@ -33,6 +36,10 @@ class UserEmailChangeService
         private readonly LinkTokenService        $linkTokens,
         private readonly PendingRequestsService  $pendingRequests,
         private readonly MailLogService          $mailLog,
+        private readonly RecordIdService         $recordIds,
+        private readonly ClockInterface $clock,
+        private readonly ExpiryRule $expiry,
+        private readonly EmailChangeRule $emailRule,
     )
     {
     }
@@ -42,7 +49,7 @@ class UserEmailChangeService
      */
     public function request(UserEntity $user, string $newEmail) : void
     {
-        $newEmail = $this->normalize($newEmail);
+        $newEmail = $this->emailRule->normalize($newEmail);
 
         $this->em
             ->createQueryBuilder()
@@ -61,12 +68,32 @@ class UserEmailChangeService
         $request->tokenHash = $this->linkTokens->hash($token);
         $request->cancelTokenHash = $this->linkTokens->hash($cancelToken);
 
+        // saved by the flush of the first mail (send()); a mail that cannot be sent removes it again below
         $this->em->persist($request);
-        $this->em->flush();
 
         try {
-            $this->send($newEmail, $user, MailType::EmailChangeConfirm, 'confirm', ['userEntity' => $user, 'token' => $token, 'newEmail' => $newEmail]);
-            $this->send($user->email, $user, MailType::EmailChangeRequested, 'requested', ['userEntity' => $user, 'newEmail' => $newEmail, 'cancelToken' => $cancelToken]);
+            $this->send(
+                $newEmail,
+                $user,
+                MailType::EmailChangeConfirm,
+                'confirm',
+                [
+                    'userEntity' => $user,
+                    'token' => $token,
+                    'newEmail' => $newEmail,
+                ],
+            );
+            $this->send(
+                $user->email,
+                $user,
+                MailType::EmailChangeRequested,
+                'requested',
+                [
+                    'userEntity' => $user,
+                    'newEmail' => $newEmail,
+                    'cancelToken' => $cancelToken,
+                ]
+            );
         } catch (Throwable $exception) {
             $this->em->remove($request);
             $this->em->flush();
@@ -80,43 +107,64 @@ class UserEmailChangeService
      */
     public function confirm(string $userId, string $token) : UserEntity
     {
-        $request = ctype_digit($userId) && preg_match('~^[0-9a-f]{64}$~', $token) === 1
-            ? $this->em->getRepository(UserEmailChangeRequestEntity::class)->findOneBy(['user' => $userId, 'tokenHash' => $this->linkTokens->hash($token)])
-            : null;
+        $id = $this->recordIds->parse($userId);
+        $request = null;
 
-        if ($request === null) {
-            throw new EmailChangeException('invalid');
+        if ($id !== null && $this->emailRule->tokenHasTheRightShape($token)) {
+            $request = $this->em
+                ->getRepository(UserEmailChangeRequestEntity::class)
+                ->findOneBy(
+                    [
+                        'user' => $id,
+                        'tokenHash' => $this->linkTokens->hash($token),
+                    ],
+                );
         }
 
-        if ($request->validUntil < new DateTimeImmutable()) {
-            $this->em->remove($request);
-            $this->em->flush();
+        $expired = $request !== null && $this->expiry->isExpired($request->validUntil, $this->clock->now());
+        $verdict = $this->emailRule
+            ->verdict(
+                $request !== null,
+                $expired,
+                function () use ($request) : bool {
+                    return $request !== null && $this->isTakenByAnother($request->user, $request->newEmail);
+                },
+            );
 
-            throw new EmailChangeException('invalid');
+        if ($request === null || $verdict !== EmailChangeVerdict::Confirmed) {
+            if ($request !== null) {
+                // an expired link and one for an address that is taken now are used up
+                $this->em->remove($request);
+                $this->em->flush();
+            }
+
+            throw new EmailChangeException((string) $verdict->reason());
         }
 
         $user = $request->user;
         $newEmail = $request->newEmail;
 
-        if ($this->isTakenByAnother($user, $newEmail)) {
-            $this->em->remove($request);
-            $this->em->flush();
-
-            throw new EmailChangeException('taken');
-        }
-
         $oldEmail = $user->email;
 
         $user->changeEmail($newEmail);
-        $user->updatedAt = new DateTimeImmutable();
+        $user->updatedAt = $this->clock->now();
 
-        $this->em->remove($request);
+        // the change is saved BEFORE the mails (a notice that cannot be sent must not undo it); revoke() ends every waiting link of the
+        // account, this request and a forgotten password link that waits in the old mailbox included
         $this->em->flush();
-        // a forgotten password link that waits in the old mailbox must not work any more
         $this->pendingRequests->revoke($user);
 
         try {
-            $this->send($oldEmail, $user, MailType::EmailChanged, 'changed', ['userEntity' => $user, 'newEmail' => $newEmail]);
+            $this->send(
+                $oldEmail,
+                $user,
+                MailType::EmailChanged,
+                'changed',
+                [
+                    'userEntity' => $user,
+                    'newEmail' => $newEmail,
+                ],
+            );
         } catch (Throwable $exception) {
             // the e-mail IS changed, only the notice failed
             Debugger::log($exception, ILogger::EXCEPTION);
@@ -131,7 +179,16 @@ class UserEmailChangeService
     public function tellAboutChangeByAdministrator(UserEntity $user, string $oldEmail) : void
     {
         try {
-            $this->send($oldEmail, $user, MailType::EmailChanged, 'changedByAdmin', ['userEntity' => $user, 'newEmail' => $user->email]);
+            $this->send(
+                $oldEmail,
+                $user,
+                MailType::EmailChanged,
+                'changedByAdmin',
+                [
+                    'userEntity' => $user,
+                    'newEmail' => $user->email,
+                ],
+            );
         } catch (Throwable $exception) {
             Debugger::log($exception, ILogger::EXCEPTION);
         }
@@ -142,9 +199,19 @@ class UserEmailChangeService
      */
     public function cancel(string $userId, string $cancelToken) : bool
     {
-        $request = ctype_digit($userId)
-            ? $this->em->getRepository(UserEmailChangeRequestEntity::class)->findOneBy(['user' => $userId, 'cancelTokenHash' => $this->linkTokens->hash($cancelToken)])
-            : null;
+        $id = $this->recordIds->parse($userId);
+        $request = null;
+
+        if ($id !== null) {
+            $request = $this->em
+                ->getRepository(UserEmailChangeRequestEntity::class)
+                ->findOneBy(
+                    [
+                        'user' => $id,
+                        'cancelTokenHash' => $this->linkTokens->hash($cancelToken),
+                    ],
+                );
+        }
 
         if ($request === null) {
             return false;
@@ -203,10 +270,5 @@ class UserEmailChangeService
 
         $this->mailLog->log($to, $type, $subject);
         $this->em->flush();
-    }
-
-    private function normalize(string $email) : string
-    {
-        return mb_strtolower(trim($email));
     }
 }

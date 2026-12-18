@@ -39,15 +39,14 @@ class PasswordChangeFacade
      */
     public function change(UserEntity $user, string $plain) : void
     {
-        $this->em->wrapInTransaction(
-            function () use ($user, $plain) : void {
-                $this->passwords->apply($user, $plain);
-                $this->tokens->revokeAll($user);
-                $this->pendingRequests->revoke($user);
-
-                $this->em->persist($user);
-            }
-        );
+        $this->em
+            ->wrapInTransaction(
+                function () use ($user, $plain) : void {
+                    $this->passwords->apply($user, $plain);
+                    $this->tokens->revokeAll($user);
+                    $this->pendingRequests->revoke($user);
+                }
+            );
 
         $this->changedMail->send($user);
     }

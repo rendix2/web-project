@@ -32,20 +32,6 @@ class IdentityFactory
     }
 
     /**
-     * @return list<string> the names of the current roles of the user
-     */
-    public function roles(UserEntity $user) : array
-    {
-        $roles = [];
-
-        foreach ($user->roles as $role) {
-            $roles[] = $role->name;
-        }
-
-        return $roles;
-    }
-
-    /**
      * Whether the password is still the one the user signed in with.
      */
     public function isCurrent(IIdentity $identity, UserEntity $user) : bool
@@ -74,6 +60,20 @@ class IdentityFactory
         if ($identity instanceof SimpleIdentity) {
             $identity->autoLoginId = $deviceId;
         }
+    }
+
+    /**
+     * @return list<string> the names of the current roles of the user
+     */
+    private function roles(UserEntity $user) : array
+    {
+        $roles = [];
+
+        foreach ($user->roles as $role) {
+            $roles[] = $role->name;
+        }
+
+        return $roles;
     }
 
     private function fingerprint(UserEntity $user) : string

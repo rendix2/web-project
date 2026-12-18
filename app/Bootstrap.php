@@ -51,7 +51,6 @@ final readonly class Bootstrap
             'wwwDir' => $wwwDir,
             'assetsDir' => $wwwDir . '/assets',
             'cacheDir' => $cacheDir,
-            'nettrineCacheDir' => $cacheDir . '/nettrine',
             // dev: FileMailer writes the mails here instead of sending them
             'mailDir' => $tempDir . '/mails',
             'migrationsDir' => $appDir . '/Database/Migrations',

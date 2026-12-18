@@ -88,7 +88,10 @@ class ChangeEmailPresenter extends Presenter
          * @var ?UserEntity $userEntity
          */
         $userEntity = $userRepository
-            ->findOneById((string) $this->getUser()->getId());
+            ->findOneById(
+                (string) $this->getUser()
+                    ->getId(),
+            );
 
         if ($userEntity === null) {
             $this->error('user not found');
@@ -97,7 +100,11 @@ class ChangeEmailPresenter extends Presenter
         $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
 
         if ($current !== CurrentPasswordResult::Correct) {
-            $form->addError($current === CurrentPasswordResult::Blocked ? 'web-user-changePassword.form.currentPassword.blocked' : 'web-user-changePassword.form.currentPassword.notMatch');
+            $form->addError(
+                $current === CurrentPasswordResult::Blocked
+                    ? 'web-user-changePassword.form.currentPassword.blocked'
+                    : 'web-user-changePassword.form.currentPassword.notMatch'
+            );
         }
     }
 

@@ -11,8 +11,9 @@ use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
-use DateTimeImmutable;
+use App\Model\Rule\RetentionRule;
 use Doctrine\DBAL\Types\Types;
+use Psr\Clock\ClockInterface;
 
 /**
  * The use-case "throw away what has expired" (`bin/console app:cleanup`).
@@ -21,17 +22,10 @@ use Doctrine\DBAL\Types\Types;
  */
 class CleanupFacade
 {
-    /** the records of attempts (the limits look at minutes and hours back) */
-    private const string ATTEMPTS = '-30 days';
-
-    /** an expired activation stays this long: without it a new activation e-mail cannot be asked for */
-    private const string ACTIVATIONS = '-30 days';
-
-    /** GeoIpService asks again after 7 days anyway */
-    private const string GEO_IP = '-7 days';
-
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
+        private readonly RetentionRule $retention,
     )
     {
     }
@@ -41,14 +35,16 @@ class CleanupFacade
      */
     public function cleanUp() : array
     {
-        $now = new DateTimeImmutable();
-        $attempts = new DateTimeImmutable(self::ATTEMPTS);
-        $activations = new DateTimeImmutable(self::ACTIVATIONS);
-        $geoIp = new DateTimeImmutable(self::GEO_IP);
+        $now = $this->clock->now();
+        $attempts = $this->retention->attemptsOlderThan($now);
+        $activations = $this->retention->activationsExpiredBefore($now);
+        $geoIp = $this->retention->geoIpOlderThan($now);
+        $expired = $this->retention->expiredBefore($now);
 
         return [
             'login attempts' => $this->count(
-                $this->em->createQueryBuilder()
+                $this->em
+                    ->createQueryBuilder()
                     ->delete(UserLoginAttemptEntity::class, '_row')
                     ->where('_row.createdAt < :limit')
                     ->setParameter('limit', $attempts, Types::DATETIMETZ_IMMUTABLE)
@@ -56,7 +52,8 @@ class CleanupFacade
                     ->execute()
             ),
             'password reset attempts' => $this->count(
-                $this->em->createQueryBuilder()
+                $this->em
+                    ->createQueryBuilder()
                     ->delete(UserPasswordRequestAttemptEntity::class, '_row')
                     ->where('_row.createdAt < :limit')
                     ->setParameter('limit', $attempts, Types::DATETIMETZ_IMMUTABLE)
@@ -64,7 +61,8 @@ class CleanupFacade
                     ->execute()
             ),
             'form attempts' => $this->count(
-                $this->em->createQueryBuilder()
+                $this->em
+                    ->createQueryBuilder()
                     ->delete(FormAttemptEntity::class, '_row')
                     ->where('_row.createdAt < :limit')
                     ->setParameter('limit', $attempts, Types::DATETIMETZ_IMMUTABLE)
@@ -72,31 +70,35 @@ class CleanupFacade
                     ->execute()
             ),
             'password reset requests' => $this->count(
-                $this->em->createQueryBuilder()
+                $this->em
+                    ->createQueryBuilder()
                     ->delete(UserPasswordRequestEntity::class, '_row')
                     ->where('_row.validUntil < :limit')
-                    ->setParameter('limit', $now, Types::DATETIMETZ_IMMUTABLE)
+                    ->setParameter('limit', $expired, Types::DATETIMETZ_IMMUTABLE)
                     ->getQuery()
                     ->execute()
             ),
             'e-mail change requests' => $this->count(
-                $this->em->createQueryBuilder()
+                $this->em
+                    ->createQueryBuilder()
                     ->delete(UserEmailChangeRequestEntity::class, '_row')
                     ->where('_row.validUntil < :limit')
-                    ->setParameter('limit', $now, Types::DATETIMETZ_IMMUTABLE)
+                    ->setParameter('limit', $expired, Types::DATETIMETZ_IMMUTABLE)
                     ->getQuery()
                     ->execute()
             ),
             'stay logged in tokens' => $this->count(
-                $this->em->createQueryBuilder()
+                $this->em
+                    ->createQueryBuilder()
                     ->delete(UserAutoLoginEntity::class, '_row')
                     ->where('_row.validUntil < :limit')
-                    ->setParameter('limit', $now, Types::DATETIMETZ_IMMUTABLE)
+                    ->setParameter('limit', $expired, Types::DATETIMETZ_IMMUTABLE)
                     ->getQuery()
                     ->execute()
             ),
             'activations' => $this->count(
-                $this->em->createQueryBuilder()
+                $this->em
+                    ->createQueryBuilder()
                     ->delete(UserActivationEntity::class, '_row')
                     ->where('_row.validUntil < :limit')
                     ->setParameter('limit', $activations, Types::DATETIMETZ_IMMUTABLE)
@@ -105,7 +107,8 @@ class CleanupFacade
             ),
             // updatedAt is empty until the address is looked up again
             'geo ip cache' => $this->count(
-                $this->em->createQueryBuilder()
+                $this->em
+                    ->createQueryBuilder()
                     ->delete(GeoIpCacheEntity::class, '_row')
                     ->where('COALESCE(_row.updatedAt, _row.createdAt) < :limit')
                     ->setParameter('limit', $geoIp, Types::DATETIMETZ_IMMUTABLE)

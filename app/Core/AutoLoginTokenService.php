@@ -5,7 +5,10 @@ namespace App\Core;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
-use DateTimeImmutable;
+use App\Model\Enum\LinkState;
+use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\LinkStateRule;
+use Psr\Clock\ClockInterface;
 
 /**
  * The "stay logged in" tokens. The cookie holds a random token, the database only its SHA-256 hash (UNIQUE): somebody who reads the
@@ -16,6 +19,9 @@ class AutoLoginTokenService
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
+        private readonly ExpiryRule $expiry,
+        private readonly LinkStateRule $linkStates,
     )
     {
     }
@@ -46,19 +52,15 @@ class AutoLoginTokenService
     public function find(string $token) : ?UserAutoLoginEntity
     {
         $entity = $this->em->getRepository(UserAutoLoginEntity::class)->findOneBy(['tokenHash' => $this->hash($token)]);
+        $expired = $entity !== null && $this->expiry->isExpired($entity->validUntil, $this->clock->now());
+        $state = $this->linkStates->stateOf($entity !== null, $expired);
 
-        if ($entity === null) {
-            return null;
-        }
-
-        if ($entity->validUntil < new DateTimeImmutable()) {
+        if ($entity !== null && $state === LinkState::Expired) {
             $this->em->remove($entity);
             $this->em->flush();
-
-            return null;
         }
 
-        return $entity;
+        return $state === LinkState::Valid ? $entity : null;
     }
 
     /**
@@ -69,8 +71,8 @@ class AutoLoginTokenService
         $token = $this->generate();
 
         $entity->tokenHash = $this->hash($token);
-        $entity->validUntil = new DateTimeImmutable('+' . UserAutoLoginEntity::LIFETIME_DAYS . ' days');
-        $entity->updatedAt = new DateTimeImmutable();
+        $entity->validUntil = $this->clock->now()->modify('+' . UserAutoLoginEntity::LIFETIME_DAYS . ' days');
+        $entity->updatedAt = $this->clock->now();
 
         $this->em->flush();
 
@@ -101,7 +103,7 @@ class AutoLoginTokenService
         $user->autoLogins->clear();
     }
 
-    public function hash(string $token) : string
+    private function hash(string $token) : string
     {
         return hash('sha256', $token);
     }

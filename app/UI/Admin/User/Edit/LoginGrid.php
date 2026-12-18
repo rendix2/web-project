@@ -53,7 +53,11 @@ class LoginGrid
             ->setCondition(new IdFilterCondition('_login.id'));
 
         $grid->addColumnText('createdAt', 'admin-user-edit.loginGrid.createdAt')
-            ->setRenderer(fn (UserLoginEntity $login) : string => $this->timeFormatter->format($login->createdAt))
+            ->setRenderer(
+                function (UserLoginEntity $login) : string {
+                    return $this->timeFormatter->format($login->createdAt);
+                },
+            )
             ->setSortable(true);
 
         // the items of a select filter are not translated by the datagrid
@@ -64,11 +68,15 @@ class LoginGrid
         }
 
         $grid->addColumnText('method', 'admin-user-edit.loginGrid.method.name')
-            ->setRenderer(fn (UserLoginEntity $login) : string => (string) $this->translator->translate('admin-user-edit.loginGrid.method.' . $login->method->value))
+            ->setRenderer(
+                fn (UserLoginEntity $login) : string => (string) $this->translator->translate('admin-user-edit.loginGrid.method.' . $login->method->value)
+            )
             ->setSortable(true)
             ->setFilterSelect($methods);
 
-        foreach (['ipAddress', 'countryCode', 'city', 'browser', 'browserVersion', 'platform'] as $column) {
+        $columns = ['ipAddress', 'countryCode', 'city', 'browser', 'browserVersion', 'platform'];
+
+        foreach ($columns as $column) {
             $grid->addColumnText($column, 'admin-user-edit.loginGrid.' . $column)
                 ->setSortable(true);
         }

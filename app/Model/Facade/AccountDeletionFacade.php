@@ -8,6 +8,9 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
+use App\Model\Enum\AccountDeletionResult;
+use App\Model\Rule\AccountDeletionRule;
+use App\Service\LastAdministratorService;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Exception as DbalException;
 
@@ -21,6 +24,8 @@ class AccountDeletionFacade
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly AccountDeletionRule $rule,
+        private readonly LastAdministratorService $administrators,
     )
     {
     }
@@ -28,48 +33,61 @@ class AccountDeletionFacade
     /**
      * @throws DbalException
      */
-    public function delete(UserEntity $user) : void
+    public function delete(UserEntity $user) : AccountDeletionResult
     {
-        $emails = [mb_strtolower($user->email)];
-
-        foreach ($user->emails as $email) {
-            $emails[] = mb_strtolower($email->email);
+        // asked BEFORE anything is deleted, here and not in each caller (the own account, the list of the administration)
+        if ($this->administrators->isLast($user)) {
+            return AccountDeletionResult::LastAdministrator;
         }
 
-        $username = mb_strtolower($user->username);
+        $history = [];
 
-        $this->em->wrapInTransaction(
-            function () use ($user, $emails, $username) : void {
-                $this->em->createQueryBuilder()
-                    ->delete(MailEntity::class, '_row')
-                    ->where('LOWER(_row.emailTo) IN (:emails)')
-                    ->setParameter('emails', $emails, ArrayParameterType::STRING)
-                    ->getQuery()
-                    ->execute();
+        foreach ($user->emails as $email) {
+            $history[] = $email->email;
+        }
 
-                $this->em->createQueryBuilder()
-                    ->delete(FormAttemptEntity::class, '_row')
-                    ->where('LOWER(_row.email) IN (:emails)')
-                    ->setParameter('emails', $emails, ArrayParameterType::STRING)
-                    ->getQuery()
-                    ->execute();
+        $emails = $this->rule->emailKeys($user->email, $history);
+        $username = $this->rule->usernameKey($user->username);
 
-                $this->em->createQueryBuilder()
-                    ->delete(UserPasswordRequestAttemptEntity::class, '_row')
-                    ->where('LOWER(_row.email) IN (:emails)')
-                    ->setParameter('emails', $emails, ArrayParameterType::STRING)
-                    ->getQuery()
-                    ->execute();
+        $this->em
+            ->wrapInTransaction(
+                function () use ($user, $emails, $username) : void {
+                    $this->em
+                        ->createQueryBuilder()
+                        ->delete(MailEntity::class, '_row')
+                        ->where('LOWER(_row.emailTo) IN (:emails)')
+                        ->setParameter('emails', $emails, ArrayParameterType::STRING)
+                        ->getQuery()
+                        ->execute();
 
-                $this->em->createQueryBuilder()
-                    ->delete(UserLoginAttemptEntity::class, '_row')
-                    ->where('LOWER(_row.username) = :username')
-                    ->setParameter('username', $username)
-                    ->getQuery()
-                    ->execute();
+                    $this->em
+                        ->createQueryBuilder()
+                        ->delete(FormAttemptEntity::class, '_row')
+                        ->where('LOWER(_row.email) IN (:emails)')
+                        ->setParameter('emails', $emails, ArrayParameterType::STRING)
+                        ->getQuery()
+                        ->execute();
 
-                $this->em->remove($user);
-            }
-        );
+                    $this->em
+                        ->createQueryBuilder()
+                        ->delete(UserPasswordRequestAttemptEntity::class, '_row')
+                        ->where('LOWER(_row.email) IN (:emails)')
+                        ->setParameter('emails', $emails, ArrayParameterType::STRING)
+                        ->getQuery()
+                        ->execute();
+
+                    $this->em
+                        ->createQueryBuilder()
+                        ->delete(UserLoginAttemptEntity::class, '_row')
+                        ->where('LOWER(_row.username) = :username')
+                        ->setParameter('username', $username)
+                        ->getQuery()
+                        ->execute();
+
+                    $this->em->remove($user);
+                }
+            );
+
+        return AccountDeletionResult::Deleted;
     }
 }

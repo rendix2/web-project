@@ -1,0 +1,4 @@
+{
+  "error.maxLength": "The text can have at most %d characters.",
+  "error.selectValid": "Please select a valid option."
+}

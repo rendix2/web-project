@@ -44,7 +44,10 @@ class ViewPresenter extends Presenter
         $this->getTemplate()->isOwner = $isOwner;
 
         if ($isOwner) {
-            $newest = ['createdAt' => 'DESC', 'id' => 'DESC'];
+            $newest = [
+                'createdAt' => 'DESC',
+                'id' => 'DESC',
+            ];
             $password = $this->em->getRepository(UserPasswordEntity::class)->findOneBy(['user' => $userEntity], $newest);
 
             // an account without a history has the password it was created with

@@ -22,21 +22,23 @@ final readonly class RouterFactory
     {
         $router = new RouteList();
 
-        $router->addRoute('<presenter>/<action>/<uuid>', [
-                'presenter' => 'Web:Home',
-                'action' => 'edit',
+        $router->addRoute(
+            '<presenter>/<action>/<uuid>',
+            [
                 'uuid' => [
                     Route::Pattern => '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}',
                 ],
-            ]);
+            ],
+        );
 
-        $router->addRoute('<presenter>/<action>/<id>', [
-                'presenter' => 'Web:Home',
-                'action' => 'edit',
+        $router->addRoute(
+            '<presenter>/<action>/<id>',
+            [
                 'id' => [
                     Route::Pattern => '\d+',
                 ],
-            ]);
+            ],
+        );
 
         $router->addRoute('<presenter>/<action>', 'Web:Home:default');
 

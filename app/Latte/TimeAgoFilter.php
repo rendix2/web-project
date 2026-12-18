@@ -5,6 +5,7 @@ namespace App\Latte;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Nette\Localization\Translator;
+use Psr\Clock\ClockInterface;
 
 /**
  * `{$time|timeAgo}`: a time in words relative to now ("před 5 dny", "za 2 hodiny") in the language of the page. The largest
@@ -17,6 +18,7 @@ class TimeAgoFilter
 {
     public function __construct(
         private readonly Translator $translator,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -27,7 +29,7 @@ class TimeAgoFilter
             return '';
         }
 
-        $now = $now === null ? new DateTimeImmutable() : DateTimeImmutable::createFromInterface($now);
+        $now = $now === null ? $this->clock->now() : DateTimeImmutable::createFromInterface($now);
         // one zone for both, the calendar difference is counted in it
         $difference = $now->diff(DateTimeImmutable::createFromInterface($time)->setTimezone($now->getTimezone()));
         $direction = $difference->invert === 1 ? 'past' : 'future';

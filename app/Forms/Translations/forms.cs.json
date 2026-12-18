@@ -1,0 +1,4 @@
+{
+  "error.maxLength": "Text může mít nejvýše %d znaků.",
+  "error.selectValid": "Vyberte platnou hodnotu."
+}

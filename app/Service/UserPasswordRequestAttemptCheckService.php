@@ -1,12 +1,14 @@
 <?php declare(strict_types=1);
 
-namespace App\UI\Web\User\ForgetPassword\Request;
+namespace App\Service;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
-use DateTimeImmutable;
+use App\Model\Rule\IpAddressRule;
+use App\Model\Rule\PasswordRequestAttemptRule;
 use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;
+use Psr\Clock\ClockInterface;
 
 /**
  * class UserPasswordRequestAttemptCheckService
@@ -16,30 +18,27 @@ use InvalidArgumentException;
  * nemá počítat do login pokusů a naopak - jsou to nezávislá rizika: login throttling brání
  * uhodnutí hesla, tohle brání spamování cizí schránky odkazy na obnovu hesla).
  *
- * @package App\UI\Web\User\ForgetPassword\Request
+ * @package App\Service
  */
 class UserPasswordRequestAttemptCheckService
 {
-    private readonly int $maxAttempts;
-
-    private readonly int $lockTimeSeconds;
-
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
+        private readonly PasswordRequestAttemptRule $limits,
+        private readonly IpAddressRule $ips,
     )
     {
-        $this->maxAttempts = 5;
-        $this->lockTimeSeconds = 900;
     }
 
     public function logAttempt(string $email, string $ipAddress) : void
     {
-        if (filter_var($ipAddress, FILTER_VALIDATE_IP) === false) {
+        if (!$this->ips->isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
         $userPasswordRequestAttemptEntity = new UserPasswordRequestAttemptEntity();
-        $userPasswordRequestAttemptEntity->email = mb_strtolower($email);
+        $userPasswordRequestAttemptEntity->email = $this->limits->emailKey($email);
         $userPasswordRequestAttemptEntity->ipAddress = $ipAddress;
 
         $this->em->persist($userPasswordRequestAttemptEntity);
@@ -48,11 +47,11 @@ class UserPasswordRequestAttemptCheckService
 
     public function isIpBlocked(string $ipAddress) : bool
     {
-        if (filter_var($ipAddress, FILTER_VALIDATE_IP) === false) {
+        if (!$this->ips->isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
-        $since = new DateTimeImmutable("-{$this->lockTimeSeconds} seconds");
+        $since = $this->limits->windowStart($this->clock->now());
 
         $count = $this->em
             ->getRepository(UserPasswordRequestAttemptEntity::class)
@@ -69,12 +68,12 @@ class UserPasswordRequestAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return $count >= $this->maxAttempts;
+        return $this->limits->isBlocked((int) $count);
     }
 
     public function isEmailBlocked(string $email) : bool
     {
-        $since = new DateTimeImmutable("-{$this->lockTimeSeconds} seconds");
+        $since = $this->limits->windowStart($this->clock->now());
 
         $count = $this->em
             ->getRepository(UserPasswordRequestAttemptEntity::class)
@@ -83,7 +82,11 @@ class UserPasswordRequestAttemptCheckService
             ->select('count(_attempt.id)')
 
             ->where('LOWER(_attempt.email) = :email')
-            ->setParameter('email', mb_strtolower($email))
+            ->setParameter(
+                'email',
+                $this->limits
+                    ->emailKey($email),
+            )
 
             ->andWhere('_attempt.createdAt >= :since')
             ->setParameter('since', $since, Types::DATETIMETZ_IMMUTABLE)
@@ -91,6 +94,6 @@ class UserPasswordRequestAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return $count >= $this->maxAttempts;
+        return $this->limits->isBlocked((int) $count);
     }
 }

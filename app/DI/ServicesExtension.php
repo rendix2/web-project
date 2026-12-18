@@ -19,11 +19,40 @@ use App\Forms\PasswordFormControlFactory;
 use App\Forms\UsernameFormControlFactory;
 use App\Latte\TimeAgoFilter;
 use App\Model\Facade\AccountDeletionFacade;
+use App\Model\Facade\ActivationFacade;
+use App\Model\Facade\AdminRoleCreateFacade;
+use App\Model\Facade\AdminRoleDeleteFacade;
+use App\Model\Facade\AdminRoleRenameFacade;
+use App\Model\Facade\AdminUserCreateFacade;
+use App\Model\Facade\AdminUserEmailFacade;
+use App\Model\Facade\AdminUserPasswordFacade;
+use App\Model\Facade\AdminUserRoleAddFacade;
+use App\Model\Facade\AdminUserRoleRemoveFacade;
+use App\Model\Facade\AdminUserUpdateFacade;
 use App\Model\Facade\CleanupFacade;
 use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
+use App\Model\Facade\PasswordResetRequestFacade;
+use App\Model\Facade\RegistrationFacade;
 use App\Model\Facade\SignedInDevicesFacade;
-use App\Model\Facade\UserFacade;
+use App\Model\Facade\UserProfileUpdateFacade;
+use App\Model\Rule\AccountDeletionRule;
+use App\Model\Rule\AttemptLimitRule;
+use App\Model\Rule\CurrentPasswordRule;
+use App\Model\Rule\EmailChangeRule;
+use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\FullNameRule;
+use App\Model\Rule\GeoIpRule;
+use App\Model\Rule\IpAddressRule;
+use App\Model\Rule\LastAdministratorRule;
+use App\Model\Rule\LinkStateRule;
+use App\Model\Rule\LoginAttemptRule;
+use App\Model\Rule\LoginRule;
+use App\Model\Rule\PasswordHashRule;
+use App\Model\Rule\PasswordRequestAttemptRule;
+use App\Model\Rule\ProtectedRoleRule;
+use App\Model\Rule\RetentionRule;
+use App\Model\Rule\SessionRule;
 use App\Service\BrowserNameService;
 use App\Service\CurrentPasswordCheckService;
 use App\Service\FormAttemptService;
@@ -33,8 +62,16 @@ use App\Service\LinkTokenService;
 use App\Service\LoginLogService;
 use App\Service\MailLogService;
 use App\Service\PasswordChangedMailService;
+use App\Service\PasswordResetMailService;
 use App\Service\PendingRequestsService;
+use App\Service\RecordIdService;
+use App\Service\RegistrationMailService;
+use App\Service\RoleLookupService;
+use App\Service\SystemClock;
 use App\Service\UserEmailChangeService;
+use App\Service\UserLoginAttemptCheckService;
+use App\Service\UserLookupService;
+use App\Service\UserPasswordRequestAttemptCheckService;
 use App\Service\UserPasswordService;
 use App\UI\Admin\LoginHistory\List\LoginHistoryGrid;
 use App\UI\Admin\Role\List\RoleDataGrid;
@@ -48,13 +85,13 @@ use App\UI\Admin\User\Edit\UserPasswordControlFactory;
 use App\UI\Admin\User\List\UserDataGrid;
 use App\UI\Grid\GridTimeFormatter;
 use App\UI\TemplateVariablesService;
-use App\UI\Web\User\ForgetPassword\Request\UserPasswordRequestAttemptCheckService;
-use App\UI\Web\User\Login\UserLoginAttemptCheckService;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\FactoryDefinition;
 use Nette\DI\Definitions\ServiceDefinition;
+use Nette\Forms\Controls\SelectBox;
+use Nette\Forms\Validator;
 use Nette\PhpGenerator\ClassType;
 use Nette\PhpGenerator\Literal;
 
@@ -74,7 +111,13 @@ class ServicesExtension extends CompilerExtension
     public function afterCompile(ClassType $class) : void
     {
         $class->getMethod('initialize')
-            ->addBody('?::switchBootstrapVersion(?);', [new Literal('\\' . BootstrapForm::class), BootstrapVersion::V5]);
+            ->addBody('?::switchBootstrapVersion(?);', [new Literal('\\' . BootstrapForm::class), BootstrapVersion::V5])
+            // the built-in English message of a select that got a value it does not offer (a forged request, a filter of a datagrid):
+            // the key is translated like every other text (Negative/EveryFormRefusesGarbageCest)
+            ->addBody(
+                '?::$messages[?] = ?;',
+                [new Literal('\\' . Validator::class), new Literal('\\' . SelectBox::class . '::Valid'), 'forms.error.selectValid']
+            );
     }
 
     private function registerCommands() : void
@@ -85,7 +128,10 @@ class ServicesExtension extends CompilerExtension
         assert(is_array($database) && is_array($database['default'] ?? null));
 
         $builder->addDefinition($this->prefix('CleanupCommand'), new ServiceDefinition()->setType(CleanupCommand::class));
-        $builder->addDefinition($this->prefix('CreateDatabaseCommand'), new ServiceDefinition()->setType(CreateDatabaseCommand::class)->setArguments([$database['default']]));
+        $builder->addDefinition(
+            $this->prefix('CreateDatabaseCommand'),
+            new ServiceDefinition()->setType(CreateDatabaseCommand::class)->setArguments([$database['default']])
+        );
     }
 
     private function registerServices() : void
@@ -95,12 +141,18 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LoginAttemptCheckService'), new ServiceDefinition()->setType(UserLoginAttemptCheckService::class));
 
         // there is no `search:`: every service of the application gets its own line here
-        $builder->addDefinition($this->prefix('MailTemplateDirectories'), new ServiceDefinition()->setType(MailTemplateDirectories::class)->setArguments([
-            $builder->parameters['registrationMailDir'],
-            $builder->parameters['changeEmailMailDir'],
-            $builder->parameters['forgetPasswordMailDir'],
-            $builder->parameters['changePasswordMailDir'],
-        ]));
+        $builder->addDefinition(
+            $this->prefix('MailTemplateDirectories'),
+            new ServiceDefinition()->setType(MailTemplateDirectories::class)
+                ->setArguments(
+                    [
+                        $builder->parameters['registrationMailDir'],
+                        $builder->parameters['changeEmailMailDir'],
+                        $builder->parameters['forgetPasswordMailDir'],
+                        $builder->parameters['changePasswordMailDir'],
+                    ],
+                ),
+        );
         $builder->addDefinition($this->prefix('PresenterAccessService'), new ServiceDefinition()->setType(PresenterAccessService::class));
         $builder->addDefinition($this->prefix('SessionIdentityService'), new ServiceDefinition()->setType(SessionIdentityService::class));
         $builder->addDefinition($this->prefix('TemplateVariablesService'), new ServiceDefinition()->setType(TemplateVariablesService::class));
@@ -117,6 +169,26 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LoginLogService'), new ServiceDefinition()->setType(LoginLogService::class));
         $builder->addDefinition($this->prefix('LoginHistoryGrid'), new ServiceDefinition()->setType(LoginHistoryGrid::class));
         $builder->addDefinition($this->prefix('LoginGrid'), new ServiceDefinition()->setType(LoginGrid::class));
+        $builder->addDefinition($this->prefix('UserLookupService'), new ServiceDefinition()->setType(UserLookupService::class));
+        $builder->addDefinition($this->prefix('RegistrationMailService'), new ServiceDefinition()->setType(RegistrationMailService::class));
+        $builder->addDefinition($this->prefix('RecordIdService'), new ServiceDefinition()->setType(RecordIdService::class));
+        $builder->addDefinition($this->prefix('SystemClock'), new ServiceDefinition()->setType(SystemClock::class));
+        $builder->addDefinition($this->prefix('ExpiryRule'), new ServiceDefinition()->setType(ExpiryRule::class));
+        $builder->addDefinition($this->prefix('LastAdministratorRule'), new ServiceDefinition()->setType(LastAdministratorRule::class));
+        $builder->addDefinition($this->prefix('AttemptLimitRule'), new ServiceDefinition()->setType(AttemptLimitRule::class));
+        $builder->addDefinition($this->prefix('IpAddressRule'), new ServiceDefinition()->setType(IpAddressRule::class));
+        $builder->addDefinition($this->prefix('LoginAttemptRule'), new ServiceDefinition()->setType(LoginAttemptRule::class));
+        $builder->addDefinition($this->prefix('PasswordRequestAttemptRule'), new ServiceDefinition()->setType(PasswordRequestAttemptRule::class));
+        $builder->addDefinition($this->prefix('PasswordHashRule'), new ServiceDefinition()->setType(PasswordHashRule::class));
+        $builder->addDefinition($this->prefix('LoginRule'), new ServiceDefinition()->setType(LoginRule::class));
+        $builder->addDefinition($this->prefix('GeoIpRule'), new ServiceDefinition()->setType(GeoIpRule::class));
+        $builder->addDefinition($this->prefix('EmailChangeRule'), new ServiceDefinition()->setType(EmailChangeRule::class));
+        $builder->addDefinition($this->prefix('LinkStateRule'), new ServiceDefinition()->setType(LinkStateRule::class));
+        $builder->addDefinition($this->prefix('SessionRule'), new ServiceDefinition()->setType(SessionRule::class));
+        $builder->addDefinition($this->prefix('CurrentPasswordRule'), new ServiceDefinition()->setType(CurrentPasswordRule::class));
+        $builder->addDefinition($this->prefix('RetentionRule'), new ServiceDefinition()->setType(RetentionRule::class));
+        $builder->addDefinition($this->prefix('FullNameRule'), new ServiceDefinition()->setType(FullNameRule::class));
+        $builder->addDefinition($this->prefix('AccountDeletionRule'), new ServiceDefinition()->setType(AccountDeletionRule::class));
         $builder->addDefinition($this->prefix('GridTimeFormatter'), new ServiceDefinition()->setType(GridTimeFormatter::class));
         $builder->addDefinition($this->prefix('CurrentPasswordCheckService'), new ServiceDefinition()->setType(CurrentPasswordCheckService::class));
         $builder->addDefinition($this->prefix('LastAdministratorService'), new ServiceDefinition()->setType(LastAdministratorService::class));
@@ -124,9 +196,16 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('UserDetailsControlFactory'), new ServiceDefinition()->setType(UserDetailsControlFactory::class));
         $builder->addDefinition($this->prefix('UserEmailControlFactory'), new ServiceDefinition()->setType(UserEmailControlFactory::class));
         $builder->addDefinition($this->prefix('UserPasswordControlFactory'), new ServiceDefinition()->setType(UserPasswordControlFactory::class));
-        $builder->addDefinition($this->prefix('DevelopmentMode'), new ServiceDefinition()->setType(DevelopmentMode::class)->setArguments([
-            $builder->parameters['debugMode'],
-        ]));
+        $builder->addDefinition(
+            $this->prefix('DevelopmentMode'),
+            new ServiceDefinition()
+                ->setType(DevelopmentMode::class)
+                ->setArguments(
+                    [
+                        $builder->parameters['debugMode'],
+                    ],
+                ),
+        );
         $builder->addDefinition($this->prefix('TimeAgoFilter'), new ServiceDefinition()->setType(TimeAgoFilter::class));
 
         $builder->addDefinition($this->prefix('AutoLoginService'), new ServiceDefinition()->setType(AutoLoginService::class));
@@ -134,7 +213,22 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('IdentityFactory'), new ServiceDefinition()->setType(IdentityFactory::class));
         $builder->addDefinition($this->prefix('RoleFormMapper'), new ServiceDefinition()->setType(RoleFormMapper::class));
         $builder->addDefinition($this->prefix('UserFormMapper'), new ServiceDefinition()->setType(UserFormMapper::class));
-        $builder->addDefinition($this->prefix('UserFacade'), new ServiceDefinition()->setType(UserFacade::class));
+        $builder->addDefinition($this->prefix('RegistrationFacade'), new ServiceDefinition()->setType(RegistrationFacade::class));
+        $builder->addDefinition($this->prefix('ActivationFacade'), new ServiceDefinition()->setType(ActivationFacade::class));
+        $builder->addDefinition($this->prefix('AdminRoleCreateFacade'), new ServiceDefinition()->setType(AdminRoleCreateFacade::class));
+        $builder->addDefinition($this->prefix('AdminRoleRenameFacade'), new ServiceDefinition()->setType(AdminRoleRenameFacade::class));
+        $builder->addDefinition($this->prefix('AdminRoleDeleteFacade'), new ServiceDefinition()->setType(AdminRoleDeleteFacade::class));
+        $builder->addDefinition($this->prefix('AdminUserRoleAddFacade'), new ServiceDefinition()->setType(AdminUserRoleAddFacade::class));
+        $builder->addDefinition($this->prefix('AdminUserRoleRemoveFacade'), new ServiceDefinition()->setType(AdminUserRoleRemoveFacade::class));
+        $builder->addDefinition($this->prefix('UserProfileUpdateFacade'), new ServiceDefinition()->setType(UserProfileUpdateFacade::class));
+        $builder->addDefinition($this->prefix('RoleLookupService'), new ServiceDefinition()->setType(RoleLookupService::class));
+        $builder->addDefinition($this->prefix('ProtectedRoleRule'), new ServiceDefinition()->setType(ProtectedRoleRule::class));
+        $builder->addDefinition($this->prefix('AdminUserCreateFacade'), new ServiceDefinition()->setType(AdminUserCreateFacade::class));
+        $builder->addDefinition($this->prefix('PasswordResetRequestFacade'), new ServiceDefinition()->setType(PasswordResetRequestFacade::class));
+        $builder->addDefinition($this->prefix('PasswordResetMailService'), new ServiceDefinition()->setType(PasswordResetMailService::class));
+        $builder->addDefinition($this->prefix('AdminUserUpdateFacade'), new ServiceDefinition()->setType(AdminUserUpdateFacade::class));
+        $builder->addDefinition($this->prefix('AdminUserEmailFacade'), new ServiceDefinition()->setType(AdminUserEmailFacade::class));
+        $builder->addDefinition($this->prefix('AdminUserPasswordFacade'), new ServiceDefinition()->setType(AdminUserPasswordFacade::class));
         $builder->addDefinition($this->prefix('BrowserNameService'), new ServiceDefinition()->setType(BrowserNameService::class));
         $builder->addDefinition($this->prefix('FormAttemptService'), new ServiceDefinition()->setType(FormAttemptService::class));
         $builder->addDefinition($this->prefix('GeoIpService'), new ServiceDefinition()->setType(GeoIpService::class));
@@ -143,7 +237,10 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('EmailDataGrid'), new ServiceDefinition()->setType(EmailDataGrid::class));
         $builder->addDefinition($this->prefix('PasswordHistoryGrid'), new ServiceDefinition()->setType(PasswordHistoryGrid::class));
         $builder->addDefinition($this->prefix('UserDataGrid'), new ServiceDefinition()->setType(UserDataGrid::class));
-        $builder->addDefinition($this->prefix('UserPasswordRequestAttemptCheckService'), new ServiceDefinition()->setType(UserPasswordRequestAttemptCheckService::class));
+        $builder->addDefinition(
+            $this->prefix('UserPasswordRequestAttemptCheckService'),
+            new ServiceDefinition()->setType(UserPasswordRequestAttemptCheckService::class)
+        );
         $builder->addDefinition($this->prefix('UserRoleDataGrid'), new ServiceDefinition()->setType(UserRoleDataGrid::class));
 
         // generated factories of the form controls

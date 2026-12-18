@@ -8,7 +8,7 @@ use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
-use App\Model\Enum\PasswordResetLinkState;
+use App\Model\Enum\LinkState;
 use App\Model\Facade\PasswordResetFacade;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
@@ -33,11 +33,15 @@ class ChangePresenter extends Presenter
 
     public function actionDefault(string $userId, string $forgetKey) : void
     {
-        match ($this->passwordResetFacade->inspect($userId, $forgetKey)) {
-            PasswordResetLinkState::Valid => null,
-            PasswordResetLinkState::Unknown => $this->error('Tento odkaz pro obnovu hesla je neplatný.', IResponse::S404_NotFound),
-            PasswordResetLinkState::Expired => $this->error('Tento odkaz pro obnovu hesla je expirovaný.', IResponse::S403_Forbidden),
-        };
+        $state = $this->passwordResetFacade->inspect($userId, $forgetKey);
+
+        if ($state === LinkState::Unknown) {
+            $this->error('Tento odkaz pro obnovu hesla je neplatný.', IResponse::S404_NotFound);
+        }
+
+        if ($state === LinkState::Expired) {
+            $this->error('Tento odkaz pro obnovu hesla je expirovaný.', IResponse::S403_Forbidden);
+        }
     }
 
     public function createComponentChangePasswordForm() : IconBootstrapForm
@@ -50,6 +54,7 @@ class ChangePresenter extends Presenter
         $form->addComponent($passwordControl, 'password');
 
         $form->addPassword('password2', 'admin-user-edit.form.password2.label')
+            ->setMaxLength(512)
             ->setOmitted()
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->setRequired('admin-user-edit.form.password2.required')

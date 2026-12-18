@@ -6,20 +6,25 @@ use App\Database\EntityManagerDecorator;
 use App\Forms\UsernameFormControl;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\AccountDeletionResult;
+use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Enum\FlashType;
-use App\Service\LastAdministratorService;
-use App\Service\PendingRequestsService;
+use App\Model\Facade\AccountDeletionFacade;
+use App\Model\Facade\AdminUserUpdateFacade;
+use App\Model\Rule\FullNameRule;
+use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
 use Contributte\Datagrid\Datagrid;
-use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
 use Nette\Localization\Translator;
 use Ramsey\Uuid\Uuid;
 use stdClass;
+use Stringable;
+use Throwable;
 use Tracy\ILogger;
 
 class UserDataGrid
@@ -31,8 +36,9 @@ class UserDataGrid
         private readonly Translator                 $translator,
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
         private readonly ILogger                    $logger,
-        private readonly PendingRequestsService     $pendingRequests,
-        private readonly LastAdministratorService $administrators,
+        private readonly AdminUserUpdateFacade      $updateFacade,
+        private readonly AccountDeletionFacade      $accountDeletion,
+        private readonly FullNameRule               $fullNames,
     )
     {
         $this->grid = new SecuredDatagrid();
@@ -88,14 +94,14 @@ class UserDataGrid
             )
             ->setFilterText()
             ->setCondition(
-                function (QueryBuilder $queryBuilder, $fullName) : void {
+                function (QueryBuilder $queryBuilder, mixed $fullName) : void {
                     $queryBuilder->andWhere(
                         $queryBuilder->expr()
                             ->orX(
-                                $queryBuilder->expr()->eq('REGEXP(_user.name, :fullName)', 'true'),
-                                $queryBuilder->expr()->eq('REGEXP(_user.surname, :fullName)', 'true'),
-                                $queryBuilder->expr()->eq('REGEXP(CONCAT(_user.name, \' \', _user.surname), :fullName)', 'true'),
-                                $queryBuilder->expr()->eq('REGEXP(CONCAT(_user.surname, \' \', _user.name), :fullName)', 'true'),
+                                $queryBuilder->expr()->eq('CONTAINS_TEXT(_user.name, :fullName)', 'true'),
+                                $queryBuilder->expr()->eq('CONTAINS_TEXT(_user.surname, :fullName)', 'true'),
+                                $queryBuilder->expr()->eq('CONTAINS_TEXT(CONCAT(_user.name, \' \', _user.surname), :fullName)', 'true'),
+                                $queryBuilder->expr()->eq('CONTAINS_TEXT(CONCAT(_user.surname, \' \', _user.name), :fullName)', 'true'),
                             )
                     )
                         ->setParameter('fullName', $fullName);
@@ -130,7 +136,10 @@ class UserDataGrid
                     1 => $this->translator->translate('messages.yes'),
                 ]
             )
-            ->setPrompt((string) $this->translator->translate('messages.select'));
+            ->setPrompt(
+                (string) $this->translator
+                    ->translate('messages.select'),
+            );
     }
 
     private function createActions() : void
@@ -157,8 +166,14 @@ class UserDataGrid
             }
 
             try {
-                $this->em->remove($userEntity);
-                $this->em->flush();
+                // the same facade as the deleting of the own account: it also removes what only names the account by e-mail or user name
+                $result = $this->accountDeletion->delete($userEntity);
+
+                if ($result === AccountDeletionResult::LastAdministrator) {
+                    $this->flash(FlashType::Danger, $this->translator->translate('admin-user-edit.lastAdministrator'));
+
+                    return;
+                }
 
                 $flash = new stdClass();
                 $flash->place = 'general';
@@ -185,7 +200,13 @@ class UserDataGrid
             ->addActionCallback('delete', 'admin-user-list.delete.name')
             ->setConfirmation(
                 new CallbackConfirmation(
-                    fn (UserEntity $userEntity) : string => (string) $this->translator->translate('admin-user-list.delete.confirm', ['username' => $userEntity->username])
+                    function (UserEntity $userEntity) : string {
+                        return (string) $this->translator
+                            ->translate(
+                                'admin-user-list.delete.confirm',
+                                ['username' => $userEntity->username],
+                            );
+                    },
                 )
             )
             ->setClass('btn btn-sm btn-danger ajax')
@@ -200,8 +221,12 @@ class UserDataGrid
 
     private function createInlineEdit() : void
     {
-        $inlineEdit = $this->grid->addInlineEdit()
-            ->setText((string) $this->translator->translate('admin-user-list.edit.inline.name'))
+        $inlineEdit = $this->grid
+            ->addInlineEdit()
+            ->setText(
+                (string) $this->translator
+                    ->translate('admin-user-list.edit.inline.name'),
+            )
             ->setTitle('admin-user-list.edit.inline.title');
 
         $setDefaultsCallback = function (Container $container, UserEntity $userEntity) : void {
@@ -221,87 +246,37 @@ class UserDataGrid
         };
 
         $onSubmitEdit = function (string $uuid, UserInlineEditValues $values) : void {
-            if (substr_count($values->fullName, ' ') === 0) {
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Danger;
-                $flash->message = $this->translator->translate('admin-user-list.form.fullName.noSpace');
+            $fullName = $this->fullNames->split($values->fullName);
 
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
+            if ($fullName === null) {
+                $this->flash(FlashType::Danger, $this->translator->translate('admin-user-list.form.fullName.noSpace'));
 
                 return;
             }
 
-            /**
-             * @var ?UserEntity $userEntity
-             */
-            $userEntity = $this->em
-                ->getRepository(UserEntity::class)
-                ->findOneBy(
-                    [
-                        'uuid' => $uuid,
-                    ]
-                );
-
-            if ($userEntity === null) {
-                $this->grid->getPresenter()->error('user not found');
-            }
-
-            if (!(bool) $values->isActive && $this->administrators->isLast($userEntity)) {
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Danger;
-                $flash->message = $this->translator->translate('admin-user-edit.lastAdministrator');
-
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
-
-                return;
-            }
-
-            [$name, $surname] = explode(' ', $values->fullName, 2);
-
-            $userEntity->name = $name;
-            $userEntity->surname = $surname;
-            $userEntity->username = $values->username;
-            $wasActive = $userEntity->isActive;
-            $userEntity->isActive = (bool) $values->isActive;
-            $userEntity->forgetActivationDecidedByAdmin($wasActive);
-
-            if (!$userEntity->isActive) {
-                // a deactivated user keeps nothing that logs him in (his session ends at the next request, AutoLoginService)
-                $userEntity->autoLogins->clear();
-            }
-
-            $userEntity->updatedAt = new DateTimeImmutable();
+            $edit = new EditUserValues();
+            $edit->name = $fullName['name'];
+            $edit->surname = $fullName['surname'];
+            $edit->username = $values->username;
+            $edit->isActive = (bool) $values->isActive;
 
             try {
-                if (!$userEntity->isActive) {
-                    $this->pendingRequests->revoke($userEntity);
-                }
-
-                $this->em->persist($userEntity);
-                $this->em->flush();
-
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Success;
-                $flash->message = $this->translator->translate('admin-user-list.edit.success', ['username' => $userEntity->username]);
-
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
-                $this->grid->reload();
-            } catch (DbalException $exception) {
+                $result = $this->updateFacade->update($uuid, $edit);
+            } catch (Throwable $exception) {
                 $this->logger->log($exception, ILogger::EXCEPTION);
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Danger;
-                $flash->message = $this->translator->translate('messages.operationFailed');
+                $this->flash(FlashType::Danger, $this->translator->translate('messages.operationFailed'));
 
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
+                return;
             }
+
+            if ($result === AdminUserUpdateResult::LastAdministrator) {
+                $this->flash(FlashType::Danger, $this->translator->translate('admin-user-edit.lastAdministrator'));
+
+                return;
+            }
+
+            $this->flash(FlashType::Success, $this->translator->translate('admin-user-list.edit.success', ['username' => $edit->username]));
+            $this->grid->reload();
         };
 
         $inlineEdit->onControlAdd[] = function (Container $container) : void {
@@ -334,6 +309,7 @@ class UserDataGrid
             }
 
             $container->addText('fullName')
+                ->setMaxLength(512)
                 ->setRequired();
 
             $container->addComponent($username, 'username');
@@ -345,10 +321,26 @@ class UserDataGrid
                     1 => (string) $this->translator->translate('messages.yes'),
                 ]
             )
-                ->setPrompt((string) $this->translator->translate('messages.select'));
+                ->setPrompt(
+                    (string) $this->translator
+                        ->translate('messages.select'),
+                )
+                // the empty prompt is no answer: it is `null`, which reads as "not active" and used to switch the account off
+                ->setRequired();
         };
 
         $inlineEdit->onSetDefaults[] = $setDefaultsCallback;
         $inlineEdit->onSubmit[] = $onSubmitEdit;
+    }
+
+    private function flash(FlashType $type, string|Stringable $message) : void
+    {
+        $flash = new stdClass();
+        $flash->place = 'general';
+        $flash->type = $type;
+        $flash->message = $message;
+
+        $this->grid->getPresenter()->flashMessage($flash);
+        $this->grid->getPresenter()->redrawControl('flashes');
     }
 }

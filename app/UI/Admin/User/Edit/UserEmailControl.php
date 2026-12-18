@@ -7,7 +7,7 @@ use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
-use App\Model\Facade\UserFacade;
+use App\Model\Facade\AdminUserEmailFacade;
 use Nette\Application\UI\Control;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
@@ -31,7 +31,7 @@ class UserEmailControl extends Control
         private readonly Translator              $translator,
         private readonly ILogger                 $logger,
         private readonly EmailFormControlFactory $emails,
-        private readonly UserFacade              $userFacade,
+        private readonly AdminUserEmailFacade              $emailFacade,
     )
     {
         $this->onSaved = [];
@@ -49,7 +49,7 @@ class UserEmailControl extends Control
         $values = $form->getValues(UserEmailValues::class);
 
         try {
-            $changed = $this->userFacade->changeEmail($this->userEntity->uuid->toString(), $values->email);
+            $changed = $this->emailFacade->changeEmail($this->userEntity->uuid->toString(), $values->email);
         } catch (Throwable $exception) {
             $this->logger->log($exception, ILogger::EXCEPTION);
 

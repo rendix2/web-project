@@ -4,8 +4,13 @@ namespace App\UI\Admin\Role\List;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
-use App\Model\Enum\BuiltInRole;
+use App\Model\Enum\AdminRoleResult;
 use App\Model\Enum\FlashType;
+use App\Model\Facade\AdminRoleDeleteFacade;
+use App\Model\Facade\AdminRoleRenameFacade;
+use App\Model\Rule\ProtectedRoleRule;
+use App\Service\RoleLookupService;
+use App\UI\Admin\Role\Edit\EditRoleValues;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
@@ -15,6 +20,7 @@ use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
 use Nette\Localization\Translator;
 use stdClass;
+use Stringable;
 use Tracy\ILogger;
 
 /**
@@ -30,6 +36,10 @@ class RoleDataGrid
         private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
         private readonly ILogger                    $logger,
+        private readonly RoleLookupService          $roles,
+        private readonly AdminRoleDeleteFacade      $deleteFacade,
+        private readonly AdminRoleRenameFacade      $renameFacade,
+        private readonly ProtectedRoleRule          $protectedRoles,
     )
     {
         $this->grid = new SecuredDatagrid();
@@ -84,8 +94,8 @@ class RoleDataGrid
             )
             ->setFilterText()
             ->setCondition(
-                function (QueryBuilder $queryBuilder, $name) : void {
-                    $queryBuilder->andWhere('REGEXP(_role.name, :roleName) = true')
+                function (QueryBuilder $queryBuilder, mixed $name) : void {
+                    $queryBuilder->andWhere('CONTAINS_TEXT(_role.name, :roleName) = true')
                         ->setParameter('roleName', $name);
                 }
             )
@@ -100,51 +110,42 @@ class RoleDataGrid
             ->setIcon('edit');
 
         $onClick = function (string $id) : void {
-            /**
-             * @var ?RoleEntity $roleEntity
-             */
-            $roleEntity = $this->em
-                ->getRepository(RoleEntity::class)
-                ->findOneBy(
-                    [
-                        'id' => $id,
-                    ]
-                );
+            $roleEntity = $this->roles->byId($id);
 
             if ($roleEntity === null) {
                 $this->grid->getPresenter()->error('Role not found');
             }
 
             try {
-                $this->em->remove($roleEntity);
-                $this->em->flush();
-
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Success;
-                $flash->message = $this->translator->translate('admin-role-list.delete.success', ['name' => $roleEntity->name]);
-
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
-
-                $this->grid->reload();
+                $result = $this->deleteFacade->delete($roleEntity);
             } catch (DbalException $exception) {
                 $this->logger->log($exception, ILogger::EXCEPTION);
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Danger;
-                $flash->message = $this->translator->translate('messages.operationFailed');
+                $this->flash(FlashType::Danger, $this->translator->translate('messages.operationFailed'));
 
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
+                return;
             }
+
+            if ($result === AdminRoleResult::Protected) {
+                $this->flash(FlashType::Danger, $this->translator->translate('messages.operationFailed'));
+
+                return;
+            }
+
+            $this->flash(FlashType::Success, $this->translator->translate('admin-role-list.delete.success', ['name' => $roleEntity->name]));
+            $this->grid->reload();
         };
 
         $this->grid
             ->addActionCallback('delete', 'admin-role-list.delete.name')
             ->setConfirmation(
                 new CallbackConfirmation(
-                    fn (RoleEntity $roleEntity) : string => (string) $this->translator->translate('admin-role-list.delete.confirm', ['name' => $roleEntity->name])
+                    function (RoleEntity $roleEntity) : string {
+                        return (string) $this->translator
+                            ->translate(
+                                'admin-role-list.delete.confirm',
+                                ['name' => $roleEntity->name],
+                            );
+                    },
                 )
             )
             ->setClass('btn btn-sm btn-danger ajax')
@@ -153,13 +154,17 @@ class RoleDataGrid
             ->onClick[] = $onClick;
 
         // without the role Admin nobody is an administrator: it stays, under its name
-        $this->grid->allowRowsAction('delete', fn (RoleEntity $roleEntity) : bool => $roleEntity->name !== BuiltInRole::Admin->value);
+        $this->grid->allowRowsAction('delete', fn (RoleEntity $roleEntity) : bool => !$this->protectedRoles->isProtected($roleEntity->name));
     }
 
     private function createInlineEdit() : void
     {
-        $inlineEdit = $this->grid->addInlineEdit()
-            ->setText((string) $this->translator->translate('admin-role-list.edit.inline.name'))
+        $inlineEdit = $this->grid
+            ->addInlineEdit()
+            ->setText(
+                (string) $this->translator
+                    ->translate('admin-role-list.edit.inline.name'),
+            )
             ->setTitle('admin-role-list.edit.inline.title');
 
         $setDefaultsCallback = function (Container $container, RoleEntity $roleEntity) : void {
@@ -171,56 +176,55 @@ class RoleDataGrid
         };
 
         $onSubmitEdit = function (string $id, RoleInlineEditValues $values) : void {
-            /**
-             * @var ?RoleEntity $roleEntity
-             */
-            $roleEntity = $this->em
-                ->getRepository(RoleEntity::class)
-                ->findOneBy(
-                    [
-                        'id' => $id,
-                    ]
-                );
+            $roleEntity = $this->roles->byId($id);
 
             if ($roleEntity === null) {
                 $this->grid->getPresenter()->error('Role not found');
             }
 
-            $roleEntity->name = $values->name;
+            $edit = new EditRoleValues();
+            $edit->name = $values->name;
 
             try {
-                $this->em->persist($roleEntity);
-                $this->em->flush();
-
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Success;
-                $flash->message = $this->translator->translate('admin-role-list.edit.success', ['name' => $roleEntity->name]);
-
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
+                $result = $this->renameFacade->rename($roleEntity, $edit);
             } catch (DbalException $exception) {
                 $this->logger->log($exception, ILogger::EXCEPTION);
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = FlashType::Danger;
-                $flash->message = $this->translator->translate('messages.operationFailed');
+                $this->flash(FlashType::Danger, $this->translator->translate('messages.operationFailed'));
 
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
+                return;
             }
+
+            if ($result === AdminRoleResult::Protected) {
+                $this->flash(FlashType::Danger, $this->translator->translate('admin-role-edit.adminRole'));
+
+                return;
+            }
+
+            $this->flash(FlashType::Success, $this->translator->translate('admin-role-list.edit.success', ['name' => $roleEntity->name]));
         };
 
         $inlineEdit->onControlAdd[] = function (Container $container) : void {
             $container->setMappedType(RoleInlineEditValues::class);
 
             $container->addText('name')
+                ->setMaxLength(512)
                 ->setRequired();
         };
 
-        $this->grid->allowRowsInlineEdit(fn (RoleEntity $roleEntity) : bool => $roleEntity->name !== BuiltInRole::Admin->value);
+        $this->grid->allowRowsInlineEdit(fn (RoleEntity $roleEntity) : bool => !$this->protectedRoles->isProtected($roleEntity->name));
 
         $inlineEdit->onSetDefaults[] = $setDefaultsCallback;
         $inlineEdit->onSubmit[] = $onSubmitEdit;
+    }
+
+    private function flash(FlashType $type, string|Stringable $message) : void
+    {
+        $flash = new stdClass();
+        $flash->place = 'general';
+        $flash->type = $type;
+        $flash->message = $message;
+
+        $this->grid->getPresenter()->flashMessage($flash);
+        $this->grid->getPresenter()->redrawControl('flashes');
     }
 }

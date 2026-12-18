@@ -5,8 +5,8 @@ namespace App\Model\Facade;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
-use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
+use Psr\Clock\ClockInterface;
 
 /**
  * The devices of a user that stay signed in (their "stay logged in" records) and signing them out. A session started by such a
@@ -18,6 +18,7 @@ class SignedInDevicesFacade
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -34,7 +35,12 @@ class SignedInDevicesFacade
             ->where('_autoLogin.user = :user')
             ->andWhere('_autoLogin.validUntil >= :now')
             ->setParameter('user', $user)
-            ->setParameter('now', new DateTimeImmutable(), 'datetimetz_immutable')
+            ->setParameter(
+                'now',
+                $this->clock
+                    ->now(),
+                'datetimetz_immutable',
+            )
             ->orderBy('_autoLogin.createdAt', 'DESC')
             ->addOrderBy('_autoLogin.id', 'DESC')
             ->getQuery()
@@ -50,7 +56,14 @@ class SignedInDevicesFacade
      */
     public function signOut(UserEntity $user, int $deviceId) : bool
     {
-        $device = $this->em->getRepository(UserAutoLoginEntity::class)->findOneBy(['id' => $deviceId, 'user' => $user]);
+        $device = $this->em
+            ->getRepository(UserAutoLoginEntity::class)
+            ->findOneBy(
+                [
+                    'id' => $deviceId,
+                    'user' => $user,
+                ],
+            );
 
         if ($device === null) {
             return false;

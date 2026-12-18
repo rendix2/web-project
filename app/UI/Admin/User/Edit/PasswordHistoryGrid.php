@@ -83,11 +83,14 @@ class PasswordHistoryGrid
                 fn (UserPasswordEntity $userPasswordEntity) : string => $this->timeFormatter->format($userPasswordEntity->createdAt)
             );
 
-        $this->grid->setRowCallback(function (UserPasswordEntity $item, Html $tr) : void {
-            if ($item === $this->userEntity->passwords->last()) {
-                $tr->addClass('table-primary');
-            }
-        });
+        $this->grid
+            ->setRowCallback(
+                function (UserPasswordEntity $item, Html $tr) : void {
+                    if ($item === $this->userEntity->passwords->last()) {
+                        $tr->addClass('table-primary');
+                    }
+                },
+            );
 
         return $this->grid;
     }

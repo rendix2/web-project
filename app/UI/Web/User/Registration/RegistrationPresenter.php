@@ -10,7 +10,7 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Enum\FlashType;
 use App\Model\Enum\FormAttemptType;
-use App\Model\Facade\UserFacade;
+use App\Model\Facade\RegistrationFacade;
 use App\Service\FormAttemptService;
 use Contributte\Translation\Translator;
 use Nette\Application\UI\Form;
@@ -26,7 +26,7 @@ class RegistrationPresenter extends Presenter
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
-        private readonly UserFacade                 $userFacade,
+        private readonly RegistrationFacade                 $registrationFacade,
         private readonly FormAttemptService         $formAttempts,
         private readonly ILogger                    $logger,
     )
@@ -64,6 +64,7 @@ class RegistrationPresenter extends Presenter
         $form->addComponent($passwordControl, 'password');
 
         $form->addPassword('password2', 'admin-user-edit.form.password2.label')
+            ->setMaxLength(512)
             ->setOmitted()
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->setRequired('admin-user-edit.form.password2.required')
@@ -75,6 +76,7 @@ class RegistrationPresenter extends Presenter
 
         // honeypot: hidden from a person (d-none), a robot that fills every field gives itself away
         $form->addText('homepage', 'web-user-registration.form.homepage.label')
+            ->setMaxLength(512)
             ->setOption(IconBootstrapRenderer::HONEYPOT, true)
             ->setHtmlAttribute('tabindex', '-1')
             ->setHtmlAttribute('autocomplete', 'off');
@@ -110,7 +112,7 @@ class RegistrationPresenter extends Presenter
 
             // a filled honeypot: nothing is created, the robot is told the same as a person
             if ($values->homepage === '') {
-                $this->userFacade->register($values);
+                $this->registrationFacade->register($values);
             }
 
             $flash = new stdClass();

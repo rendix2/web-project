@@ -1,0 +1,95 @@
+<?php declare(strict_types=1);
+
+namespace App\Model\Facade;
+
+use App\Database\EntityManagerDecorator;
+use App\Model\Entity\UserActivationEntity;
+use App\Model\Entity\UserEntity;
+use App\Model\Enum\MailType;
+use App\Model\Rule\ExpiryRule;
+use App\Service\LinkTokenService;
+use App\Service\RecordIdService;
+use App\Service\RegistrationMailService;
+use Psr\Clock\ClockInterface;
+
+/**
+ * The activation of an account: the link from the mail, and a new link for an account that still waits for its activation.
+ */
+class ActivationFacade
+{
+    public function __construct(
+        private readonly EntityManagerDecorator $em,
+        private readonly LinkTokenService $linkTokens,
+        private readonly RecordIdService $recordIds,
+        private readonly RegistrationMailService $registrationMail,
+        private readonly ClockInterface $clock,
+        private readonly ExpiryRule $expiry,
+    )
+    {
+    }
+
+    /**
+     * The link of the mail: false = no such user, a wrong or an already used key, or an expired one (the visitor is told only "invalid").
+     */
+    public function activate(string $userId, string $key) : bool
+    {
+        $id = $this->recordIds->parse($userId);
+        $activation = null;
+
+        if ($id !== null) {
+            $activation = $this->em
+                ->getRepository(UserActivationEntity::class)
+                ->findOneBy(
+                    [
+                        'activationKeyHash' => $this->linkTokens->hash($key),
+                        'user' => $id,
+                    ]
+                );
+        }
+
+        if ($activation === null || $this->expiry->isExpired($activation->validUntil, $this->clock->now())) {
+            return false;
+        }
+
+        $activation->user->isActive = true;
+        $activation->user->updatedAt = $this->clock->now();
+
+        $this->em->remove($activation);
+        $this->em->flush();
+
+        return true;
+    }
+
+    /**
+     * A new activation link for an account that still waits for its activation: a new key, valid for another day, the old one
+     * stops working. Nothing happens for an unknown e-mail, an active account, or one without a waiting activation (an
+     * administrator deactivated it - he must not be able to activate himself again).
+     */
+    public function resendActivation(string $email) : void
+    {
+        $this->em
+            ->wrapInTransaction(
+                function () use ($email) : void {
+                    $userEntity = $this->em->getRepository(UserEntity::class)->findOneByEmail($email);
+
+                    if ($userEntity === null || $userEntity->isActive) {
+                        return;
+                    }
+
+                    $activation = $this->em->getRepository(UserActivationEntity::class)->findOneBy(['user' => $userEntity]);
+
+                    if ($activation === null) {
+                        return;
+                    }
+
+                    $activationKey = $this->linkTokens->generate();
+                    $activation->activationKeyHash = $this->linkTokens->hash($activationKey);
+                    $activation->validUntil = $this->clock->now()->modify('+1 day');
+                    $activation->updatedAt = $this->clock->now();
+
+                    // saved when the transaction ends (wrapInTransaction flushes); a mail that cannot be sent rolls it back
+                    $this->registrationMail->send($userEntity, $activationKey, MailType::ActivationResend);
+                }
+            );
+    }
+}

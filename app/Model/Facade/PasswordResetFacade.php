@@ -6,13 +6,16 @@ use App\Core\AutoLoginTokenService;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
-use App\Model\Enum\PasswordResetLinkState;
+use App\Model\Enum\LinkState;
+use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\LinkStateRule;
 use App\Service\LinkTokenService;
 use App\Service\PasswordChangedMailService;
 use App\Service\PendingRequestsService;
+use App\Service\RecordIdService;
 use App\Service\UserPasswordService;
-use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
+use Psr\Clock\ClockInterface;
 
 /**
  * The use-case "a new password by the link of the forgotten password e-mail".
@@ -28,6 +31,10 @@ class PasswordResetFacade
         private readonly PendingRequestsService $pendingRequests,
         private readonly PasswordChangedMailService $changedMail,
         private readonly LinkTokenService       $linkTokens,
+        private readonly RecordIdService        $recordIds,
+        private readonly ClockInterface $clock,
+        private readonly ExpiryRule $expiry,
+        private readonly LinkStateRule $linkStates,
     )
     {
     }
@@ -37,22 +44,31 @@ class PasswordResetFacade
      *
      * @throws DbalException
      */
-    public function inspect(string $userId, string $forgetKey) : PasswordResetLinkState
+    public function inspect(string $userId, string $forgetKey) : LinkState
     {
-        $request = $this->em->getRepository(UserPasswordRequestEntity::class)->findOneBy(['forgetKeyHash' => $this->linkTokens->hash($forgetKey), 'user' => $userId]);
+        $id = $this->recordIds->parse($userId);
+        $request = null;
 
-        if ($request === null) {
-            return PasswordResetLinkState::Unknown;
+        if ($id !== null) {
+            $request = $this->em
+                ->getRepository(UserPasswordRequestEntity::class)
+                ->findOneBy(
+                    [
+                        'forgetKeyHash' => $this->linkTokens->hash($forgetKey),
+                        'user' => $id,
+                    ],
+                );
         }
 
-        if (new DateTimeImmutable() <= $request->validUntil) {
-            return PasswordResetLinkState::Valid;
+        $expired = $request !== null && $this->expiry->isExpired($request->validUntil, $this->clock->now());
+        $state = $this->linkStates->stateOf($request !== null, $expired);
+
+        if ($request !== null && $state === LinkState::Expired) {
+            $this->forgetRequests($request->user);
+            $this->em->flush();
         }
 
-        $this->forgetRequests($request->user);
-        $this->em->flush();
-
-        return PasswordResetLinkState::Expired;
+        return $state;
     }
 
     public function wasUsedBefore(UserEntity $user, string $plain) : bool
@@ -67,15 +83,14 @@ class PasswordResetFacade
      */
     public function reset(UserEntity $user, string $plain) : void
     {
-        $this->em->wrapInTransaction(
-            function () use ($user, $plain) : void {
-                $this->passwords->apply($user, $plain);
-                $this->tokens->revokeAll($user);
-                $this->pendingRequests->revoke($user);
-
-                $this->em->persist($user);
-            }
-        );
+        $this->em
+            ->wrapInTransaction(
+                function () use ($user, $plain) : void {
+                    $this->passwords->apply($user, $plain);
+                    $this->tokens->revokeAll($user);
+                    $this->pendingRequests->revoke($user);
+                }
+            );
 
         $this->changedMail->send($user);
     }

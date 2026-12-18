@@ -2,3 +2,4 @@
 !.gitignore
 !scheduler.sh
 !post-create-project.php
+!infection-junit.php

@@ -1,9 +1,13 @@
 name: Mutant
 
-# Mutation testing (Infection) of the lines a push changed - not the whole code base (`make infection` is slow, by hand or at night).
-# Every mutant of a changed line must be killed by a test (--min-msi=100 in `make infection-diff`): an escaped one is an assert that
-# is missing. A push that touches nothing under the `source` of infection.json5 mutates nothing and passes.
+# Mutation testing (Infection). On a push: only the lines the push changed (`make infection-diff`). Every mutant of a changed line must be
+# killed by a test (--min-msi=100): an escaped one is an assert that is missing. A push that touches nothing under the `source` of
+# infection.json5 mutates nothing and passes.
+# Weekly (Monday night) and by hand with `full`: the WHOLE source of infection.json5 (`make infection`, slow: hours). It only reports (the
+# summary of the run and the artifact): a mutant that escapes in code nobody touched is a gap to read, not a reason to fail a push.
 on:
+  schedule:
+    - cron: '23 1 * * 1'
   push:
     paths:
       - 'app/**'
@@ -18,26 +22,47 @@ on:
         description: 'Commit / branch the changed lines are counted from'
         required: false
         default: ''
+      full:
+        description: 'The whole source of infection.json5, not only the changed lines (hours; `base` is ignored)'
+        type: boolean
+        required: false
+        default: false
 
+# a run of the whole source has its own group: a push to the same branch must not cancel a run that takes hours
 concurrency:
-  group: mutant-${{ github.ref }}
+  group: mutant-${{ (github.event_name == 'schedule' || github.event.inputs.full == 'true') && 'full' || github.ref }}
   cancel-in-progress: true
 
 jobs:
   mutant:
-    name: Infection on the changed lines
+    name: Infection
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # the whole source takes hours, the changed lines minutes (the limit of a hosted runner is 360)
+    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event.inputs.full == 'true') && 350 || 120 }}
     steps:
       - uses: actions/checkout@v7
         with:
           # the diff base (the commit before the push, or main) must be in the clone
           fetch-depth: 0
 
+      # the whole source: the weekly run, or by hand with `full`
+      - name: Mode
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          FULL: ${{ github.event.inputs.full }}
+        run: |
+          if [ "$EVENT" = "schedule" ] || [ "$FULL" = "true" ]; then
+            echo "full=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "full=false" >> "$GITHUB_OUTPUT"
+          fi
+
       # the base of the diff: by hand the `base` input; on a push what the push replaced; a new branch (all zeros) or an unreachable
       # commit (force push) -> the default branch
       - name: Diff base
         id: base
+        if: steps.mode.outputs.full != 'true'
         env:
           INPUT_BASE: ${{ github.event.inputs.base }}
           BEFORE: ${{ github.event.before }}
@@ -83,14 +108,27 @@ jobs:
         run: docker compose exec -T web-project-web make all
 
       - name: Infection (changed lines)
+        if: steps.mode.outputs.full != 'true'
         run: docker compose exec -T web-project-web make infection-diff BASE='${{ steps.base.outputs.ref }}'
+
+      # the whole source: reports only (minMsi in infection.json5 is 0), the numbers go to the summary of the run
+      - name: Infection (the whole source)
+        if: steps.mode.outputs.full == 'true'
+        run: docker compose exec -T web-project-web make infection
+
+      - name: Summary of the run
+        if: always() && steps.mode.outputs.full == 'true'
+        run: cat temp/infection/summary.log >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: infection
-          path: temp/infection/infection.html
+          path: |
+            temp/infection/infection.html
+            temp/infection/infection.log
+            temp/infection/summary.log
           if-no-files-found: ignore
           retention-days: 14
 

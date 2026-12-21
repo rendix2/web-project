@@ -1,0 +1,29 @@
+# Mail tests: every mail the application sends, in every language: the real service or facade of the container sends it, the dev mailer writes it to a
+# file (Helper\AppSteps reads it) and the test checks what a person gets: the right subject and template of the language, nothing untranslated or
+# unrendered, the user's text escaped, the link (the secret is in the mail and only its hash in the database, the link works), exactly one
+# mail and one log line without a body. The same container and database as Integration. See AGENTS.md "Mail tests".
+actor: MailTester
+suite_namespace: Tests\Mail
+modules:
+    enabled:
+        - Asserts
+        - Contributte\Codeception\Module\NetteDIModule:
+              tempDir: ../../temp/codeception/mail
+              logDir: ../../log/codeception
+              appDir: ../../app
+              wwwDir: ../../www
+              configFiles:
+                  - ../../config/codeception/common.neon
+                  - ../../config/codeception/local.neon
+              newContainerForEachTest: true
+              removeDefaultExtensions: false
+              # false: see tests/Integration.suite.yml (a debug container is never freed, ContainerIsReleasedCest)
+              debugMode: false
+        # requests through the Nette Application of the test's container: the link of a mail is opened
+        - Contributte\Codeception\Module\NetteApplicationModule
+        - Tests\Support\Helper\BootstrapParameters
+        # after NetteDIModule: needs the container created for the test
+        - Tests\Support\Helper\CleanupTestData
+        # the steps of the application (createUser, sentMail, linkInSentMail ...): after the modules they use
+        - Tests\Support\Helper\AppSteps
+step_decorators: ~

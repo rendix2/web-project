@@ -219,12 +219,12 @@ class AppSteps extends Module
     /**
      * The address of a link in the newest mail to the address that contains the path (`/web.user.activation/`): the path and the query as the
      * browser asks for them, without the host of the mail (the address of the application as the e-mail names it is not the one the
-     * browser of a test reaches) and with the `&amp;` of the HTML part decoded.
+     * browser of a test reaches; a mail sent in the process of a test, with no request, has no host at all: `http:/path`) and with the `&amp;` of the HTML part decoded.
      */
     public function linkInSentMail(string $to, string $path) : string
     {
         $mail = $this->sentMailWith($to, $path);
-        $found = preg_match('~https?://[^/\s"<>]+(' . preg_quote($path, '~') . '[^\s"<>]*)~', $mail, $match);
+        $found = preg_match('~https?:(?://[^/\s"<>]*)?(' . preg_quote($path, '~') . '[^\s"<>]*)~', $mail, $match);
         Assert::assertSame(1, $found, 'The mail to ' . $to . ' has no link to ' . $path);
 
         return html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5);

@@ -66,7 +66,7 @@ create-dirs: guard-not-production
 	mkdir -p log/console
 
 	# Codeception: the temp directory of every suite (tests/*.suite.yml) and its log
-	mkdir -p temp/codeception/integration temp/codeception/mutation temp/codeception/regression temp/codeception/security temp/codeception/concurrency temp/codeception/negative temp/codeception/performance temp/codeception/smoke temp/codeception/functional temp/codeception/acceptance temp/codeception/e2e
+	mkdir -p temp/codeception/integration temp/codeception/mutation temp/codeception/regression temp/codeception/security temp/codeception/concurrency temp/codeception/mail temp/codeception/negative temp/codeception/performance temp/codeception/smoke temp/codeception/functional temp/codeception/acceptance temp/codeception/e2e
 	mkdir -p log/codeception
 
 chmod-dirs:
@@ -185,6 +185,10 @@ security: test-build test-database
 performance: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Performance
 
+# Mail = every mail in every language (tests/Mail)
+mail: test-build test-database
+	$(PHP) vendor/bin/codecept run --steps -v Mail
+
 # Concurrency = two requests at the same moment as two processes (tests/Concurrency): changes shared rows, runs alone
 concurrency: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Concurrency
@@ -208,6 +212,7 @@ test: test-build test-database
 	$(PHP) vendor/bin/codecept run --steps -v Regression
 	$(PHP) vendor/bin/codecept run --steps -v Security
 	$(PHP) vendor/bin/codecept run --steps -v Concurrency
+	$(PHP) vendor/bin/codecept run --steps -v Mail
 	$(PHP) vendor/bin/codecept run --steps -v Negative
 	$(PHP) vendor/bin/codecept run --steps -v Performance
 	$(PHP) vendor/bin/codecept run --steps -v Functional
@@ -227,6 +232,7 @@ test-parallel: test-build test-database
 	$(MAKE) shards SUITE=Security
 	# Concurrency changes shared rows (the fixture administrator is deactivated for a test): one process, never in shards
 	$(PHP) vendor/bin/codecept run Concurrency
+	$(MAKE) shards SUITE=Mail
 	$(MAKE) shards SUITE=Negative
 	$(PHP) vendor/bin/codecept run Performance
 	$(MAKE) shards SUITE=Functional

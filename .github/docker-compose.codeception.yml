@@ -9,6 +9,11 @@ services:
       # download caches on the runner, restored/saved by actions/cache (keys: composer.json, package.json)
       - COMPOSER_CACHE_DIR=/var/cache/ci/composer
       - npm_config_cache=/var/cache/ci/npm
+      # the cache directory is restored by actions/cache as the runner user, composer runs in the container as root: git refuses the
+      # cloned repositories in it ("detected dubious ownership", e.g. jgxvx/cilician from codeberg.org); only inside the CI container
+      - GIT_CONFIG_COUNT=1
+      - GIT_CONFIG_KEY_0=safe.directory
+      - GIT_CONFIG_VALUE_0=*
     volumes:
       - ${HOME}/.cache/web-project-ci:/var/cache/ci
 

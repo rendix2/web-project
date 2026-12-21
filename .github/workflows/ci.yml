@@ -6,6 +6,9 @@ name: CI
 #                                                                                                    +--> tests
 #   frontend  (npm install, audit, eslint, stylelint, build) -----------------------------------------+
 #
+# After the tests, on a push: `mutant` = Infection on the changed lines (the tests must pass before the mutants are worth running; the whole
+# source runs weekly in mutant.yml). It is a job of CI too, so an escaped mutant stops the publishing of the image like a failed test.
+#
 # A vulnerable package (composer audit / npm audit) fails its branch, so nothing after it runs and the image is not published.
 # The advisories we accept are in composer.json (`config.policy.advisories.ignore`, each with the reason and the way out).
 # The weekly run (schedule) is only the two audits: a new advisory shows up without a push, but nothing is rebuilt or published.
@@ -235,6 +238,82 @@ jobs:
           docker compose exec -T web-project-web sh -c 'tail -n 100 log/*.log log/*/*.log 2>/dev/null' || true
 
       # the container writes the download cache as root; the post step of actions/cache saves it as the runner user
+      - name: Hand the download cache back to the runner user
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" ~/.cache/web-project-ci || true
+
+  # Infection on the lines the push changed (`make infection-diff`): every mutant of a changed line must be killed by a test (--min-msi=100),
+  # an escaped one is an assert that is missing. It runs the tests itself (with coverage) and does not repeat their result, so it waits for
+  # `tests`. A push that touches nothing under the `source` of infection.json5 mutates nothing and passes. The whole source: mutant.yml.
+  mutant:
+    name: Infection on the changed lines
+    needs: tests
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # the diff base (the commit before the push) must be in the clone
+          fetch-depth: 0
+
+      # the base of the diff: what the push replaced; a new branch (all zeros) or an unreachable commit (force push) -> the default branch
+      - name: Diff base
+        id: base
+        env:
+          BEFORE: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "ref=$BEFORE" >> "$GITHUB_OUTPUT"
+          else
+            git fetch --no-tags origin "$DEFAULT_BRANCH"
+            echo "ref=origin/$DEFAULT_BRANCH" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build the web image (cached layers)
+        uses: docker/bake-action@v7
+        with:
+          source: .
+          files: |
+            docker-compose.yml
+            .github/docker-compose.codeception.yml
+          targets: web-project-web
+          load: true
+          set: |
+            web-project-web.cache-from=type=gha,scope=web-project-web
+            web-project-web.cache-to=type=gha,scope=web-project-web,mode=max
+
+      - name: Composer and npm download cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/web-project-ci
+          key: web-project-ci-${{ hashFiles('composer.json', 'package.json') }}
+          restore-keys: web-project-ci-
+
+      - name: Start containers
+        run: |
+          mkdir -p ~/.cache/web-project-ci
+          docker compose -f docker-compose.yml -f .github/docker-compose.codeception.yml up -d --wait --no-build web-project-web web-project-postgres web-project-redis
+
+      - name: Install and prepare the database
+        run: docker compose exec -T web-project-web make all
+
+      - name: Infection (changed lines)
+        run: docker compose exec -T web-project-web make infection-diff BASE='${{ steps.base.outputs.ref }}'
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: infection
+          path: temp/infection/infection.html
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Hand the download cache back to the runner user
         if: always()
         run: sudo chown -R "$(id -u):$(id -g)" ~/.cache/web-project-ci || true

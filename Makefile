@@ -277,7 +277,7 @@ infection: test-build test-database
 	umask 000 && $(INFECTION_PHP) vendor/bin/infection --coverage=$(INFECTION_COVERAGE) --skip-initial-tests --show-mutations --only-covering-test-cases --threads=$(or $(THREADS),1) $(if $(PART),--filter=$(PART),) $(FILTER)
 	@if [ -n "$(PART)" ]; then cp temp/infection/infection.log "tests/_output/infection-$$(echo $(PART) | tr '/' '-').log"; fi
 
-# Only the lines changed since BASE (a commit / branch, default origin/main): used by .github/workflows/mutant.yml on every push.
+# Only the lines changed since BASE (a commit / branch, default origin/main): used by the job `mutant` of .github/workflows/ci.yml on every push, after the tests passed (the whole source weekly: mutant.yml).
 # Fails when a mutant of a changed line escapes (--min-msi=100); a change outside the source of infection.json5 has nothing to mutate.
 BASE ?= origin/main
 infection-diff: test-build test-database

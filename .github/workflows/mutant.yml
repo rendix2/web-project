@@ -1,80 +1,26 @@
 name: Mutant
 
-# Mutation testing (Infection). On a push: only the lines the push changed (`make infection-diff`). Every mutant of a changed line must be
-# killed by a test (--min-msi=100): an escaped one is an assert that is missing. A push that touches nothing under the `source` of
-# infection.json5 mutates nothing and passes.
-# Weekly (Monday night) and by hand with `full`: the WHOLE source of infection.json5 (`make infection`, slow: hours). It only reports (the
-# summary of the run and the artifact): a mutant that escapes in code nobody touched is a gap to read, not a reason to fail a push.
+# Mutation testing (Infection) of the WHOLE source of infection.json5 (`make infection`, slow: hours): weekly (Monday night) and by hand. It only
+# reports (the summary of the run and the artifact): a mutant that escapes in code nobody touched is a gap to read, not a reason to fail
+# anything. The lines a push changed are mutated by the job `mutant` of ci.yml, after the tests passed.
 on:
   schedule:
     - cron: '23 1 * * 1'
-  push:
-    paths:
-      - 'app/**'
-      - 'tests/**'
-      - 'infection.json5'
-      - 'Makefile'
-      - '.github/workflows/mutant.yml'
-  # by hand: `base` is the commit whose diff is mutated (e.g. the commit before a big change); empty = the default branch
   workflow_dispatch:
-    inputs:
-      base:
-        description: 'Commit / branch the changed lines are counted from'
-        required: false
-        default: ''
-      full:
-        description: 'The whole source of infection.json5, not only the changed lines (hours; `base` is ignored)'
-        type: boolean
-        required: false
-        default: false
 
-# a run of the whole source has its own group: a push to the same branch must not cancel a run that takes hours
+# one run at a time (a second one would only burn hours); a run in progress is never cancelled
 concurrency:
-  group: mutant-${{ (github.event_name == 'schedule' || github.event.inputs.full == 'true') && 'full' || github.ref }}
-  cancel-in-progress: true
+  group: mutant-full
+  cancel-in-progress: false
 
 jobs:
   mutant:
-    name: Infection
+    name: Infection (the whole source)
     runs-on: ubuntu-latest
-    # the whole source takes hours, the changed lines minutes (the limit of a hosted runner is 360)
-    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event.inputs.full == 'true') && 350 || 120 }}
+    # the whole source takes hours (the limit of a hosted runner is 360)
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v7
-        with:
-          # the diff base (the commit before the push, or main) must be in the clone
-          fetch-depth: 0
-
-      # the whole source: the weekly run, or by hand with `full`
-      - name: Mode
-        id: mode
-        env:
-          EVENT: ${{ github.event_name }}
-          FULL: ${{ github.event.inputs.full }}
-        run: |
-          if [ "$EVENT" = "schedule" ] || [ "$FULL" = "true" ]; then
-            echo "full=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "full=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      # the base of the diff: by hand the `base` input; on a push what the push replaced; a new branch (all zeros) or an unreachable
-      # commit (force push) -> the default branch
-      - name: Diff base
-        id: base
-        if: steps.mode.outputs.full != 'true'
-        env:
-          INPUT_BASE: ${{ github.event.inputs.base }}
-          BEFORE: ${{ github.event.before }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          candidate="${INPUT_BASE:-$BEFORE}"
-          if [ -n "$candidate" ] && [ "$candidate" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$candidate^{commit}" 2>/dev/null; then
-            echo "ref=$candidate" >> "$GITHUB_OUTPUT"
-          else
-            git fetch --no-tags origin "$DEFAULT_BRANCH"
-            echo "ref=origin/$DEFAULT_BRANCH" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -107,17 +53,12 @@ jobs:
       - name: Install and prepare the database
         run: docker compose exec -T web-project-web make all
 
-      - name: Infection (changed lines)
-        if: steps.mode.outputs.full != 'true'
-        run: docker compose exec -T web-project-web make infection-diff BASE='${{ steps.base.outputs.ref }}'
-
-      # the whole source: reports only (minMsi in infection.json5 is 0), the numbers go to the summary of the run
+      # reports only (minMsi in infection.json5 is 0)
       - name: Infection (the whole source)
-        if: steps.mode.outputs.full == 'true'
         run: docker compose exec -T web-project-web make infection
 
       - name: Summary of the run
-        if: always() && steps.mode.outputs.full == 'true'
+        if: always()
         run: cat temp/infection/summary.log >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Upload the report
@@ -130,7 +71,7 @@ jobs:
             temp/infection/infection.log
             temp/infection/summary.log
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 30
 
       - name: Hand the download cache back to the runner user
         if: always()

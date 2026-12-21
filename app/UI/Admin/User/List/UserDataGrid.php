@@ -22,7 +22,6 @@ use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
 use Nette\Localization\Translator;
-use Psr\Clock\ClockInterface;
 use Ramsey\Uuid\Uuid;
 use stdClass;
 use Stringable;
@@ -35,7 +34,6 @@ class UserDataGrid
 
     public function __construct(
         private readonly SignedInUser $signedInUser,
-        private readonly ClockInterface $clock,
         private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
         private readonly UsernameFormControlFactory $usernameFormControlFactory,

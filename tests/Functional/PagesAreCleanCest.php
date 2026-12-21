@@ -108,7 +108,9 @@ class PagesAreCleanCest
         clearstatcache();
         $size = 0;
 
-        foreach (['/exception.log', '/error.log', '/*/exception.log', '/*/error.log'] as $pattern) {
+        $patterns = ['/exception.log', '/error.log', '/*/exception.log', '/*/error.log'];
+
+        foreach ($patterns as $pattern) {
             foreach (glob(dirname(__DIR__, 2) . '/log' . $pattern) as $file) {
                 if (!str_contains($file, '/codeception/') && !str_contains($file, '/lint/') && !str_contains($file, '/phpstan/')) {
                     $size += (int) filesize($file);

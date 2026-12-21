@@ -21,11 +21,11 @@ use Tracy\ILogger;
 class LoginLogService
 {
     public function __construct(
-        private readonly ClockInterface         $clock,
         private readonly EntityManagerDecorator $em,
         private readonly IRequest               $request,
         private readonly GeoIpService           $geoIp,
         private readonly ILogger                $logger,
+        private readonly ClockInterface         $clock,
     )
     {
     }

@@ -24,7 +24,8 @@ class MigrationsUseTheSchemaApiCest
     private const array Forbidden = [
         '~\bCREATE\s+(?:TEMPORARY\s+)?TABLE\b~i' => 'CREATE TABLE ($schema->createTable())',
         '~\bDROP\s+TABLE\b~i' => 'DROP TABLE ($schema->dropTable())',
-        '~\bALTER\s+TABLE\b[^;]*?\b(?:ADD|DROP|RENAME)\b~is' => 'ALTER TABLE ... ADD / DROP / RENAME (the Table API: addColumn(), dropColumn(), renameColumn(), addForeignKeyConstraint(), ...)',
+        '~\bALTER\s+TABLE\b[^;]*?\b(?:ADD|DROP|RENAME)\b~is' => 'ALTER TABLE ... ADD / DROP / RENAME '
+            . '(the Table API: addColumn(), dropColumn(), renameColumn(), addForeignKeyConstraint(), ...)',
         '~\bCREATE\s+(?:UNIQUE\s+)?INDEX\b(?![^;]*\bON\s+\S+\s*\(\s*\w+\s*\()~is' => 'CREATE INDEX on plain columns (addIndex() / addUniqueIndex())',
     ];
 
@@ -44,7 +45,10 @@ class MigrationsUseTheSchemaApiCest
         $I->assertSame([], $this->violations("<?php \$this->addSql('CREATE UNIQUE INDEX UK__user__username ON \"user\" (lower(username))');"));
         $I->assertSame([], $this->violations("<?php \$this->addSql('ALTER TABLE person ALTER COLUMN born TYPE timestamptz USING born::timestamptz');"));
         $I->assertSame([], $this->violations("<?php \$this->addSql('DROP INDEX IF EXISTS UK__user__username');"));
-        $I->assertSame([], $this->violations("<?php \$this->addSql(<<<'SQL'\n    DO \$\$ BEGIN EXECUTE format('ALTER SEQUENCE %I AS BIGINT', 'x'); END \$\$\n    SQL);"));
+        $I->assertSame(
+            [],
+            $this->violations("<?php \$this->addSql(<<<'SQL'\n    DO \$\$ BEGIN EXECUTE format('ALTER SEQUENCE %I AS BIGINT', 'x'); END \$\$\n    SQL);")
+        );
         // a comment or a docblock is no SQL
         $I->assertSame([], $this->violations("<?php /** CREATE TABLE in a docblock */ // DROP TABLE in a comment\n"));
     }

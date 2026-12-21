@@ -83,7 +83,10 @@ class EveryPresenterActionHasASmokeTestCest
 
             if (preg_match_all('~function handle([A-Z]\w*)\s*\(~', $source, $signals) > 0) {
                 foreach ($signals[1] as $signal) {
-                    $actions[$route . '/?do=' . lcfirst($signal)] = '~/' . preg_quote($route, '~') . '/[^\'"\s]*do=' . preg_quote(lcfirst($signal), '~') . '\b~';
+                    $actions[$route . '/?do=' . lcfirst($signal)] = '~/' . preg_quote($route, '~') . '/[^\'"\s]*do=' . preg_quote(
+                        lcfirst($signal),
+                        '~'
+                    ) . '\b~';
                 }
             }
         }

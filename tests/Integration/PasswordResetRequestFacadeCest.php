@@ -11,6 +11,7 @@ use App\Model\Facade\PasswordResetRequestFacade;
 use App\Service\LinkTokenService;
 use App\Service\MailLogService;
 use App\Service\PasswordResetMailService;
+use App\Service\SystemClock;
 use App\Service\UserPasswordRequestAttemptCheckService;
 use ArrayObject;
 use Codeception\Stub;
@@ -228,6 +229,7 @@ class PasswordResetRequestFacadeCest
             $mail,
             $mailLog,
             $logger,
+            new SystemClock(),
         );
     }
 

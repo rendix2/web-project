@@ -30,9 +30,14 @@ class SecuredDatagridCest
         $presenter->addComponent($this->grid, 'grid');
 
         $this->grid->setDataSource([['id' => 1]]);
-        $this->grid->addActionCallback('run', 'Run', function (mixed $id) : void {
-            $this->called[] = $id;
-        });
+        $this->grid
+            ->addActionCallback(
+                'run',
+                'Run',
+                function (mixed $id) : void {
+                    $this->called[] = $id;
+                },
+            );
         $this->grid->addAction('link', 'Link', 'this');
     }
 
@@ -45,7 +50,9 @@ class SecuredDatagridCest
 
     public function anUnknownActionIsNotFound(UnitTester $I) : void
     {
-        foreach (['nothing', null, 1, ['run']] as $key) {
+        $keys = ['nothing', null, 1, ['run']];
+
+        foreach ($keys as $key) {
             $I->assertSame(404, $this->codeOf(fn () => $this->grid->handleActionCallback($key, '1')));
         }
 
@@ -59,7 +66,9 @@ class SecuredDatagridCest
 
     public function anIdThatIsNoScalarIsNotFound(UnitTester $I) : void
     {
-        foreach ([null, ['1']] as $id) {
+        $ids = [null, ['1']];
+
+        foreach ($ids as $id) {
             $I->assertSame(404, $this->codeOf(fn () => $this->grid->handleActionCallback('run', $id)));
         }
 

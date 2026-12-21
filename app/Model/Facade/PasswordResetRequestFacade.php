@@ -28,12 +28,12 @@ class PasswordResetRequestFacade
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
-        private readonly ClockInterface $clock,
         private readonly UserPasswordRequestAttemptCheckService $attempts,
         private readonly LinkTokenService $linkTokens,
         private readonly PasswordResetMailService $mail,
         private readonly MailLogService $mailLog,
         private readonly ILogger $logger,
+        private readonly ClockInterface $clock,
     )
     {
     }

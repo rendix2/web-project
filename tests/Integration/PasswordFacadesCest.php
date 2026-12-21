@@ -73,7 +73,9 @@ class PasswordFacadesCest
         $user = $I->createUser('pwresetattempts');
         $other = $I->createUser('pwresetother');
 
-        foreach ([strtoupper($user->username), $user->username, $other->username] as $username) {
+        $usernames = [strtoupper($user->username), $user->username, $other->username];
+
+        foreach ($usernames as $username) {
             $attempt = new UserLoginAttemptEntity(new DateTimeImmutable());
             $attempt->username = $username;
             $attempt->ipAddress = '203.0.113.9';

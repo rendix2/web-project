@@ -50,7 +50,6 @@
             ],
             "rowActions": [
                 "Detail uživatele",
-                "Smazat uživatele",
                 "Inline editovat uživatele"
             ],
             "hasSummary": false

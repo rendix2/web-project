@@ -16,7 +16,6 @@ use Contributte\Datagrid\Datagrid;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
-use Psr\Clock\ClockInterface;
 use stdClass;
 use Stringable;
 use Tracy\ILogger;
@@ -26,7 +25,6 @@ class RoleDataGrid
     private SecuredDatagrid $grid;
 
     public function __construct(
-        private readonly ClockInterface $clock,
         private readonly UserEntity $userEntity,
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,

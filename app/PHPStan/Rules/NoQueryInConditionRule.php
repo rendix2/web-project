@@ -61,10 +61,11 @@ final class NoQueryInConditionRule implements Rule
             return [];
         }
 
-        $condition = match (true) {
-            $node instanceof If_, $node instanceof ElseIf_, $node instanceof While_, $node instanceof Ternary => $node->cond,
-            default => null,
-        };
+        $condition = null;
+
+        if ($node instanceof If_ || $node instanceof ElseIf_ || $node instanceof While_ || $node instanceof Ternary) {
+            $condition = $node->cond;
+        }
 
         if (!$condition instanceof Expr) {
             return [];

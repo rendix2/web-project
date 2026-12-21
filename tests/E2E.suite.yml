@@ -1,5 +1,5 @@
 # End-to-end tests: a real browser (Selenium / Chrome) walks a whole way of a user through the running web container: the forms, the mail the
-# application sends (the dev mailer of the web server writes it to temp/web/mails, the test reads the link from it), the database. The container
+# application sends (the dev mailer of the web server writes it to temp/web-test/mails, the test reads the link from it), the database. The container
 # of NetteDIModule is only the test's own access to the database (the accounts of the test, CleanupTestData). See AGENTS.md "E2E tests".
 actor: E2ETester
 suite_namespace: Tests\E2E
@@ -28,7 +28,7 @@ modules:
         - Tests\Support\Helper\CleanupTestData
         # the mails are written by the web server, not by the container of the test
         - Tests\Support\Helper\AppSteps:
-              mailDir: ../../temp/web/mails
+              mailDir: ../../temp/web-test/mails
         - Tests\Support\Helper\BrowserSteps
 step_decorators: ~
 # the code of the application runs in the web server here (no c3 / remote coverage)

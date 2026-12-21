@@ -16,7 +16,9 @@ class DocumentRootIsWwwCest
 {
     public function everyImageServesOnlyWww(UnitTester $I) : void
     {
-        foreach (['.docker/web/Dockerfile', '.docker/web/prod.Dockerfile'] as $dockerfile) {
+        $dockerfiles = ['.docker/web/Dockerfile', '.docker/web/prod.Dockerfile'];
+
+        foreach ($dockerfiles as $dockerfile) {
             $I->assertStringContainsString(
                 'DocumentRoot /var/www/html/www|',
                 FileSystem::read(dirname(__DIR__, 2) . '/' . $dockerfile),

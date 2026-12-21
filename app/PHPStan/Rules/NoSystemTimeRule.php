@@ -19,7 +19,8 @@ use PHPStan\Rules\RuleErrorBuilder;
 /**
  * The application asks the injected `Psr\Clock\ClockInterface` what time it is (AGENTS.md), never the system: no
  * `new DateTime(Immutable)` without an argument or with a time relative to now, no `time()`, `date()`, `strtotime()` without a
- * base. An entity gets the moment as a constructor argument. Tests, fixtures and migrations may use the system time.
+ * base. An entity gets the moment as a constructor argument. Tests, fixtures and migrations may use the system time, and so may
+ * `Service\SystemClock` (the one class that reads it, the implementation of the interface).
  *
  * @implements Rule<Expr>
  */
@@ -28,7 +29,13 @@ final class NoSystemTimeRule implements Rule
     private const array DateClasses = ['datetime', 'datetimeimmutable', 'nette\\utils\\datetime'];
 
     /** function => the number of arguments from which it no longer reads the clock */
-    private const array Functions = ['time' => 1, 'date' => 2, 'strtotime' => 2, 'date_create' => 1, 'date_create_immutable' => 1];
+    private const array Functions = [
+        'time' => 1,
+        'date' => 2,
+        'strtotime' => 2,
+        'date_create' => 1,
+        'date_create_immutable' => 1,
+    ];
 
     /** how a time relative to now begins */
     private const string Relative = '~^\s*(?:[+-]|now|today|tomorrow|yesterday|midnight|noon|first |last |next |previous |this )~i';
@@ -45,7 +52,7 @@ final class NoSystemTimeRule implements Rule
     {
         $path = str_replace('\\', '/', $scope->getFile());
 
-        if (preg_match('~/(?:Database/(?:Fixtures|Migrations)|tests/(?!Support/Data/code-rules/))~', $path) === 1) {
+        if (preg_match('~/(?:Database/(?:Fixtures|Migrations)|Service/SystemClock\.php|tests/(?!Support/Data/code-rules/))~', $path) === 1) {
             return [];
         }
 

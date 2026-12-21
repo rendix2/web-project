@@ -4,7 +4,7 @@ namespace Tests\Support\Data\CodeRules;
 
 class OwnHelper
 {
-    public const Limit = 5;
+    public const int Limit = 5;
 
     public static function help() : int
     {

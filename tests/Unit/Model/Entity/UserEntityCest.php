@@ -32,8 +32,8 @@ class UserEntityCest
     {
         $user = new UserEntity(new DateTimeImmutable());
 
-        $user->changeEmail('first@example.com');
-        $user->changeEmail('second@example.com');
+        $user->changeEmail('first@example.com', new DateTimeImmutable());
+        $user->changeEmail('second@example.com', new DateTimeImmutable());
 
         $I->assertSame('second@example.com', $user->email);
         $I->assertCount(2, $user->emails);
@@ -51,8 +51,8 @@ class UserEntityCest
     {
         $user = new UserEntity(new DateTimeImmutable());
 
-        $user->changePassword('hash-one');
-        $user->changePassword('hash-two');
+        $user->changePassword('hash-one', new DateTimeImmutable());
+        $user->changePassword('hash-two', new DateTimeImmutable());
 
         $I->assertSame('hash-two', $user->password);
         $I->assertCount(2, $user->passwords);

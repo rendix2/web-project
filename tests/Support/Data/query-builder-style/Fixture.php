@@ -1,5 +1,8 @@
 <?php declare(strict_types=1);
 
+// the fixture of QueryBuilderStyleRule: a chain on one line is part of what it checks
+// phpcs:disable Rendix2.Formatting.MethodChainOnNewLine
+
 namespace Tests\Support\Data\QueryBuilderStyle;
 
 use Doctrine\ORM\EntityManagerInterface;

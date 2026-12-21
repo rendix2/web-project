@@ -6,6 +6,7 @@ use App\Model\Entity\UserLoginEntity;
 use App\Model\Enum\LoginMethod;
 use App\Service\GeoIpService;
 use App\Service\LoginLogService;
+use App\Service\SystemClock;
 use ArrayObject;
 use Codeception\Stub;
 use Exception;
@@ -173,6 +174,7 @@ class LoginLogServiceCest
                     },
                 ],
             ),
+            new SystemClock(),
         );
     }
 

@@ -103,12 +103,15 @@ class SessionRuleCest
         foreach ($flags as $exists) {
             foreach ($flags as $active) {
                 foreach ($flags as $current) {
-                    $expected = match (true) {
-                        !$exists => SessionVerdict::UserGone,
-                        !$active => SessionVerdict::Deactivated,
-                        !$current => SessionVerdict::PasswordChanged,
-                        default => SessionVerdict::DeviceSignedOut,
-                    };
+                    $expected = SessionVerdict::DeviceSignedOut;
+
+                    if (!$exists) {
+                        $expected = SessionVerdict::UserGone;
+                    } elseif (!$active) {
+                        $expected = SessionVerdict::Deactivated;
+                    } elseif (!$current) {
+                        $expected = SessionVerdict::PasswordChanged;
+                    }
 
                     $I->assertSame($expected, $rule->decide($exists, $active, $current, 1, $device), (int) $exists . (int) $active . (int) $current);
                 }

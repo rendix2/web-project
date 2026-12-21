@@ -53,7 +53,7 @@ class AdministrationGridsCest
         $I->pressKey($filter, WebDriverKeys::ENTER);
 
         // ajax: exactly ONE row stays, the one of the typed text (the user list is paginated: the others are not on this page by chance)
-        $details = Locator::find('a', ['title' => 'Detail Uživatele']);
+        $details = Locator::find('a', ['title' => 'Detail uživatele']);
         $I->waitUntil(fn () : bool => count($I->grabMultiple($details, 'href')) === 1, 'the list has one row');
         $I->assertSame(['/admin.user.edit/default/' . $found->uuid->toString()], $I->grabMultiple($details, 'href'));
         $I->assertNotNull($I->reload(UserEntity::class, $other->id));

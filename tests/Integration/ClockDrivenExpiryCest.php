@@ -18,6 +18,7 @@ use App\Service\LinkTokenService;
 use App\Service\PasswordChangedMailService;
 use App\Service\PendingRequestsService;
 use App\Service\RecordIdService;
+use App\Service\UserLoginAttemptCheckService;
 use App\Service\UserPasswordService;
 use DateTimeImmutable;
 use Tests\Support\Clock\FixedClock;
@@ -124,6 +125,7 @@ class ClockDrivenExpiryCest
             $clock,
             new ExpiryRule(),
             new LinkStateRule(),
+            $I->grabService(UserLoginAttemptCheckService::class),
         );
 
         $I->assertSame(LinkState::Valid, $facade->inspect((string) $user->id, 'key-' . $user->id));

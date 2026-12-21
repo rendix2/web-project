@@ -27,7 +27,9 @@ final class NoNestedTernaryRule implements Rule
      */
     public function processNode(Node $node, Scope $scope) : array
     {
-        foreach ([$node->cond, $node->if, $node->else] as $branch) {
+        $branches = [$node->cond, $node->if, $node->else];
+
+        foreach ($branches as $branch) {
             if ($branch instanceof Ternary) {
                 return [
                     RuleErrorBuilder::message('A nested ternary operator: use if / elseif or a helper method (not match (true), that is forbidden too).')

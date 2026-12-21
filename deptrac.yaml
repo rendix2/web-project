@@ -10,6 +10,9 @@ deptrac:
     - name: Enum
       collectors:
         - { type: directory, value: app/Model/Enum/.* }
+    - name: Rule
+      collectors:
+        - { type: directory, value: app/Model/Rule/.* }
     - name: Repository
       collectors:
         - { type: directory, value: app/Model/Repository/.* }
@@ -55,12 +58,13 @@ deptrac:
     Entity: [Enum, Database, Repository]
     Repository: [Entity, Enum]
     Database: [Entity, Enum]
-    Service: [Entity, Enum, Database, Core]
-    Core: [Entity, Enum, Database, Service]
-    Facade: [Entity, Enum, Database, Service, Core, Forms, FormValues]
+    Rule: [Entity, Enum]
+    Service: [Entity, Enum, Rule, Database, Core]
+    Core: [Entity, Enum, Rule, Database, Service]
+    Facade: [Entity, Enum, Rule, Database, Service, Core, Forms, FormValues]
     Forms: [Entity, Enum, Database, Service, FormValues]
     Latte: [Service, Entity, Enum]
     Console: [Facade, Service, Entity, Enum, Database]
     FormValues: [Entity, Enum, Forms]
-    UI: [Entity, Enum, Database, Repository, Service, Core, Facade, Forms, FormValues]
-    DI: [Entity, Enum, Database, Repository, Service, Core, Facade, Forms, FormValues, Latte, UI, Console]
+    UI: [Entity, Enum, Rule, Database, Repository, Service, Core, Facade, Forms, FormValues]
+    DI: [Entity, Enum, Rule, Database, Repository, Service, Core, Facade, Forms, FormValues, Latte, UI, Console]

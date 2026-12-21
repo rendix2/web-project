@@ -6,6 +6,12 @@ parameters:
         - .
     bootstrapFiles:
         - ../../../../vendor/autoload.php
+    # the extension installer loads shipmonk/phpstan-rules into every run: only the code rules of this directory are tested here
+    shipmonkRules:
+        enforceReadonlyPublicProperty:
+            enabled: false
+        forbidCheckedExceptionInCallable:
+            enabled: false
 
 rules:
     - App\PHPStan\Rules\NoNestedTernaryRule

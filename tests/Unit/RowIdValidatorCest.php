@@ -48,7 +48,9 @@ class RowIdValidatorCest
 
         $examples = [];
 
-        foreach ([[$valid, true], [$invalid, false]] as [$groups, $expected]) {
+        $expectations = [[$valid, true], [$invalid, false]];
+
+        foreach ($expectations as [$groups, $expected]) {
             foreach ($groups as [$type, $ids]) {
                 foreach ($ids as $id) {
                     $examples[] = [$type, $id, $expected];

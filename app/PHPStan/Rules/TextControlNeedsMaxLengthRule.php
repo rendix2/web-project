@@ -48,11 +48,11 @@ final class TextControlNeedsMaxLengthRule implements Rule
             return [];
         }
 
-        $expression = match (true) {
-            $node instanceof Expression => $node->expr,
-            $node instanceof Return_ => $node->expr,
-            default => null,
-        };
+        $expression = null;
+
+        if ($node instanceof Expression || $node instanceof Return_) {
+            $expression = $node->expr;
+        }
 
         if ($expression instanceof Assign) {
             $expression = $expression->expr;

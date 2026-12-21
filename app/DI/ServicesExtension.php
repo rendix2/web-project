@@ -96,7 +96,6 @@ use Nette\Forms\Controls\SelectBox;
 use Nette\Forms\Validator;
 use Nette\PhpGenerator\ClassType;
 use Nette\PhpGenerator\Literal;
-use Psr\Clock\ClockInterface;
 
 class ServicesExtension extends CompilerExtension
 {
@@ -240,7 +239,10 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('UserEmailChangeService'), new ServiceDefinition()->setType(UserEmailChangeService::class));
         $builder->addDefinition($this->prefix('RoleDataGrid'), new ServiceDefinition()->setType(RoleDataGrid::class));
         $builder->addDefinition($this->prefix('UserDataGrid'), new ServiceDefinition()->setType(UserDataGrid::class));
-        $builder->addDefinition($this->prefix('UserPasswordRequestAttemptCheckService'), new ServiceDefinition()->setType(UserPasswordRequestAttemptCheckService::class));
+        $builder->addDefinition(
+            $this->prefix('UserPasswordRequestAttemptCheckService'),
+            new ServiceDefinition()->setType(UserPasswordRequestAttemptCheckService::class)
+        );
 
         // generated factories of the grids of one user (the user goes to the constructor)
         $builder->addDefinition($this->prefix('UserRoleDataGridFactory'), new FactoryDefinition()->setImplement(UserRoleDataGridFactory::class));

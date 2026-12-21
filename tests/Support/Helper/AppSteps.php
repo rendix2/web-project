@@ -26,7 +26,7 @@ class AppSteps extends Module
 
     /**
      * `mailDir`: the directory of the mails when the application runs outside the test process (the E2E suite: the web server writes
-     * them to `temp/web/mails`), relative to the `tests` directory. Without it the mails are in `mails` of the temp directory of the suite.
+     * them to `temp/web-test/mails`), relative to the `tests` directory. Without it the mails are in `mails` of the temp directory of the suite.
      *
      * @var array<mixed, mixed>
      */

@@ -60,9 +60,14 @@ final readonly class NoOwnStaticCallRule implements Rule
         }
 
         return [
-            RuleErrorBuilder::message($class . '::' . $node->name->toString() . '() is a static call of our own code: make it an instance method of an injected service.')
+            RuleErrorBuilder::message(
+                $class . '::' . $node->name->toString() . '() is a static call of our own code: make it an instance method of an injected service.'
+            )
                 ->identifier('staticCall.own')
-                ->line($node->name->getStartLine())
+                ->line(
+                    $node->name
+                        ->getStartLine(),
+                )
                 ->build(),
         ];
     }

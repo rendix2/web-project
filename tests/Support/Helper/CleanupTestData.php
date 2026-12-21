@@ -125,11 +125,12 @@ class CleanupTestData extends Module
             $emails = array_values(array_filter(array_column($rows, 'email'), is_string(...)));
             $usernames = array_values(array_filter(array_column($rows, 'username'), is_string(...)));
 
-            $em->getConnection()->executeStatement(
-                'DELETE FROM user_role WHERE user_id IN (?)',
-                [array_map(intval(...), $userIds)],
-                [ArrayParameterType::INTEGER]
-            );
+            $em->getConnection()
+                ->executeStatement(
+                    'DELETE FROM user_role WHERE user_id IN (?)',
+                    [array_map(intval(...), $userIds)],
+                    [ArrayParameterType::INTEGER]
+                );
 
             $classByKey = [
                 UserPasswordEntity::class,

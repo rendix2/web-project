@@ -4,10 +4,10 @@ namespace Tests\Unit\Forms\Mapper;
 
 use App\Forms\Mapper\UserFormMapper;
 use App\Model\Entity\UserEntity;
+use App\Service\SystemClock;
 use App\UI\Admin\User\Create\CreateUserValues;
 use App\UI\Admin\User\Edit\EditUserValues;
 use DateTimeImmutable;
-use Symfony\Component\Clock\NativeClock;
 use Tests\Support\Unit\DefaultsContainer;
 use Tests\Support\UnitTester;
 
@@ -27,7 +27,7 @@ class UserFormMapperCest
         $user->isActive = true;
 
         $container = new DefaultsContainer();
-        new UserFormMapper(new NativeClock())->fill($container, $user);
+        new UserFormMapper(new SystemClock())->fill($container, $user);
 
         $I->assertSame(
             [
@@ -56,7 +56,7 @@ class UserFormMapperCest
         $values->username = 'new';
         $values->isActive = false;
 
-        $I->assertSame($user, new UserFormMapper(new NativeClock())->apply($values, $user));
+        $I->assertSame($user, new UserFormMapper(new SystemClock())->apply($values, $user));
 
         $I->assertSame('New', $user->name);
         $I->assertSame('Person', $user->surname);
@@ -76,7 +76,7 @@ class UserFormMapperCest
         $values->password = 'plain';
         $values->isActive = true;
 
-        $user = new UserFormMapper(new NativeClock())->apply($values);
+        $user = new UserFormMapper(new SystemClock())->apply($values);
 
         $I->assertSame('Created', $user->name);
         $I->assertSame('created', $user->username);

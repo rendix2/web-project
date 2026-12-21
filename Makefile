@@ -22,6 +22,9 @@ guard-not-production:
 
 git:
 	git config --global --add safe.directory /var/www/html
+	# CI only (COMPOSER_CACHE_DIR is set by .github/docker-compose.codeception.yml): the cache directory is restored by actions/cache as the user of the
+	# runner while composer runs as root, so git refuses the clones in it ("dubious ownership"); the GIT_CONFIG_* environment did not reach composer's git
+	@if [ -n "$$COMPOSER_CACHE_DIR" ]; then git config --global --add safe.directory '*'; fi
 
 # composer.lock / package-lock.json are never committed (.gitignore): a fresh checkout has none, so they are no prerequisite
 php: composer.json

@@ -21,6 +21,9 @@ $configuration = (new Configuration())
     // ext-iconv stays required: Nette (mail headers, Strings) uses it at runtime, no `use` names it; the tests read the headers of
     // a sent mail with it (Helper\AppSteps), which is why it also looks like a dev-only dependency
     ->ignoreErrorsOnExtensions(['ext-iconv'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
+    // ext-tokenizer stays required: nette/robot-loader reads the classes of app/ with it at runtime, no `use` names it; only a test names
+    // it (MigrationsUseTheSchemaApiCest reads the source of the migrations), so it also looks like a dev-only dependency
+    ->ignoreErrorsOnExtensions(['ext-tokenizer'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     // the cache and the sessions are Redis through config (config/ext/redis.neon: RedisStorage of nette/caching, config/common.neon:
     // `saveHandler: redis`), the Doctrine caches are `Symfony\Component\Cache\Adapter\*` of config/ext/nettrine.neon: no PHP code of app/ names them
     ->ignoreErrorsOnExtensions(['ext-redis'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
@@ -44,7 +47,6 @@ $configuration = (new Configuration())
         'ext-pdo_sqlite',
         'ext-session',
         'ext-simplexml',
-        'ext-tokenizer',
     ], [ErrorType::UNUSED_DEPENDENCY])
 
     // used directly, required by composer.json only through the packages of nettrine / contributte / nette, which set the

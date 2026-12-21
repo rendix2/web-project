@@ -6,6 +6,9 @@ use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BuiltInRole;
 use App\Service\LastAdministratorService;
+use Doctrine\DBAL\Exception\DriverException;
+use Tests\Support\Concurrency\DatabaseConnection;
+use Tests\Support\Concurrency\RowLock;
 use Tests\Support\MutationTester;
 
 /**
@@ -15,8 +18,9 @@ use Tests\Support\MutationTester;
  *
  * Target: app/Service/LastAdministratorService.php
  * Missed because: the dev database always has another administrator, so `true` was never expected; the inactive and the non administrator
- * were never asked while no administrator existed
- * Found: 2026-12-18 by `make infection`
+ * were never asked while no administrator existed; the lock of the administrators (`lockAdministrators()`) is watched only by the Concurrency
+ * suite, which Infection does not run, so the removed call survived
+ * Found: 2026-12-18 by `make infection`; the lock 2026-12-21 by the Mutant workflow on the commit that added it
  */
 class LastAdministratorServiceCest
 {
@@ -103,6 +107,38 @@ class LastAdministratorServiceCest
                 $I->assertFalse($service->isLast($normal));
             },
         );
+    }
+
+    public function askingTakesTheLockOfTheAdministratorsAndWaitsForAnotherTransaction(MutationTester $I) : void
+    {
+        // made BEFORE the lock: giving a user the role Admin waits for a transaction that holds the row of the role (FOR KEY SHARE of the key)
+        $user = $this->administrator($I, 'inlocked');
+        $admin = $this->role($I, BuiltInRole::Admin);
+        $table = $I->em()->getClassMetadata(RoleEntity::class)->getTableName();
+        $connection = $I->em()->getConnection();
+        // another transaction holds the row of the role Admin, as a request that is just deciding about the administrators does
+        $other = new RowLock(new DatabaseConnection($connection->getParams())->open(), $table, $admin->id);
+        $service = $I->grabService(LastAdministratorService::class);
+        $message = '';
+
+        $connection->beginTransaction();
+
+        try {
+            // a waiting query ends with an error after 300 ms instead of for ever (the lock is let go in the `finally`)
+            $connection->executeStatement("SET LOCAL lock_timeout = '300ms'");
+
+            try {
+                $service->isLast($user);
+            } catch (DriverException $exception) {
+                $message = $exception->getMessage();
+            }
+        } finally {
+            $other->release();
+            $connection->rollBack();
+            $I->em()->clear();
+        }
+
+        $I->assertStringContainsString('lock timeout', $message, 'The question did not wait for the lock of the administrators.');
     }
 
     private function administrator(MutationTester $I, string $label) : UserEntity

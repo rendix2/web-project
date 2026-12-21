@@ -3,3 +3,4 @@
 !scheduler.sh
 !post-create-project.php
 !infection-junit.php
+!create-test-database.php

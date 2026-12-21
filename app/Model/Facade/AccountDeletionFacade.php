@@ -35,23 +35,24 @@ class AccountDeletionFacade
      */
     public function delete(UserEntity $user) : AccountDeletionResult
     {
-        // asked BEFORE anything is deleted, here and not in each caller (the own account, the list of the administration)
-        if ($this->administrators->isLast($user)) {
-            return AccountDeletionResult::LastAdministrator;
-        }
-
-        $history = [];
-
-        foreach ($user->emails as $email) {
-            $history[] = $email->email;
-        }
-
-        $emails = $this->rule->emailKeys($user->email, $history);
-        $username = $this->rule->usernameKey($user->username);
-
-        $this->em
+        return $this->em
             ->wrapInTransaction(
-                function () use ($user, $emails, $username) : void {
+                function () use ($user) : AccountDeletionResult {
+                    // asked BEFORE anything is deleted, here and not in each caller (the own account, the list of the administration), and in
+                    // the transaction that deletes: two administrators deleting each other must not both pass (Concurrency/LastAdministratorCest)
+                    if ($this->administrators->isLast($user)) {
+                        return AccountDeletionResult::LastAdministrator;
+                    }
+
+                    $history = [];
+
+                    foreach ($user->emails as $email) {
+                        $history[] = $email->email;
+                    }
+
+                    $emails = $this->rule->emailKeys($user->email, $history);
+                    $username = $this->rule->usernameKey($user->username);
+
                     $this->em
                         ->createQueryBuilder()
                         ->delete(MailEntity::class, '_row')
@@ -85,9 +86,9 @@ class AccountDeletionFacade
                         ->execute();
 
                     $this->em->remove($user);
+
+                    return AccountDeletionResult::Deleted;
                 }
             );
-
-        return AccountDeletionResult::Deleted;
     }
 }

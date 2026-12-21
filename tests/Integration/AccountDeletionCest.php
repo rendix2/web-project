@@ -56,12 +56,18 @@ class AccountDeletionCest
         $admin = $I->em()->getRepository(UserEntity::class)->findOneByUsername('TestUsername');
         $I->assertNotNull($admin);
 
-        $I->assertTrue($I->grabService(LastAdministratorService::class)->isLast($admin));
+        // the question locks the administrators: it is asked in the transaction that writes the change (TransactionRequiredException otherwise)
+        $I->em()
+            ->wrapInTransaction(
+                function () use ($I, $admin) : void {
+                    $I->assertTrue($I->grabService(LastAdministratorService::class)->isLast($admin));
 
-        $second = $I->createUser('indeladmin', true, 'Admin');
-        $I->assertFalse($I->grabService(LastAdministratorService::class)->isLast($admin));
-        $I->assertFalse($I->grabService(LastAdministratorService::class)->isLast($second));
+                    $second = $I->createUser('indeladmin', true, 'Admin');
+                    $I->assertFalse($I->grabService(LastAdministratorService::class)->isLast($admin));
+                    $I->assertFalse($I->grabService(LastAdministratorService::class)->isLast($second));
 
-        $I->assertFalse($I->grabService(LastAdministratorService::class)->isLast($I->createUser('indelplain', true, 'Normal')));
+                    $I->assertFalse($I->grabService(LastAdministratorService::class)->isLast($I->createUser('indelplain', true, 'Normal')));
+                }
+            );
     }
 }

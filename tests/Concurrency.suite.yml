@@ -1,0 +1,28 @@
+# Concurrency tests: what happens when two requests run AT THE SAME TIME. The test starts two worker processes (tests/Support/Concurrency/worker.php,
+# one action of the application each) against the test database and stops them where a race lives with a lock on a row it holds itself
+# (no sleep, no luck): the check of "the last administrator" is a read followed by a write, and only a lock makes the second reader wait.
+# The same container and database as Integration (and the shared steps of Helper\AppSteps). The tests change shared rows (the fixture
+# administrator is deactivated for the time of a test) and run alone: never next to another suite. See AGENTS.md "Concurrency tests".
+actor: ConcurrencyTester
+suite_namespace: Tests\Concurrency
+modules:
+    enabled:
+        - Asserts
+        - Contributte\Codeception\Module\NetteDIModule:
+              tempDir: ../../temp/codeception/concurrency
+              logDir: ../../log/codeception
+              appDir: ../../app
+              wwwDir: ../../www
+              configFiles:
+                  - ../../config/codeception/common.neon
+                  - ../../config/codeception/local.neon
+              newContainerForEachTest: true
+              removeDefaultExtensions: false
+              # false: see tests/Integration.suite.yml (a debug container is never freed, ContainerIsReleasedCest)
+              debugMode: false
+        - Tests\Support\Helper\BootstrapParameters
+        # after NetteDIModule: needs the container created for the test
+        - Tests\Support\Helper\CleanupTestData
+        # the steps of the application (createUser, ...): after the modules they use
+        - Tests\Support\Helper\AppSteps
+step_decorators: ~

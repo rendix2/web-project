@@ -12,7 +12,7 @@ NPM := umask 000 && npm
 # `codecept clean`. RUN is computed ONCE per `make` (`:=`) and passed on to the sub-makes, so `make test` writes into one run; the link
 # tests/_output/latest points to the newest run (`codecept run -g failed` of the last run: `-o "paths: output: tests/_output/latest/<Suite>"`).
 # Old runs are not deleted by any target: `make clean-output KEEP=10` does it, by hand, on purpose.
-RUN := $(shell d=$$(date +%F); echo $$d-$$(( $$(ls -d tests/_output/$$d-* 2>/dev/null | wc -l) + 1 )))
+RUN := $(shell d=$$(date +%F); n=$$(ls -d tests/_output/$$d-* 2>/dev/null | sed "s#.*/$$d-##" | sort -n | tail -n 1); echo $$d-$$(( $${n:-0} + 1 )))
 export RUN
 suite-output = -o "paths: output: tests/_output/$(RUN)/$(1)"
 

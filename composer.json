@@ -107,7 +107,8 @@
     "tester": "tester tests -s",
     "qa": [
       "parallel-lint app tests",
-      "phpcs --standard=ruleset.xml app tests"
+      "phpcs --standard=ruleset.xml app tests",
+      "phpcs --standard=ruleset.xml --extensions=php,phtml --sniffs=SlevomatCodingStandard.TypeHints.DeclareStrictTypes app tests bin www config"
     ],
     "cs-fix": "phpcbf --standard=ruleset.xml app tests",
     "coverage": [

@@ -6,7 +6,9 @@ RUN apt update
 # SW needed
 RUN apt install make -y --fix-missing
 RUN apt install ccache apt-utils -y --fix-missing
-RUN apt install gcc -y --fix-missing
+
+# the compiler of the base image (gcc, make, phpize) runs through ccache: the compiled extensions (gd, pecl redis, pcov) are cached
+ENV PATH="/usr/lib/ccache:${PATH}"
 
 # GD
 RUN apt install zlib1g-dev libpng-dev libavif-dev libwebp-dev libjpeg-dev libxpm-dev libfreetype6-dev -y --fix-missing
@@ -30,11 +32,8 @@ RUN docker-php-ext-install zip
 # google
 RUN docker-php-ext-install -j "$(nproc)" bcmath
 
-# crypting messages
+# OpenSSL: part of PHP in the base image (php -m), only the headers for the extensions compiled below
 RUN apt install libssl-dev -y --fix-missing
-RUN docker-php-ext-install -j "$(nproc)" openssl; exit 0
-RUN cp /usr/src/php/ext/openssl/config0.m4 /usr/src/php/ext/openssl/config.m4
-RUN docker-php-ext-install -j "$(nproc)" openssl
 
 # search by ascii
 RUN apt install libicu-dev -y --fix-missing

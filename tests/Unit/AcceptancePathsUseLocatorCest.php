@@ -25,7 +25,7 @@ class AcceptancePathsUseLocatorCest
     private const array PROCESS_DIRECTORIES = ['Functional', 'Integration', 'Regression', 'Mutation', 'Mail', 'Concurrency'];
 
     /** the selector argument of the page methods written as a string: `see($text, 'table')`, `seeElement('[data-x]')` */
-    private const string CALL_PATTERN = '~\$I->(?:see|dontSee)\((?:[^;\n]*?), [\'"][^\'"\n]*[\'"]\)'
+    private const string CALL_PATTERN = '~\$I->(?:see|dontSee)\((?:[^;\n]*?), [\'"][^\'"\n]+[\'"]\)'
         . '|\$I->(?:seeElement|dontSeeElement|seeCheckboxIsChecked|dontSeeCheckboxIsChecked|checkOption|grabValueFrom|grabAttributeFrom|grabTextFrom)'
         . '\(\s*[\'"]~';
 

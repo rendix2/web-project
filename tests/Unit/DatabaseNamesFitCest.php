@@ -22,10 +22,12 @@ class DatabaseNamesFitCest
 
         $I->assertNotEmpty($names, 'No index or foreign key name found: the scan is broken.');
 
-        $tooLong = array_values(array_filter(
-            $names,
-            static fn (string $name) : bool => strlen($name) > self::POSTGRESQL_MAX_IDENTIFIER_LENGTH,
-        ));
+        $tooLong = array_values(
+            array_filter(
+                $names,
+                static fn (string $name) : bool => strlen($name) > self::POSTGRESQL_MAX_IDENTIFIER_LENGTH,
+            ),
+        );
 
         $I->assertSame([], $tooLong, 'Names longer than ' . self::POSTGRESQL_MAX_IDENTIFIER_LENGTH . ' characters.');
     }

@@ -5,6 +5,7 @@ namespace App\Forms\Renderer;
 use Contributte\FormsBootstrap\BootstrapRenderer;
 use Contributte\FormsBootstrap\Enums\RendererConfig as Cnf;
 use Contributte\FormsBootstrap\Enums\RendererOptions;
+use Contributte\FormsBootstrap\Inputs\IValidationInput;
 use Nette\Forms\Controls\BaseControl;
 use Nette\Forms\Controls\Button;
 use Nette\Forms\Controls\UploadControl;
@@ -57,10 +58,17 @@ class IconBootstrapRenderer extends BootstrapRenderer
         // forms-bootstrap wraps a file input in a <div> with an extra label (the Bootstrap 4 "custom file"): inside the input group
         // that div neither stretches nor matches the height of the addon; Bootstrap 5 styles a plain <input type="file" class="form-control">
         if ($control instanceof UploadControl) {
-            $input = $this->fileInput($control->getControl());
+            $element = $control->getControl();
+
+            // the state of the validation (`is-invalid`) is put on the input by forms-bootstrap, so it is asked for here too
+            if ($element instanceof Html && $control instanceof IValidationInput && ($this->form->showValidation || $control->hasErrors())) {
+                $element = $control->showValidation($element);
+            }
+
+            $input = $this->fileInput($element);
 
             if ($input !== null) {
-                $controlHtml = (string) $input->addClass('form-control');
+                $controlHtml = (string) $this->configElem(Cnf::INPUT, $input->addClass('form-control'));
             }
         }
 

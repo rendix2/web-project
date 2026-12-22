@@ -60,6 +60,19 @@ class IconInputGroupCest
         $I->assertMatchesRegularExpression($pattern, (string) $form);
     }
 
+    /**
+     * The plain input of the group still carries the state of the validation (`is-invalid`) that forms-bootstrap puts on it.
+     */
+    public function fileInputInTheGroupShowsItsError(UnitTester $I) : void
+    {
+        $form = new IconBootstrapForm();
+        $upload = $form->addUpload('file', 'File');
+        $upload->setOption(IconBootstrapRenderer::ICON, 'fas fa-file-upload');
+        $upload->addError('Too big');
+
+        $I->assertMatchesRegularExpression('~<input type="file" [^>]*class="[^"]*form-control[^"]*is-invalid[^"]*"~', (string) $form);
+    }
+
     public function aControlWithoutTheIconIsNotWrapped(UnitTester $I) : void
     {
         $form = new IconBootstrapForm();

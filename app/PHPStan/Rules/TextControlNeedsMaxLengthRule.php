@@ -22,7 +22,7 @@ use PHPStan\Type\ObjectType;
  * fails only in the database (a 500: "value too long for type character varying(512)", Regression/Form/LongTextIsRefusedByTheFormCest).
  * `setMaxLength()` and the `maxLength` argument of `addText()` are only the `maxlength` attribute of the browser (nette/forms 3.3), they do
  * not count. The control is made and limited in ONE chain (the statement is read from the top: PHPStan gives a rule no parent of a node),
- * not in two statements. Looked at: Nette and Contributte have the rule itself (`Form::MaxLength` / `Form::Length`), this class only demands it.
+ * not in two statements. Looked at: Nette and Contributte have the rule itself (`Form::MaxLength`; `Form::Length` may have only a minimum, so it does not count), this class only demands it.
  *
  * @implements Rule<Stmt>
  */
@@ -37,7 +37,6 @@ final class TextControlNeedsMaxLengthRule implements Rule
 
     private const array LENGTH_RULES = [
         'MaxLength',
-        'Length',
     ];
 
     public function getNodeType() : string

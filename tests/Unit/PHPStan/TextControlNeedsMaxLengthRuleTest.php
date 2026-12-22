@@ -20,6 +20,7 @@ final class TextControlNeedsMaxLengthRuleTest extends RuleTestCase
         $this->analyse(
             [__DIR__ . '/data/app/TextControls.php'],
             [
+                [sprintf($message, 'addText'), 14],
                 [sprintf($message, 'addText'), 15],
                 [sprintf($message, 'addText'), 16],
                 [sprintf($message, 'addText'), 17],

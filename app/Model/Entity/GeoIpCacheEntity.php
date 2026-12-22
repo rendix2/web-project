@@ -17,7 +17,7 @@ use Doctrine\ORM\Mapping\Table;
  * @package App\Model\Entity
  */
 #[Entity()]
-#[Table(name: 'geo_ip_cache', options: ['comment' => 'Cached IP geolocation'])]
+#[Table(name: 'geo_ip_cache', options: ['comment' => 'Geo IP Cache'])]
 class GeoIpCacheEntity
 {
     #[Id()]

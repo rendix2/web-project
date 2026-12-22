@@ -19,7 +19,7 @@ use Doctrine\ORM\Mapping\Table;
  * A successful sign in (App\Service\LoginLogService). The failed ones are UserLoginAttemptEntity.
  */
 #[Entity()]
-#[Table(name: 'user_login', options: ['comment' => 'Every successful sign in'])]
+#[Table(name: 'user_login', options: ['comment' => 'Successful sign ins of the users'])]
 #[Index(name: 'K__User_login__User_id', columns: ['user_id'])]
 class UserLoginEntity
 {

@@ -13,7 +13,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\Table;
 
 #[Entity()]
-#[Table(name: 'user_password', options: ['comment' => 'Password hashes of users (history)'])]
+#[Table(name: 'user_password', options: ['comment' => 'User password history'])]
 class UserPasswordEntity
 {
     #[Id()]

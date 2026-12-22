@@ -13,7 +13,7 @@ use Doctrine\ORM\Mapping\Index;
 use Doctrine\ORM\Mapping\Table;
 
 #[Entity()]
-#[Table(name: 'mail', options: ['comment' => 'Log of sent mails (no body)'])]
+#[Table(name: 'mail', options: ['comment' => 'Mail history'])]
 #[Index(name: 'K__Mail__Email_to', columns: ['email_to'])]
 class MailEntity
 {

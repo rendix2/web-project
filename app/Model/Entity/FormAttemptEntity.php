@@ -21,7 +21,7 @@ use Doctrine\ORM\Mapping\Table;
  * @package App\Model\Entity
  */
 #[Entity()]
-#[Table(name: 'form_attempt', options: ['comment' => 'Attempts of rate limited public forms'])]
+#[Table(name: 'form_attempt', options: ['comment' => 'Attempts of rate limited forms'])]
 #[Index(name: 'K__Form_attempt__Type_ip_address_created_at', columns: ['type', 'ip_address', 'created_at'])]
 #[Index(name: 'K__Form_attempt__Type_email_created_at', columns: ['type', 'email', 'created_at'])]
 class FormAttemptEntity

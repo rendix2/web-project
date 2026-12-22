@@ -68,25 +68,13 @@ create-dirs: guard-not-production
 
 chmod-dirs:
 	chmod 777 temp -R
+	chmod 777 log -R
 
 # the ONLY target that deletes vendor, node_modules and temp: a clean install, run it on purpose (no other target depends on it)
 reinstall: clean dirs-build git php js db
 
 clean: guard-not-production
 	rm -rf temp vendor node_modules
-
-	chmod 777 temp/web/cache
-	chmod 777 temp/web/mails
-
-	chmod 777 temp/console/cache
-
-	chmod 777 log -R
-
-	chmod 777 log/web
-	chmod 777 log/console
-
-	chmod 777 temp/codeception -R
-	chmod 777 log/codeception
 
 cached:
 	rm -rf temp/web/cache

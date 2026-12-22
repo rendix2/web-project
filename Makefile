@@ -7,6 +7,15 @@ PHP := umask 000 && php
 COMPOSER := umask 000 && composer
 NPM := umask 000 && npm
 
+# One output directory per run AND per suite: tests/_output/<date>-<n of the run that day>/<Suite> (decided by the user 2026-12-22): a suite
+# that ran never deletes what an earlier suite or run left (reports, screenshots of failures, the list `failed`), and nothing runs
+# `codecept clean`. RUN is computed ONCE per `make` (`:=`) and passed on to the sub-makes, so `make test` writes into one run; the link
+# tests/_output/latest points to the newest run (`codecept run -g failed` of the last run: `-o "paths: output: tests/_output/latest/<Suite>"`).
+# Old runs are not deleted by any target: `make clean-output KEEP=10` does it, by hand, on purpose.
+RUN := $(shell d=$$(date +%F); echo $$d-$$(( $$(ls -d tests/_output/$$d-* 2>/dev/null | wc -l) + 1 )))
+export RUN
+suite-output = -o "paths: output: tests/_output/$(RUN)/$(1)"
+
 # --- production safety --------------------------------------------------
 # /.docker-production-build only exists inside the image built by
 # .docker/web/prod.Dockerfile (`RUN touch /.docker-production-build`, baked in at build time -
@@ -142,73 +151,73 @@ test-database: guard-not-production
 	umask 000 && WP_TEST_DB=1 php bin/create-test-database.php
 
 test-build:
-	$(PHP) vendor/bin/codecept clean
+	umask 000 && mkdir -p tests/_output/$(RUN) && ln -sfn $(RUN) tests/_output/latest
 	$(PHP) vendor/bin/codecept build
 
 # Unit = no container, no database (tests/Unit.suite.yml); Integration = the DI container + the database, no web server
 unit: test-build
-	$(PHP) vendor/bin/codecept run --steps -v Unit
+	$(PHP) vendor/bin/codecept run --steps -v Unit $(call suite-output,Unit)
 
 integration: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Integration
+	$(PHP) vendor/bin/codecept run --steps -v Integration $(call suite-output,Integration)
 
 # Mutation = tests that exist because Infection found behaviour nothing watched (tests/Mutation.suite.yml, AGENTS.md "Mutation testing")
 mutation: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Mutation
+	$(PHP) vendor/bin/codecept run --steps -v Mutation $(call suite-output,Mutation)
 
 # Regression = bugs that happened, Security = the attacks (one folder per kind), Performance = the number of SQL
 # statements of a request (tests/*.suite.yml, AGENTS.md)
 # Smoke = is the application alive at all (seconds): runs first
 smoke: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Smoke
+	$(PHP) vendor/bin/codecept run --steps -v Smoke $(call suite-output,Smoke)
 
 regression: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Regression
+	$(PHP) vendor/bin/codecept run --steps -v Regression $(call suite-output,Regression)
 
 # Security = one suite, one folder per kind of attack (tests/Security/*): `make security`, one folder: `codecept run Security Xss`
 # Negative = what the application must refuse (every form, link and page with garbage)
 negative: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Negative
+	$(PHP) vendor/bin/codecept run --steps -v Negative $(call suite-output,Negative)
 
 security: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Security
+	$(PHP) vendor/bin/codecept run --steps -v Security $(call suite-output,Security)
 
 performance: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Performance
+	$(PHP) vendor/bin/codecept run --steps -v Performance $(call suite-output,Performance)
 
 # Mail = every mail in every language (tests/Mail)
 mail: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Mail
+	$(PHP) vendor/bin/codecept run --steps -v Mail $(call suite-output,Mail)
 
 # Concurrency = two requests at the same moment as two processes (tests/Concurrency): changes shared rows, runs alone
 concurrency: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Concurrency
+	$(PHP) vendor/bin/codecept run --steps -v Concurrency $(call suite-output,Concurrency)
 
 functional: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Functional
+	$(PHP) vendor/bin/codecept run --steps -v Functional $(call suite-output,Functional)
 
 acceptance: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Acceptance
+	$(PHP) vendor/bin/codecept run --steps -v Acceptance $(call suite-output,Acceptance)
 
 # a whole way of a user in the browser (registration, password, e-mail, administration)
 e2e: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v E2E
+	$(PHP) vendor/bin/codecept run --steps -v E2E $(call suite-output,E2E)
 
 # the suites cheapest first; stops at the first failing one
 test: test-build test-database
-	$(PHP) vendor/bin/codecept run --steps -v Unit
-	$(PHP) vendor/bin/codecept run --steps -v Smoke
-	$(PHP) vendor/bin/codecept run --steps -v Integration
-	$(PHP) vendor/bin/codecept run --steps -v Mutation
-	$(PHP) vendor/bin/codecept run --steps -v Regression
-	$(PHP) vendor/bin/codecept run --steps -v Security
-	$(PHP) vendor/bin/codecept run --steps -v Concurrency
-	$(PHP) vendor/bin/codecept run --steps -v Mail
-	$(PHP) vendor/bin/codecept run --steps -v Negative
-	$(PHP) vendor/bin/codecept run --steps -v Performance
-	$(PHP) vendor/bin/codecept run --steps -v Functional
-	$(PHP) vendor/bin/codecept run --steps -v Acceptance
-	$(PHP) vendor/bin/codecept run --steps -v E2E
+	$(PHP) vendor/bin/codecept run --steps -v Unit $(call suite-output,Unit)
+	$(PHP) vendor/bin/codecept run --steps -v Smoke $(call suite-output,Smoke)
+	$(PHP) vendor/bin/codecept run --steps -v Integration $(call suite-output,Integration)
+	$(PHP) vendor/bin/codecept run --steps -v Mutation $(call suite-output,Mutation)
+	$(PHP) vendor/bin/codecept run --steps -v Regression $(call suite-output,Regression)
+	$(PHP) vendor/bin/codecept run --steps -v Security $(call suite-output,Security)
+	$(PHP) vendor/bin/codecept run --steps -v Concurrency $(call suite-output,Concurrency)
+	$(PHP) vendor/bin/codecept run --steps -v Mail $(call suite-output,Mail)
+	$(PHP) vendor/bin/codecept run --steps -v Negative $(call suite-output,Negative)
+	$(PHP) vendor/bin/codecept run --steps -v Performance $(call suite-output,Performance)
+	$(PHP) vendor/bin/codecept run --steps -v Functional $(call suite-output,Functional)
+	$(PHP) vendor/bin/codecept run --steps -v Acceptance $(call suite-output,Acceptance)
+	$(PHP) vendor/bin/codecept run --steps -v E2E $(call suite-output,E2E)
 
 # Integration and Functional split into SHARDS processes side by side (Codeception --shard), each with its own temp dir of
 # NetteDIModule (it deletes it between tests). The tests of the group `serial` share data with the others (a limit per IP, every
@@ -216,38 +225,43 @@ test: test-build test-database
 SHARDS ?= 4
 
 test-parallel: test-build test-database
-	$(PHP) vendor/bin/codecept run Unit
+	$(PHP) vendor/bin/codecept run Unit $(call suite-output,Unit)
 	$(MAKE) shards SUITE=Integration
 	$(MAKE) shards SUITE=Mutation
 	$(MAKE) shards SUITE=Regression
 	$(MAKE) shards SUITE=Security
 	# Concurrency changes shared rows (the fixture administrator is deactivated for a test): one process, never in shards
-	$(PHP) vendor/bin/codecept run Concurrency
+	$(PHP) vendor/bin/codecept run Concurrency $(call suite-output,Concurrency)
 	$(MAKE) shards SUITE=Mail
 	$(MAKE) shards SUITE=Negative
-	$(PHP) vendor/bin/codecept run Performance
+	$(PHP) vendor/bin/codecept run Performance $(call suite-output,Performance)
 	$(MAKE) shards SUITE=Functional
-	$(PHP) vendor/bin/codecept run Acceptance
+	$(PHP) vendor/bin/codecept run Acceptance $(call suite-output,Acceptance)
 
 shards:
 	@umask 000; pids=""; for i in $$(seq 1 $(SHARDS)); do \
 		php vendor/bin/codecept run $(SUITE) --shard $$i/$(SHARDS) --skip-group serial \
+			$(call suite-output,$(SUITE)-shard-$$i) \
 			-o "modules: config: Contributte\Codeception\Module\NetteDIModule: tempDir: ../../temp/codeception/$(SUITE)-shard-$$i" \
 			> temp/shard-$(SUITE)-$$i.log 2>&1 & pids="$$pids $$!"; \
 	done; \
 	failed=0; i=0; for pid in $$pids; do i=$$((i+1)); \
 		if wait $$pid; then tail -n 2 temp/shard-$(SUITE)-$$i.log; else cat temp/shard-$(SUITE)-$$i.log; failed=1; fi; \
 	done; exit $$failed
-	$(PHP) vendor/bin/codecept run $(SUITE) --group serial
+	$(PHP) vendor/bin/codecept run $(SUITE) --group serial $(call suite-output,$(SUITE)-serial)
+
+# deletes the old runs but the newest KEEP (default 10); the only target that deletes anything of tests/_output
+clean-output: guard-not-production
+	@ls -1d tests/_output/20*-* 2>/dev/null | sort -V | head -n -$(or $(KEEP),10) | xargs -r rm -rf
 
 # line coverage of app/ (codeception.yml `coverage:`) over all suites: pcov is in the dev image only and off by default
-# (pcov.enabled=0, normal runs stay fast), this run switches it on; HTML report in tests/_output/coverage/
+# (pcov.enabled=0, normal runs stay fast), this run switches it on; HTML report in tests/_output/<run>/Coverage/coverage/
 coverage: test-build test-database
-	$(PHP) -d pcov.enabled=1 vendor/bin/codecept run --coverage --coverage-html --coverage-text
+	$(PHP) -d pcov.enabled=1 vendor/bin/codecept run --coverage --coverage-html --coverage-text $(call suite-output,Coverage)
 
 # the report CI uploads: only the suites that are measured, after `make test` ran all of them
 coverage-ci: test-database
-	$(PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Mutation,Regression,Security,Negative --coverage --coverage-html --coverage-text
+	$(PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Mutation,Regression,Security,Negative --coverage --coverage-html --coverage-text $(call suite-output,Coverage)
 
 # mutation testing of the security core (infection.json5): slow (every mutant runs the tests), run it by hand or at night.
 # FILTER limits it to files by a path regex, e.g. `make infection FILTER=LinkTokenService`

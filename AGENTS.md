@@ -68,6 +68,9 @@ has no Doctrine proxy classes: lazy entities are native lazy objects of PHP (`la
 `docker compose exec` is root. The Makefile runs PHP / composer / npm with `umask 000`; run commands through `make` where there is
 a target, a direct command that writes there as `sh -c 'umask 000; php ...'` (otherwise Apache answers 500 "Permission denied").
 
+### Output of the test runs (decided by the user 2026-12-22)
+Every run of `make` writes to `tests/_output/<date>-<n of the run that day>/<Suite>` (`RUN` of the Makefile, computed once per `make` and passed on to the sub-makes, so `make test` is ONE run; shards are `<Suite>-shard-<i>`, the serial rest `<Suite>-serial`, the coverage `Coverage`); `tests/_output/latest` is a link to the newest run (`codecept run -g failed -o "paths: output: tests/_output/latest/<Suite>"`). No target runs `codecept clean`: a suite never deletes what another suite or an earlier run left. Old runs go only by `make clean-output KEEP=10` (by hand). CI uploads `tests/_output/*/Coverage/coverage/`. The reports of the parts of `make infection PART=` are in `temp/infection/parts/`.
+
 ### Directories and the Makefile
 No target deletes what you installed: `make dirs-build` (and `make` / `make all`) only creates the missing directories and opens them (`chmod`).
 A clean install is `make reinstall` (= `clean` + install: deletes `temp`, `vendor`, `node_modules`), and only that one does it, on purpose

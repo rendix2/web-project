@@ -35,7 +35,7 @@ class EmailChangeRule
      * Whether a text has the shape of the secret of a link (64 lower case hexadecimal characters, the SHA-256 of the token's length): anything
      * else is not even looked up.
      */
-    public function tokenHasTheRightShape(string $token) : bool
+    public function tokenHasTheRightShape(#[\SensitiveParameter] string $token) : bool
     {
         return Strings::match($token, self::TOKEN_PATTERN) !== null;
     }

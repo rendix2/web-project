@@ -26,7 +26,7 @@ class CancelEmailChangePresenter extends Presenter
         parent::__construct();
     }
 
-    public function actionDefault(string $userId, string $key) : void
+    public function actionDefault(string $userId, #[\SensitiveParameter] string $key) : void
     {
         // the parameters are required, the form reads them
     }

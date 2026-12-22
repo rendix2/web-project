@@ -17,7 +17,7 @@ class LinkTokenService
         return Random::generate(64, '0-9a-f');
     }
 
-    public function hash(string $token) : string
+    public function hash(#[\SensitiveParameter] string $token) : string
     {
         return hash('sha256', $token);
     }

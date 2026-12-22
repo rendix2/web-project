@@ -26,7 +26,7 @@ class PasswordResetMailService
     /**
      * @return string the subject that was sent
      */
-    public function send(UserEntity $userEntity, string $forgetKey) : string
+    public function send(UserEntity $userEntity, #[\SensitiveParameter] string $forgetKey) : string
     {
         $mail = $this->mailBuilderFactory->create();
         $subject = (string) $this->translator->translate('web-user-forgetPassword-request.subject');

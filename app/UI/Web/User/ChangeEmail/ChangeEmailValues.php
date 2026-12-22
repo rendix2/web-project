@@ -12,4 +12,15 @@ final class ChangeEmailValues
     public string $currentPassword;
 
     public string $email;
+
+    /**
+     * @return array<mixed> the values for a dump, the secrets hidden
+     */
+    public function __debugInfo() : array
+    {
+        $values = get_object_vars($this);
+        $values['currentPassword'] = '***';
+
+        return $values;
+    }
 }

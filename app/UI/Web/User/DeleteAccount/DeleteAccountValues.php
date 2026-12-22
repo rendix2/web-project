@@ -7,4 +7,15 @@ final class DeleteAccountValues
     public string $currentPassword;
 
     public bool $confirm;
+
+    /**
+     * @return array<mixed> the values for a dump, the secrets hidden
+     */
+    public function __debugInfo() : array
+    {
+        $values = get_object_vars($this);
+        $values['currentPassword'] = '***';
+
+        return $values;
+    }
 }

@@ -41,7 +41,7 @@ class RegistrationFacade
         $this->em->wrapInTransaction($registerFunction);
     }
 
-    private function create(RegistrationValues $values, string $activationKey) : UserEntity
+    private function create(RegistrationValues $values, #[\SensitiveParameter] string $activationKey) : UserEntity
     {
         $userEntity = new UserEntity($this->clock->now());
         $password = $this->passwords->hash($values->password);

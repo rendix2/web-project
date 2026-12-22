@@ -39,7 +39,7 @@ class UsernameAndPasswordAuthenticator implements Authenticator, IdentityHandler
     {
     }
 
-    public function authenticate(string $username, string $password) : IIdentity
+    public function authenticate(string $username, #[\SensitiveParameter] string $password) : IIdentity
     {
         $ip = $this->request->getRemoteAddress() ?? '0.0.0.0';
 

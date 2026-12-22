@@ -31,7 +31,7 @@ class ChangePresenter extends Presenter
         parent::__construct();
     }
 
-    public function actionDefault(string $userId, string $forgetKey) : void
+    public function actionDefault(string $userId, #[\SensitiveParameter] string $forgetKey) : void
     {
         $state = $this->passwordResetFacade->inspect($userId, $forgetKey);
 

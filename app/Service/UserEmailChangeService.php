@@ -105,7 +105,7 @@ class UserEmailChangeService
     /**
      * @throws EmailChangeException
      */
-    public function confirm(string $userId, string $token) : UserEntity
+    public function confirm(string $userId, #[\SensitiveParameter] string $token) : UserEntity
     {
         $id = $this->recordIds->parse($userId);
         $request = null;
@@ -197,7 +197,7 @@ class UserEmailChangeService
     /**
      * The link "it was not me" of the warning sent to the current address; false = no such waiting request.
      */
-    public function cancel(string $userId, string $cancelToken) : bool
+    public function cancel(string $userId, #[\SensitiveParameter] string $cancelToken) : bool
     {
         $id = $this->recordIds->parse($userId);
         $request = null;

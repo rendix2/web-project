@@ -50,7 +50,7 @@ class AutoLoginTokenService
     /**
      * The valid (not expired) record of the token of the cookie; an expired one is deleted.
      */
-    public function find(string $token) : ?UserAutoLoginEntity
+    public function find(#[\SensitiveParameter] string $token) : ?UserAutoLoginEntity
     {
         $entity = $this->em->getRepository(UserAutoLoginEntity::class)->findOneBy(['tokenHash' => $this->hash($token)]);
         $expired = $entity !== null && $this->expiry->isExpired($entity->validUntil, $this->clock->now());
@@ -80,7 +80,7 @@ class AutoLoginTokenService
         return $token;
     }
 
-    public function revoke(string $token) : void
+    public function revoke(#[\SensitiveParameter] string $token) : void
     {
         $this->em
             ->createQueryBuilder()
@@ -104,7 +104,7 @@ class AutoLoginTokenService
         $user->autoLogins->clear();
     }
 
-    private function hash(string $token) : string
+    private function hash(#[\SensitiveParameter] string $token) : string
     {
         return hash('sha256', $token);
     }

@@ -23,7 +23,7 @@ class AutoLoginAuthenticator implements Authenticator, IdentityHandler
     {
     }
 
-    public function authenticate(string $username, string $password) : IIdentity
+    public function authenticate(string $username, #[\SensitiveParameter] string $password) : IIdentity
     {
         $entity = $this->tokens->find($username);
 

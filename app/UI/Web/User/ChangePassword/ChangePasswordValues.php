@@ -14,4 +14,17 @@ final class ChangePasswordValues
     public string $password;
 
     public string $password2;
+
+    /**
+     * @return array<mixed> the values for a dump, the secrets hidden
+     */
+    public function __debugInfo() : array
+    {
+        $values = get_object_vars($this);
+        $values['currentPassword'] = '***';
+        $values['password'] = '***';
+        $values['password2'] = '***';
+
+        return $values;
+    }
 }

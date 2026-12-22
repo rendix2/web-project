@@ -31,7 +31,7 @@ class ActivationFacade
     /**
      * The link of the mail: false = no such user, a wrong or an already used key, or an expired one (the visitor is told only "invalid").
      */
-    public function activate(string $userId, string $key) : bool
+    public function activate(string $userId, #[\SensitiveParameter] string $key) : bool
     {
         $id = $this->recordIds->parse($userId);
         $activation = null;

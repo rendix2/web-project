@@ -46,7 +46,7 @@ class PasswordResetFacade
      *
      * @throws DbalException
      */
-    public function inspect(string $userId, string $forgetKey) : LinkState
+    public function inspect(string $userId, #[\SensitiveParameter] string $forgetKey) : LinkState
     {
         $id = $this->recordIds->parse($userId);
         $request = null;

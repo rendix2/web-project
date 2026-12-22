@@ -24,7 +24,7 @@ class RegistrationMailService
     {
     }
 
-    public function send(UserEntity $userEntity, string $activationKey, MailType $type) : void
+    public function send(UserEntity $userEntity, #[\SensitiveParameter] string $activationKey, MailType $type) : void
     {
         $mail = $this->mailBuilderFactory->create();
 

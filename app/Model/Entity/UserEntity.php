@@ -150,7 +150,7 @@ class UserEntity
         $this->emails->add($userEmailEntity);
     }
 
-    public function changePassword(string $password, DateTimeImmutable $now) : void
+    public function changePassword(#[\SensitiveParameter] string $password, DateTimeImmutable $now) : void
     {
         $this->password = $password;
 

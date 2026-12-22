@@ -168,6 +168,21 @@ class MigrationConventionsCest
             $tables[$name] = $this->checkMethod($methods[$name]);
         }
 
+        // preUp() / postUp() (postUp: what must run after the Schema API SQL, e.g. an expression index of the new table) and
+        // preDown() / postDown() follow the same rules and belong to their direction (from bb)
+        $hooks = [
+            'preUp' => 'up',
+            'postUp' => 'up',
+            'preDown' => 'down',
+            'postDown' => 'down',
+        ];
+
+        foreach ($hooks as $name => $direction) {
+            if (isset($methods[$name])) {
+                $tables[$direction] = array_values(array_unique([...$tables[$direction], ...$this->checkMethod($methods[$name])]));
+            }
+        }
+
         if (isset($methods['down'])) {
             $this->checkDown($methods['down'], $tables['up'], $tables['down']);
         }

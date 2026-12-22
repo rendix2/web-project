@@ -1,0 +1,99 @@
+# spaze/phpstan-disallowed-calls: what the application must not call. The presets of the package (dangerous, execution, insecure, loose and
+# non-timing-safe calls) and the rules of this project that are a call of a known class or function (not a pattern in a text).
+# Paths in `allowIn` are relative to this file. The preset of non-timing-safe calls is left out: it flags `bin2hex(random_bytes())`, how every
+# token here is made. The presets of dangerous and execution calls are written out below because the tests (workers, `putenv()` of the
+# environment of a test) have to call some of them.
+includes:
+    - vendor/spaze/phpstan-disallowed-calls/disallowed-insecure-calls.neon
+    - vendor/spaze/phpstan-disallowed-calls/disallowed-loose-calls.neon
+
+parameters:
+    disallowedFunctionCalls:
+        -
+            function:
+                - 'apache_setenv()'
+                - 'dl()'
+                - 'eval()'
+                - 'create_function()'
+                - 'extract()'
+                - 'putenv()'
+                - 'highlight_file()'
+                - 'show_source()'
+                - 'exec()'
+                - 'passthru()'
+                - 'proc_open()'
+                - 'shell_exec()'
+                - 'system()'
+                - 'pcntl_exec()'
+                - 'popen()'
+            message: 'dangerous or executes a process: not in the application (a test that needs one is exempt)'
+            allowIn:
+                - tests/*
+        -
+            function: 'phpinfo()'
+            message: 'may reveal a session id or tokens in cookies: only the CLI command app:info prints it'
+            allowIn:
+                - app/ConsoleModule/Commands/InfoCommand.php
+                - tests/*
+        -
+            function:
+                - 'dump()'
+                - 'dumpe()'
+                - 'bdump()'
+                - 'var_dump()'
+                - 'print_r()'
+            message: 'log through the injected Tracy\ILogger, never dump (NoDumpCallsCest)'
+    disallowedStaticCalls:
+        -
+            method:
+                - 'Tracy\Debugger::dump()'
+                - 'Tracy\Debugger::barDump()'
+            message: 'log through the injected Tracy\ILogger, never dump (NoDumpCallsCest)'
+    disallowedMethodCalls:
+        # hand-written DQL / SQL: a query is built by the QueryBuilder (QueriesUseTheQueryBuilderCest); a migration is exempt
+        -
+            method:
+                - 'Doctrine\ORM\EntityManagerInterface::createNativeQuery()'
+                - 'Doctrine\DBAL\Connection::executeQuery()'
+                - 'Doctrine\DBAL\Connection::executeStatement()'
+                - 'Doctrine\DBAL\Connection::fetchOne()'
+                - 'Doctrine\DBAL\Connection::fetchAssociative()'
+                - 'Doctrine\DBAL\Connection::fetchAllAssociative()'
+                - 'Doctrine\DBAL\Connection::fetchFirstColumn()'
+                - 'Doctrine\DBAL\Connection::fetchAllKeyValue()'
+                - 'Doctrine\DBAL\Connection::fetchNumeric()'
+                - 'Doctrine\DBAL\Connection::fetchAllNumeric()'
+            message: 'hand-written SQL: use a QueryBuilder (QueriesUseTheQueryBuilderCest)'
+            allowIn:
+                - app/Database/Migrations/*
+                - tests/*
+        -
+            method: 'Doctrine\ORM\EntityManagerInterface::createQuery()'
+            message: 'hand-written DQL: use a QueryBuilder (QueriesUseTheQueryBuilderCest)'
+            allowIn:
+                - tests/*
+        # the result cache is off on purpose: a stale result decides about limits, roles and sessions (NoResultCacheCest)
+        -
+            method:
+                - 'Doctrine\ORM\AbstractQuery::enableResultCache()'
+                - 'Doctrine\ORM\AbstractQuery::useResultCache()'
+                - 'Doctrine\ORM\AbstractQuery::setResultCache()'
+                - 'Doctrine\ORM\AbstractQuery::expireResultCache()'
+                - 'Doctrine\ORM\AbstractQuery::setCacheable()'
+                - 'Doctrine\ORM\QueryBuilder::enableResultCache()'
+                - 'Doctrine\ORM\QueryBuilder::setCacheable()'
+            message: 'the result cache is off, a stale result decides about limits and sessions (NoResultCacheCest)'
+            allowIn:
+                # the test that proves the cache is off asks for it on purpose
+                - tests/Integration/DoctrineResultCacheIsOffCest.php
+        # no class asks the container for a service, it gets it in the constructor (NoContainerIsPassedAroundCest)
+        -
+            method:
+                - 'Nette\DI\Container::getByType()'
+                - 'Nette\DI\Container::getService()'
+            message: 'ask for the service in the constructor, never the container (NoContainerIsPassedAroundCest)'
+            allowIn:
+                - app/Bootstrap.php
+                - app/PHPStan/*
+                - app/Database/Fixtures/*
+                - tests/*

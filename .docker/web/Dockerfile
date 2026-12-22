@@ -50,7 +50,6 @@ COPY ./.docker/web/config/opcache.ini /usr/local/etc/php/conf.d/zzz-opcache-cust
 
 # mod rewrite
 RUN a2enmod rewrite
-RUN service apache2 restart
 
 # set ServerName and prevent some warning
 RUN echo "ServerName web-project-web" >> /etc/apache2/apache2.conf

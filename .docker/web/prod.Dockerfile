@@ -55,6 +55,8 @@ RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 COPY . .
 COPY --from=composer-build /app/vendor ./vendor
 RUN npm run build
+# the build must have made the files the application reads (nette/assets: the manifest of Vite), otherwise the image would start with no CSS and JS
+RUN test -s www/assets/.vite/manifest.json
 
 # ---- runtime ----
 FROM php-base AS runtime

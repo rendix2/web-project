@@ -2,6 +2,8 @@
 # administration). Seconds, no web server (the application runs in the process of the test, as in Integration), first in `make test`.
 # See AGENTS.md "Smoke tests".
 actor: SmokeTester
+# E_ALL in every suite (as Unit; from alfred): the default level hides deprecations and notices
+error_level: "E_ALL"
 suite_namespace: Tests\Smoke
 modules:
     enabled:

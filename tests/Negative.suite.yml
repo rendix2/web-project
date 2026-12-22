@@ -2,6 +2,8 @@
 # wrongly typed submission, every link a wrong secret, every page a malformed request: never a 500 (an exception reaches the test) and
 # never a changed row. The same container and database as Integration (and the shared steps of Helper\AppSteps). See AGENTS.md "Negative tests".
 actor: NegativeTester
+# E_ALL in every suite (as Unit; from alfred): the default level hides deprecations and notices
+error_level: "E_ALL"
 suite_namespace: Tests\Negative
 modules:
     enabled:

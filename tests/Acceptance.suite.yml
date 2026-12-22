@@ -1,6 +1,8 @@
 # Suite for acceptance tests: a real browser (Selenium / Chrome) against the running web container.
 
 actor: AcceptanceTester
+# E_ALL in every suite (as Unit; from alfred): the default level hides deprecations and notices
+error_level: "E_ALL"
 suite_namespace: Tests\Acceptance
 modules:
     enabled:

@@ -4,6 +4,8 @@
 # logging middleware of the test container (config/codeception/common.neon). See AGENTS.md "Performance tests".
 
 actor: PerformanceTester
+# E_ALL in every suite (as Unit; from alfred): the default level hides deprecations and notices
+error_level: "E_ALL"
 suite_namespace: Tests\Performance
 modules:
     enabled:

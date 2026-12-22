@@ -1,6 +1,8 @@
 # Suite for functional tests: real HTTP requests (PhpBrowser) against the running web container.
 
 actor: FunctionalTester
+# E_ALL in every suite (as Unit; from alfred): the default level hides deprecations and notices
+error_level: "E_ALL"
 suite_namespace: Tests\Functional
 modules:
     enabled:

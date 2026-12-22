@@ -4,6 +4,8 @@
 #   natural part of the specification of a feature moves to the Cest of that feature. See AGENTS.md "Mutation testing".
 
 actor: MutationTester
+# E_ALL in every suite (as Unit; from alfred): the default level hides deprecations and notices
+error_level: "E_ALL"
 suite_namespace: Tests\Mutation
 modules:
     enabled:

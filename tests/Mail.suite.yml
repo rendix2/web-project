@@ -3,6 +3,8 @@
 # unrendered, the user's text escaped, the link (the secret is in the mail and only its hash in the database, the link works), exactly one
 # mail and one log line without a body. The same container and database as Integration. See AGENTS.md "Mail tests".
 actor: MailTester
+# E_ALL in every suite (as Unit; from alfred): the default level hides deprecations and notices
+error_level: "E_ALL"
 suite_namespace: Tests\Mail
 modules:
     enabled:

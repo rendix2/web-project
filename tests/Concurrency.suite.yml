@@ -4,6 +4,8 @@
 # The same container and database as Integration (and the shared steps of Helper\AppSteps). The tests change shared rows (the fixture
 # administrator is deactivated for the time of a test) and run alone: never next to another suite. See AGENTS.md "Concurrency tests".
 actor: ConcurrencyTester
+# E_ALL in every suite (as Unit; from alfred): the default level hides deprecations and notices
+error_level: "E_ALL"
 suite_namespace: Tests\Concurrency
 modules:
     enabled:

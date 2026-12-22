@@ -3,6 +3,8 @@
 # A test that needs neither belongs to Unit, one that needs the real web server (HTTP, Apache, sessions of PHP) to Functional.
 
 actor: IntegrationTester
+# E_ALL in every suite (as Unit; from alfred): the default level hides deprecations and notices
+error_level: "E_ALL"
 suite_namespace: Tests\Integration
 modules:
     enabled:

@@ -2,6 +2,8 @@
 # application sends (the dev mailer of the web server writes it to temp/web-test/mails, the test reads the link from it), the database. The container
 # of NetteDIModule is only the test's own access to the database (the accounts of the test, CleanupTestData). See AGENTS.md "E2E tests".
 actor: E2ETester
+# E_ALL in every suite (as Unit; from alfred): the default level hides deprecations and notices
+error_level: "E_ALL"
 suite_namespace: Tests\E2E
 modules:
     enabled:

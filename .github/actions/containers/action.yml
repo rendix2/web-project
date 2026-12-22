@@ -1,0 +1,46 @@
+name: Containers of the application
+description: >
+  Builds the web image (layers from the GitHub Actions cache), restores the download cache of composer and npm and starts the
+  containers of docker-compose.yml with the CI override (.github/docker-compose.codeception.yml). Nothing of the application runs on
+  the runner itself: PHP, composer, node and npm are those of the image. The job runs commands with `docker compose exec -T web-project-web ...`.
+inputs:
+  services:
+    description: Compose services to start (dependencies of a service start with it)
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Docker Buildx
+      uses: docker/setup-buildx-action@v4
+
+    # the layers of .docker/web/Dockerfile (apt + PHP extensions) come from the GitHub Actions cache; docker compose alone
+    # would rebuild them from scratch on every run
+    - name: Build the web image (cached layers)
+      uses: docker/bake-action@v7
+      with:
+        source: .
+        files: |
+          docker-compose.yml
+          .github/docker-compose.codeception.yml
+        targets: web-project-web
+        load: true
+        set: |
+          web-project-web.cache-from=type=gha,scope=web-project-web
+          web-project-web.cache-to=type=gha,scope=web-project-web,mode=max
+
+    # Composer and npm downloads (mounted into the container as /var/cache/ci, see .github/docker-compose.codeception.yml)
+    - name: Composer and npm download cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/web-project-ci
+        # the lock files are not in the repository: the manifests are the key
+        key: web-project-ci-${{ hashFiles('composer.json', 'package.json') }}
+        restore-keys: web-project-ci-
+
+    - name: Start the containers
+      shell: bash
+      env:
+        SERVICES: ${{ inputs.services }}
+      run: |
+        mkdir -p ~/.cache/web-project-ci
+        docker compose -f docker-compose.yml -f .github/docker-compose.codeception.yml up -d --wait --no-build $SERVICES

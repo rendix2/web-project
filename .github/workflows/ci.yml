@@ -1,5 +1,6 @@
 name: CI
 
+# Everything runs in the containers of docker-compose.yml (.github/actions/containers), nothing of PHP or node is on the runner.
 # Two independent branches run side by side, the tests wait for both:
 #
 #   composer  (validate, install, audit, dependency analyser) --> php-checks (lint, phpcs, PHPStan) --+
@@ -27,95 +28,73 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: PHP
-        uses: shivammathur/setup-php@v2
+      - uses: ./.github/actions/containers
         with:
-          php-version: '8.5'
-          tools: composer:v2
-          extensions: intl, gd, zip, pdo_pgsql, bcmath
-
-      # no composer.lock in the repository: the manifest is the key of the download cache (the default cache directory of composer on
-      # Linux), the vendor directory is not shared between the jobs
-      - name: Composer download cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/composer
-          key: composer-${{ hashFiles('composer.json') }}
-          restore-keys: composer-
+          services: web-project-web
 
       # first and cheap: it needs no install
       - name: Composer validate
-        run: composer validate
+        run: docker compose exec -T web-project-web composer validate
 
       - name: Composer install
-        run: composer install --prefer-dist --no-progress
+        run: docker compose exec -T web-project-web composer install --prefer-dist --no-progress
 
       # a known vulnerability that is not ignored in composer.json fails the build
       - name: Composer audit
-        run: composer audit
+        run: docker compose exec -T web-project-web composer audit
 
       # used but undeclared packages, dev packages in production code, packages nobody uses (composer-dependency-analyser.php)
       - name: Composer dependency analyser
-        run: php vendor/bin/composer-dependency-analyser
+        run: docker compose exec -T web-project-web php vendor/bin/composer-dependency-analyser
+
+      - name: Hand the download cache back to the runner user
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" ~/.cache/web-project-ci || true
 
   php-checks:
     name: Lint, coding standard, PHPStan
     needs: composer
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    # building the DI container connects to Redis (the Doctrine metadata cache, `config/ext/nettrine.neon`), so latte-lint and PHPStan need one
-    services:
-      redis:
-        image: redis:latest
-        ports:
-          - 6379:6379
     steps:
       - uses: actions/checkout@v7
 
-      # the configs name the host `web-project-redis` (the compose service); here Redis listens on the runner
-      - name: Host name of Redis
-        run: echo "127.0.0.1 web-project-redis" | sudo tee -a /etc/hosts
-
-      - name: PHP
-        uses: shivammathur/setup-php@v2
+      # building the DI container connects to Redis (the Doctrine metadata cache, `config/ext/nettrine.neon`), so latte-lint and PHPStan
+      # need one: the compose service `web-project-redis` is the host the configs name
+      - uses: ./.github/actions/containers
         with:
-          php-version: '8.5'
-          tools: composer:v2
-          extensions: intl, gd, zip, pdo_pgsql, bcmath, redis
-
-      - name: Composer download cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/composer
-          key: composer-${{ hashFiles('composer.json') }}
-          restore-keys: composer-
+          services: web-project-web web-project-redis
 
       - name: Composer install
-        run: composer install --prefer-dist --no-progress
+        run: docker compose exec -T web-project-web composer install --prefer-dist --no-progress
 
       - name: Latte lint
-        run: php latte-lint
+        run: docker compose exec -T web-project-web php latte-lint
 
       - name: Neon lint
-        run: php vendor/bin/neon-lint config
+        run: docker compose exec -T web-project-web php vendor/bin/neon-lint config
 
       - name: PHP syntax
-        run: find app -name "*.php" -print0 | xargs -0 -n1 php -l > /dev/null
+        run: docker compose exec -T web-project-web sh -c 'find app -name "*.php" -print0 | xargs -0 -n1 php -l > /dev/null'
 
       # coding standard: parallel-lint + phpcs with ruleset.xml (composer.json "qa")
       - name: Coding standard
-        run: composer qa
+        run: docker compose exec -T web-project-web composer qa
 
       # PHPStan analyses tests/ too: the actors ($I->...) are generated first
       - name: Codeception build
-        run: php vendor/bin/codecept build
+        run: docker compose exec -T web-project-web php vendor/bin/codecept build
 
       - name: PHPStan
-        run: php vendor/bin/phpstan analyse --no-progress
+        run: docker compose exec -T web-project-web php vendor/bin/phpstan analyse --no-progress
 
       # the layers (deptrac.yaml): the model never depends on the UI
       - name: Layers (Deptrac)
-        run: php vendor/bin/deptrac analyse --no-progress
+        run: docker compose exec -T web-project-web php vendor/bin/deptrac analyse --no-progress
+
+      - name: Hand the download cache back to the runner user
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" ~/.cache/web-project-ci || true
 
   frontend:
     name: Front-end (install, audit, lint, build)
@@ -123,51 +102,34 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/containers
         with:
-          node-version: '22'
+          services: web-project-web
 
-      # no package-lock.json in the repository (never committed): `npm ci` and `cache: npm` need one
-      - name: NPM download cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.npm
-          key: npm-${{ hashFiles('package.json') }}
-          restore-keys: npm-
-
+      # no package-lock.json in the repository (never committed): `npm ci` needs one
       - name: NPM install
-        run: npm install
+        run: docker compose exec -T web-project-web npm install
 
       # assets/app.js imports the sources of ublaboo/datagrid from vendor/, so the build needs composer's packages (no dev ones)
-      - name: PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.5'
-          tools: composer:v2
-          extensions: intl, gd, zip, pdo_pgsql, bcmath
-
-      - name: Composer download cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/composer
-          key: composer-${{ hashFiles('composer.json') }}
-          restore-keys: composer-
-
       - name: Composer install
-        run: composer install --no-dev --prefer-dist --no-progress
+        run: docker compose exec -T web-project-web composer install --no-dev --prefer-dist --no-progress
 
       # the packages that end up in the browser; the development tools do not reach production
       - name: NPM audit
-        run: npm audit --omit=dev
+        run: docker compose exec -T web-project-web npm audit --omit=dev
 
       - name: ESLint
-        run: npx eslint
+        run: docker compose exec -T web-project-web npx eslint
 
       - name: Stylelint
-        run: npm run lint:css
+        run: docker compose exec -T web-project-web npm run lint:css
 
       - name: NPM build
-        run: npm run build
+        run: docker compose exec -T web-project-web npm run build
+
+      - name: Hand the download cache back to the runner user
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" ~/.cache/web-project-ci || true
 
   # Codeception in the same containers as the dev environment. It is a job of CI, so docker-publish.yml (workflow_run on a
   # successful CI) builds and publishes the image only when the tests passed as well.
@@ -179,37 +141,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      # the layers of .docker/web/Dockerfile (apt + PHP extensions) come from the GitHub Actions cache; docker compose alone
-      # would rebuild them from scratch on every run
-      - name: Build the web image (cached layers)
-        uses: docker/bake-action@v7
+      - uses: ./.github/actions/containers
         with:
-          source: .
-          files: |
-            docker-compose.yml
-            .github/docker-compose.codeception.yml
-          targets: web-project-web
-          load: true
-          set: |
-            web-project-web.cache-from=type=gha,scope=web-project-web
-            web-project-web.cache-to=type=gha,scope=web-project-web,mode=max
-
-      # Composer and npm downloads (mounted into the container as /var/cache/ci, see .github/docker-compose.codeception.yml)
-      - name: Composer and npm download cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/web-project-ci
-          # the lock files are not in the repository: the manifests are the key
-          key: web-project-ci-${{ hashFiles('composer.json', 'package.json') }}
-          restore-keys: web-project-ci-
-
-      - name: Start test containers
-        run: |
-          mkdir -p ~/.cache/web-project-ci
-          docker compose -f docker-compose.yml -f .github/docker-compose.codeception.yml up -d --wait --no-build web-project-web web-project-postgres web-project-redis selenium-chrome
+          services: web-project-web web-project-postgres web-project-redis selenium-chrome
 
       # make all = fresh temp/log dirs, composer install, npm install + build, database (migrations + fixtures)
       - name: Install and prepare the database
@@ -271,33 +205,9 @@ jobs:
             echo "ref=origin/$DEFAULT_BRANCH" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Build the web image (cached layers)
-        uses: docker/bake-action@v7
+      - uses: ./.github/actions/containers
         with:
-          source: .
-          files: |
-            docker-compose.yml
-            .github/docker-compose.codeception.yml
-          targets: web-project-web
-          load: true
-          set: |
-            web-project-web.cache-from=type=gha,scope=web-project-web
-            web-project-web.cache-to=type=gha,scope=web-project-web,mode=max
-
-      - name: Composer and npm download cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/web-project-ci
-          key: web-project-ci-${{ hashFiles('composer.json', 'package.json') }}
-          restore-keys: web-project-ci-
-
-      - name: Start containers
-        run: |
-          mkdir -p ~/.cache/web-project-ci
-          docker compose -f docker-compose.yml -f .github/docker-compose.codeception.yml up -d --wait --no-build web-project-web web-project-postgres web-project-redis
+          services: web-project-web web-project-postgres web-project-redis
 
       - name: Install and prepare the database
         run: docker compose exec -T web-project-web make all

@@ -5,7 +5,7 @@ password reset, e-mail/password change, admin CRUD of users and roles. PHP 8.5+ 
 
 ## Environment & Execution
 
-- **Docker-only execution:** the host has no PHP/Node. Run everything in the web container (service `web-project-web`):
+- **Docker-only execution (decided by the user 2026-12-22):** the host has no PHP/Node, and neither has the CI runner: every job of `.github/workflows/ci.yml` starts the containers through the composite action `.github/actions/containers` and runs `docker compose exec -T web-project-web ...` (no `setup-php`, no `setup-node`). Run everything in the web container (service `web-project-web`):
   ```bash
   docker compose exec web-project-web <command>
   ```
@@ -40,7 +40,7 @@ docker compose exec web-project-web npm run lint
 
 # Validate
 docker compose exec web-project-web composer validate
-docker compose exec web-project-web php latte-lint   # knows the app filters/functions, strict; also: ./latte-lint <file> on the WSL host
+docker compose exec web-project-web php latte-lint   # knows the app filters/functions, strict; one file: `php latte-lint <file>` in the container
 docker compose exec web-project-web find app/ bin/ -name "*.php" -exec php -l {} +
 ```
 

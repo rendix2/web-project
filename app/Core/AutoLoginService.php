@@ -4,7 +4,9 @@ namespace App\Core;
 
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\AutoLoginStep;
 use App\Model\Enum\LoginMethod;
+use App\Model\Rule\AutoLoginRule;
 use App\Service\BrowserNameService;
 use App\Service\LoginLogService;
 use Doctrine\DBAL\Exception as DbalException;
@@ -52,6 +54,7 @@ class AutoLoginService
         private readonly IResponse              $httpResponse,
         private readonly Session                $session,
         private readonly LoginLogService        $loginLog,
+        private readonly AutoLoginRule          $rule,
     )
     {
     }
@@ -123,7 +126,7 @@ class AutoLoginService
         // the identity the session keeps (getIdentity() is the fresh copy of SessionIdentityService)
         $identity = $signedIn->getStorage()->getState()[1];
 
-        if (!$signedIn->isLoggedIn() || $identity === null || $signedIn->getId() !== $user->id) {
+        if ($identity === null || !$this->rule->staysSignedIn($signedIn->isLoggedIn(), $signedIn->getId(), $user->id)) {
             return;
         }
 
@@ -143,26 +146,22 @@ class AutoLoginService
      */
     public function tryLogin(Application $application, Request $request) : void
     {
-        if ($request->isMethod(Request::Forward)) {
-            return;
-        }
+        $step = $this->rule
+            ->step(
+                $request->isMethod(Request::Forward),
+                $this->isSignedInAfterRefresh(...),
+                fn () : bool => $this->user->getStorage()->getState()[0],
+            );
 
-        // the identity is checked again (SessionIdentityService) for every request, also in a test process with one container
-        $this->user->refreshStorage();
-
-        if ($this->user->isLoggedIn()) {
-            return;
-        }
-
-        if ($this->user->getStorage()->getState()[0]) {
+        if ($step === AutoLoginStep::ForgetSession) {
             // the session was refused by the identity handler: forget it and the cookie of this device
             $this->user->logout(true);
             $this->httpResponse->deleteCookie(AutoLoginAuthenticator::COOKIE_NAME);
-
-            return;
         }
 
-        $this->login();
+        if ($step === AutoLoginStep::TryCookie) {
+            $this->login();
+        }
     }
 
     /**
@@ -210,6 +209,14 @@ class AutoLoginService
         $notice->remove(self::PASSWORD_CHANGED);
 
         return true;
+    }
+
+    private function isSignedInAfterRefresh() : bool
+    {
+        // the identity is checked again (SessionIdentityService) for every request, also in a test process with one container
+        $this->user->refreshStorage();
+
+        return $this->user->isLoggedIn();
     }
 
     private function bindDevice(Presenter $presenter, ?int $deviceId) : void

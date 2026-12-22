@@ -4,7 +4,9 @@ namespace App\Core;
 
 use App\Core\Attribute\RequiresLogin;
 use App\Core\Attribute\RequiresPermission;
+use App\Model\Enum\AccessVerdict;
 use App\Model\Enum\FlashType;
+use App\Model\Rule\PresenterAccessRule;
 use Nette\Application\Application;
 use Nette\Application\IPresenter;
 use Nette\Application\Request;
@@ -27,6 +29,7 @@ class PresenterAccessService
     public function __construct(
         private readonly AutoLoginService $autoLoginService,
         private readonly Translator       $translator,
+        private readonly PresenterAccessRule $rule,
     )
     {
     }
@@ -40,33 +43,37 @@ class PresenterAccessService
 
     public function guard(Presenter $presenter) : void
     {
-        // the error presenter is reached by a forward: nothing to guard and no redirect from an error page
-        if ($presenter->getRequest()->isMethod(Request::Forward)) {
-            return;
+        $reflection = $presenter::getReflection();
+        $permissions = $reflection->getAttributes(RequiresPermission::class);
+        $resources = [];
+
+        foreach ($permissions as $permission) {
+            $resources[] = $permission->newInstance()->resource->value;
         }
 
-        if ($this->autoLoginService->pullPasswordChangedNotice()) {
+        $verdict = $this->rule
+            ->verdict(
+                $presenter->getRequest()->isMethod(Request::Forward),
+                fn () : bool => $this->autoLoginService->pullPasswordChangedNotice(),
+                $reflection->getAttributes(RequiresLogin::class) !== [],
+                $resources,
+                $presenter->getUser()->isLoggedIn(),
+                fn (string $resource) : bool => $presenter->getUser()->isAllowed($resource),
+            );
+
+        if ($verdict === AccessVerdict::PasswordChanged) {
             $this->flash($presenter, 'web-menu.signedOutPasswordChanged');
             $presenter->redirect(self::LOGIN);
         }
 
-        $reflection = $presenter::getReflection();
-        $permissions = $reflection->getAttributes(RequiresPermission::class);
-
-        if ($permissions === [] && $reflection->getAttributes(RequiresLogin::class) === []) {
-            return;
-        }
-
-        if (!$presenter->getUser()->isLoggedIn()) {
+        if ($verdict === AccessVerdict::LoginRequired) {
             $this->flash($presenter, 'web-user-login.loginRequired');
             // LoginPresenter returns here by restoreRequest()
             $presenter->redirect(self::LOGIN, ['backlink' => $presenter->storeRequest()]);
         }
 
-        foreach ($permissions as $permission) {
-            if (!$presenter->getUser()->isAllowed($permission->newInstance()->resource->value)) {
-                $presenter->error('Forbidden', IResponse::S403_Forbidden);
-            }
+        if ($verdict === AccessVerdict::Forbidden) {
+            $presenter->error('Forbidden', IResponse::S403_Forbidden);
         }
     }
 

@@ -8,6 +8,7 @@ use App\Core\AutoLoginTokenService;
 use App\Core\IdentityFactory;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\AutoLoginRule;
 use App\Service\BrowserNameService;
 use App\Service\LoginLogService;
 use ArrayObject;
@@ -240,6 +241,7 @@ class AutoLoginServiceCookiesCest
             $response,
             $I->grabService(Session::class),
             $I->grabService(LoginLogService::class),
+            $I->grabService(AutoLoginRule::class),
         );
     }
 

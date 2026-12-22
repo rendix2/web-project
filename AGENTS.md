@@ -68,9 +68,10 @@ has no Doctrine proxy classes: lazy entities are native lazy objects of PHP (`la
 `docker compose exec` is root. The Makefile runs PHP / composer / npm with `umask 000`; run commands through `make` where there is
 a target, a direct command that writes there as `sh -c 'umask 000; php ...'` (otherwise Apache answers 500 "Permission denied").
 
-### Careful with the Makefile
-`make` / `make dirs-build` / `make php` start with `create-dirs`, which runs
-`rm temp -r -f; rm vendor -r -f; rm node_modules -r -f`. Do not run these mid-session unless a full reinstall is intended.
+### Directories and the Makefile
+No target deletes what you installed: `make dirs-build` (and `make` / `make all`) only creates the missing directories and opens them (`chmod`).
+A clean install is `make reinstall` (= `clean` + install: deletes `temp`, `vendor`, `node_modules`), and only that one does it, on purpose
+(`tests/Unit/MakefileDeletesDependenciesOnlyOnReinstallCest`; same in family-tree).
 
 ## Architecture & Conventions
 

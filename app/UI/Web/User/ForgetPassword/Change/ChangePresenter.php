@@ -2,15 +2,14 @@
 
 namespace App\UI\Web\User\ForgetPassword\Change;
 
-use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
-use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
 use App\Model\Enum\LinkState;
 use App\Model\Facade\PasswordResetFacade;
 use Doctrine\DBAL\Exception as DbalException;
+use Nette\Application\Attributes\Requires;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
@@ -21,7 +20,6 @@ use Tracy\ILogger;
 class ChangePresenter extends Presenter
 {
     public function __construct(
-        private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
         private readonly PasswordFormControlFactory $passwordFactory,
         private readonly PasswordResetFacade        $passwordResetFacade,
@@ -44,6 +42,7 @@ class ChangePresenter extends Presenter
         }
     }
 
+    #[Requires(actions: 'default')]
     public function createComponentChangePasswordForm() : IconBootstrapForm
     {
         $form = new IconBootstrapForm();
@@ -77,7 +76,7 @@ class ChangePresenter extends Presenter
     {
         $values = $form->getUntrustedValues(ChangePasswordValues::class);
 
-        if ($this->passwordResetFacade->wasUsedBefore($this->userOfTheLink(), $values->password)) {
+        if ($this->passwordResetFacade->wasUsedBefore($this->linkUser(), $this->linkSecret(), $values->password)) {
             $form->addError('admin-user-edit.form.password.alreadyUsed');
             $this->redrawControl('editFormWrapper');
             $this->redrawControl('editForm');
@@ -88,10 +87,18 @@ class ChangePresenter extends Presenter
     public function changePasswordFormSuccess(Form $form) : void
     {
         $values = $form->getValues(ChangePasswordValues::class);
-        $userEntity = $this->userOfTheLink();
 
         try {
-            $this->passwordResetFacade->reset($userEntity, $values->password);
+            // the link is checked again HERE: a signal sent to another action of this presenter never runs actionDefault()
+            $state = $this->passwordResetFacade->reset($this->linkUser(), $this->linkSecret(), $values->password);
+
+            if ($state === LinkState::Expired) {
+                $this->error('Tento odkaz pro obnovu hesla je expirovaný.', IResponse::S403_Forbidden);
+            }
+
+            if ($state !== LinkState::Valid) {
+                $this->error('Tento odkaz pro obnovu hesla je neplatný.', IResponse::S404_NotFound);
+            }
 
             $flash = new stdClass();
             $flash->place = 'general';
@@ -112,14 +119,17 @@ class ChangePresenter extends Presenter
         }
     }
 
-    private function userOfTheLink() : UserEntity
+    private function linkUser() : string
     {
-        $userEntity = $this->em->getRepository(UserEntity::class)->findOneBy(['id' => $this->getParameter('userId')]);
+        $userId = $this->getParameter('userId');
 
-        if ($userEntity === null) {
-            $this->error('user not found');
-        }
+        return is_string($userId) ? $userId : '';
+    }
 
-        return $userEntity;
+    private function linkSecret() : string
+    {
+        $forgetKey = $this->getParameter('forgetKey');
+
+        return is_string($forgetKey) ? $forgetKey : '';
     }
 }

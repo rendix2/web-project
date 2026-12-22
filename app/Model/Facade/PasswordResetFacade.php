@@ -48,20 +48,7 @@ class PasswordResetFacade
      */
     public function inspect(string $userId, #[\SensitiveParameter] string $forgetKey) : LinkState
     {
-        $id = $this->recordIds->parse($userId);
-        $request = null;
-
-        if ($id !== null) {
-            $request = $this->em
-                ->getRepository(UserPasswordRequestEntity::class)
-                ->findOneBy(
-                    [
-                        'forgetKeyHash' => $this->linkTokens->hash($forgetKey),
-                        'user' => $id,
-                    ],
-                );
-        }
-
+        $request = $this->findRequest($userId, $forgetKey);
         $expired = $request !== null && $this->expiry->isExpired($request->validUntil, $this->clock->now());
         $state = $this->linkStates->stateOf($request !== null, $expired);
 
@@ -73,18 +60,36 @@ class PasswordResetFacade
         return $state;
     }
 
-    public function wasUsedBefore(UserEntity $user, string $plain) : bool
+    /**
+     * Whether the user of a VALID link has used the password before; false for a link that is not valid (nothing is said about
+     * an account that has no waiting request).
+     */
+    public function wasUsedBefore(string $userId, #[\SensitiveParameter] string $forgetKey, #[\SensitiveParameter] string $plain) : bool
     {
-        return $this->passwords->wasUsedBefore($user, $plain);
+        $request = $this->validRequest($userId, $forgetKey);
+
+        return $request !== null && $this->passwords->wasUsedBefore($request->user, $plain);
     }
 
     /**
-     * The new password; the waiting links, every "stay logged in" token and the failed logins of the user are gone.
+     * The new password of the user of a VALID link: the secret and the expiry are checked HERE, in the action that changes the
+     * password, not only when the page is shown (a signal sent to another action of the presenter skips `actionDefault()`).
+     * The waiting links, every "stay logged in" token and the failed logins of the user are gone.
      *
+     * @return LinkState Valid when the password was changed, otherwise what the link is worth and nothing was changed
      * @throws DbalException
      */
-    public function reset(UserEntity $user, string $plain) : void
+    public function reset(string $userId, #[\SensitiveParameter] string $forgetKey, #[\SensitiveParameter] string $plain) : LinkState
     {
+        $state = $this->inspect($userId, $forgetKey);
+        $request = $this->validRequest($userId, $forgetKey);
+
+        if ($state !== LinkState::Valid || $request === null) {
+            return $state === LinkState::Valid ? LinkState::Unknown : $state;
+        }
+
+        $user = $request->user;
+
         $this->em
             ->wrapInTransaction(
                 function () use ($user, $plain) : void {
@@ -97,6 +102,37 @@ class PasswordResetFacade
             );
 
         $this->changedMail->send($user);
+
+        return LinkState::Valid;
+    }
+
+    private function findRequest(string $userId, #[\SensitiveParameter] string $forgetKey) : ?UserPasswordRequestEntity
+    {
+        $id = $this->recordIds->parse($userId);
+
+        if ($id === null || $forgetKey === '') {
+            return null;
+        }
+
+        return $this->em
+            ->getRepository(UserPasswordRequestEntity::class)
+            ->findOneBy(
+                [
+                    'forgetKeyHash' => $this->linkTokens->hash($forgetKey),
+                    'user' => $id,
+                ],
+            );
+    }
+
+    private function validRequest(string $userId, #[\SensitiveParameter] string $forgetKey) : ?UserPasswordRequestEntity
+    {
+        $request = $this->findRequest($userId, $forgetKey);
+
+        if ($request === null || $this->expiry->isExpired($request->validUntil, $this->clock->now())) {
+            return null;
+        }
+
+        return $request;
     }
 
     private function forgetRequests(UserEntity $user) : void

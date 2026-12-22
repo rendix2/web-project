@@ -82,7 +82,8 @@ class AccountHardeningCest
         $I->grabService(PasswordChangeFacade::class)->change($user, 'Changed-Password-123');
         $I->assertSame(1, $mails());
 
-        $I->grabService(PasswordResetFacade::class)->reset($user, 'Reset-Password-12345');
+        $I->createPasswordRequest($user, 'reset-secret');
+        $I->grabService(PasswordResetFacade::class)->reset((string) $user->id, 'reset-secret', 'Reset-Password-12345');
         $I->assertSame(2, $mails());
 
         $I->loginAsAdmin();

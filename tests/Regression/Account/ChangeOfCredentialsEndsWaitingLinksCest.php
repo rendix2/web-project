@@ -5,6 +5,7 @@ namespace Tests\Regression\Account;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Enum\LinkState;
 use App\Model\Facade\AdminUserEmailFacade;
 use App\Model\Facade\AdminUserPasswordFacade;
 use App\Model\Facade\AdminUserUpdateFacade;
@@ -39,11 +40,11 @@ class ChangeOfCredentialsEndsWaitingLinksCest
         assert(is_string($change));
 
         $user = $I->createUser('inpending');
-        $this->waitingLinks($I, $user);
+        $token = $this->waitingLinks($I, $user);
 
         match ($change) {
             'password change' => $I->grabService(PasswordChangeFacade::class)->change($user, 'Another-Passw0rd-1'),
-            'password reset' => $I->grabService(PasswordResetFacade::class)->reset($user, 'Another-Passw0rd-1'),
+            'password reset' => $this->resetPassword($I, $user, $token),
             'admin sets password' => $this->adminSaves($I, $user, 'Another-Passw0rd-1', $user->email, true),
             'admin sets email' => $this->adminSaves($I, $user, '', 'admin-' . $user->email, true),
             'admin deactivates' => $this->adminSaves($I, $user, '', $user->email, false),
@@ -93,6 +94,12 @@ class ChangeOfCredentialsEndsWaitingLinksCest
     /**
      * A pending e-mail change and a forgotten password link; returns the token of the e-mail change.
      */
+    private function resetPassword(RegressionTester $I, UserEntity $user, string $token) : void
+    {
+        $state = $I->grabService(PasswordResetFacade::class)->reset((string) $user->id, 'forget' . $token, 'Another-Passw0rd-1');
+        $I->assertSame(LinkState::Valid, $state);
+    }
+
     private function waitingLinks(RegressionTester $I, UserEntity $user) : string
     {
         $token = Random::generate(64, '0-9a-f');

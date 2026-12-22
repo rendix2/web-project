@@ -5,6 +5,7 @@ namespace Tests\Support\Helper;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Entity\UserPasswordRequestEntity;
 use Codeception\Module;
 use Contributte\Codeception\Module\NetteApplicationModule;
 use Contributte\Codeception\Module\NetteDIModule;
@@ -162,6 +163,20 @@ class AppSteps extends Module
         $em->clear();
 
         return $em->find($class, $id);
+    }
+
+    /**
+     * A waiting reset link of the forgotten password: the secret is `$secret`, the database holds only its SHA-256 hash.
+     */
+    public function createPasswordRequest(UserEntity $user, string $secret) : UserPasswordRequestEntity
+    {
+        $request = new UserPasswordRequestEntity(new DateTimeImmutable());
+        $request->user = $user;
+        $request->forgetKeyHash = hash('sha256', $secret);
+        $this->em()->persist($request);
+        $this->em()->flush();
+
+        return $request;
     }
 
     public function em() : EntityManagerDecorator

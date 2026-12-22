@@ -84,7 +84,8 @@ class PasswordFacadesCest
 
         $I->em()->flush();
 
-        $I->grabService(PasswordResetFacade::class)->reset($user, self::NEW_PASSWORD);
+        $I->createPasswordRequest($user, 'reset-secret');
+        $I->grabService(PasswordResetFacade::class)->reset((string) $user->id, 'reset-secret', self::NEW_PASSWORD);
 
         $I->em()->clear();
         $repository = $I->em()->getRepository(UserLoginAttemptEntity::class);
@@ -110,13 +111,41 @@ class PasswordFacadesCest
         $I->em()->persist($request);
         $I->em()->flush();
 
-        $facade->reset($user, self::NEW_PASSWORD);
+        $I->assertSame(LinkState::Valid, $facade->reset((string) $user->id, 'key-' . $user->id, self::NEW_PASSWORD));
 
         $saved = $I->reload($user::class, $user->id);
         $I->assertNotNull($saved);
         $I->assertTrue($I->grabService(Passwords::class)->verify(self::NEW_PASSWORD, $saved->password));
         $I->assertSame(0, $I->em()->getRepository(UserPasswordRequestEntity::class)->count(['user' => $saved->id]));
         $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $saved->id]));
-        $I->assertTrue($facade->wasUsedBefore($saved, self::NEW_PASSWORD));
+        $I->assertTrue($I->grabService(UserPasswordService::class)->wasUsedBefore($saved, self::NEW_PASSWORD));
+    }
+
+    /**
+     * The secret and the expiry are checked by the facade that changes the password, not only by the page: a request that has
+     * a wrong secret, an expired one or the secret of ANOTHER user changes nothing.
+     */
+    public function aResetWithoutValidLinkChangesNothing(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('pwresetguard');
+        $other = $I->createUser('pwresetguardother');
+        $I->createPasswordRequest($other, 'other-secret');
+        $expired = $I->createPasswordRequest($user, 'expired-secret');
+        $expired->validUntil = new DateTimeImmutable('-1 minute');
+        $I->em()->flush();
+        $facade = $I->grabService(PasswordResetFacade::class);
+        $hash = $user->password;
+
+        $I->assertSame(LinkState::Unknown, $facade->reset((string) $user->id, 'wrong-secret', self::NEW_PASSWORD));
+        $I->assertSame(LinkState::Unknown, $facade->reset((string) $user->id, '', self::NEW_PASSWORD));
+        $I->assertSame(LinkState::Unknown, $facade->reset((string) $user->id, 'other-secret', self::NEW_PASSWORD));
+        $I->assertSame(LinkState::Unknown, $facade->reset('not-a-number', 'other-secret', self::NEW_PASSWORD));
+        $I->assertFalse($facade->wasUsedBefore((string) $user->id, 'wrong-secret', IntegrationTester::PASSWORD));
+        $I->assertSame(LinkState::Expired, $facade->reset((string) $user->id, 'expired-secret', self::NEW_PASSWORD));
+
+        $saved = $I->reload($user::class, $user->id);
+        $I->assertNotNull($saved);
+        $I->assertSame($hash, $saved->password, 'A reset without a valid link changed the password.');
+        $I->assertSame(1, $I->em()->getRepository(UserPasswordRequestEntity::class)->count(['user' => $other->id]), 'The link of another user was used.');
     }
 }

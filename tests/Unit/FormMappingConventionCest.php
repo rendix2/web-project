@@ -27,11 +27,11 @@ class FormMappingConventionCest
         $I->assertSame([], $missing, 'A mapper needs tests/Unit/Forms/Mapper/<Name>Cest.php: ' . implode(', ', $missing));
     }
 
-    public function adminPresentersMapThroughTheMappers(UnitTester $I) : void
+    public function presentersMapThroughTheMappers(UnitTester $I) : void
     {
         $violations = [];
 
-        $files = glob(__DIR__ . '/../../app/UI/Admin/{User,Role}/{Edit,Create}/*Presenter.php', GLOB_BRACE);
+        $files = glob(__DIR__ . '/../../app/UI/{Admin,Web}/{*,*/*}/*Presenter.php', GLOB_BRACE);
 
         foreach ($files as $file) {
             $source = (string) file_get_contents($file);

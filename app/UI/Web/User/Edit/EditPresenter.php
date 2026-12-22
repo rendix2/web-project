@@ -6,6 +6,7 @@ use App\Core\Attribute\RequiresLogin;
 use App\Core\SignedInUser;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
+use App\Forms\Mapper\UserProfileFormMapper;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
@@ -31,6 +32,7 @@ class EditPresenter extends Presenter
         private readonly Translator             $translator,
         private readonly ILogger                $logger,
         private readonly UserProfileUpdateFacade $profiles,
+        private readonly UserProfileFormMapper $mapper,
     )
     {
         parent::__construct();
@@ -50,12 +52,7 @@ class EditPresenter extends Presenter
             $this->error('user not found');
         }
 
-        $this['editForm']->setDefaults(
-            [
-                'name' => $userEntity->name,
-                'surname' => $userEntity->surname,
-            ]
-        );
+        $this->mapper->fill($this['editForm'], $userEntity);
     }
 
     public function editFormSuccess(Form $form) : void

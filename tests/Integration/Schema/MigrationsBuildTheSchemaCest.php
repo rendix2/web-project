@@ -78,6 +78,9 @@ class MigrationsBuildTheSchemaCest
             $versions[] = (string) $migration->getVersion();
         }
 
+        // the order of the library is not guaranteed (found by bb): the versions are timestamps, they go in time order
+        sort($versions);
+
         $I->assertGreaterThan(20, count($versions), 'The migrations were not found.');
 
         $problems = [];

@@ -55,7 +55,7 @@ class FormIconsCest
 
     public function userAccountForms(FunctionalTester $I) : void
     {
-        $this->login($I);
+        $I->loginAs(FunctionalTester::ROLE_ADMIN);
 
         $I->amOnPage('/web.user.edit/');
         $this->seeIcon($I, 'name', 'fa-id-card', 'input');
@@ -76,7 +76,7 @@ class FormIconsCest
 
     public function adminUserForms(FunctionalTester $I) : void
     {
-        $this->login($I);
+        $I->loginAs(FunctionalTester::ROLE_ADMIN);
 
         $I->amOnPage('/admin.user.create/');
         $this->seeIcon($I, 'name', 'fa-id-card', 'input');
@@ -100,7 +100,7 @@ class FormIconsCest
 
     public function adminRoleForms(FunctionalTester $I) : void
     {
-        $this->login($I);
+        $I->loginAs(FunctionalTester::ROLE_ADMIN);
 
         $I->amOnPage('/admin.role.create/');
         $this->seeIcon($I, 'name', 'fa-user-tag', 'input');
@@ -114,19 +114,6 @@ class FormIconsCest
         $I->amOnPage('/admin.role.edit/default/' . $role->id);
         $this->seeIcon($I, 'name', 'fa-user-tag', 'input');
         $this->seeSubmitIcon($I, 'send', 'fa-save');
-    }
-
-    private function login(FunctionalTester $I) : void
-    {
-        $I->amOnPage('/web.user.login/');
-        $I->submitForm(
-            '#frm-loginForm',
-            [
-                'username' => 'TestUsername',
-                'password' => 'secret',
-            ],
-        );
-        $I->seeResponseCodeIs(200);
     }
 
     private function seeSubmitIcon(FunctionalTester $I, string $name, string $icon) : void

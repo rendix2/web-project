@@ -3,6 +3,7 @@
 namespace Tests\Integration;
 
 use Codeception\Attribute\Group;
+use Nette\Utils\Random;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -42,7 +43,7 @@ class ResetLinkFromTheMailCest
         $I->seeResponseCodeIs(200);
         $I->seeElement('#frm-changePasswordForm');
 
-        $new = 'Reset-' . bin2hex(random_bytes(8)) . '-Zz9!';
+        $new = 'Reset-' . Random::generate(16, '0-9a-f') . '-Zz9!';
         $I->submitForm(
             '#frm-changePasswordForm',
             [

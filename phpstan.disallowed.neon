@@ -9,6 +9,15 @@ includes:
 
 parameters:
     disallowedFunctionCalls:
+        # a random token or text: Nette\Utils\Random::generate($length, '0-9a-f') (a CSPRNG; the same entropy as bin2hex(random_bytes()))
+        -
+            function:
+                - 'random_bytes()'
+                - 'rand()'
+                - 'mt_rand()'
+                - 'lcg_value()'
+                - 'uniqid()'
+            message: 'use Nette\Utils\Random::generate($length, $charlist) (a token is Random::generate(64, ''0-9a-f'')); a number is random_int()'
         -
             function:
                 - 'apache_setenv()'

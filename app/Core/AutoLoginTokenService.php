@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\LinkState;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\LinkStateRule;
+use Nette\Utils\Random;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -110,6 +111,6 @@ class AutoLoginTokenService
 
     private function generate() : string
     {
-        return bin2hex(random_bytes(32));
+        return Random::generate(64, '0-9a-f');
     }
 }

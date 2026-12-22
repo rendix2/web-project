@@ -15,6 +15,7 @@ use App\UI\Admin\User\Edit\EditUserValues;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
 use DateTimeImmutable;
+use Nette\Utils\Random;
 use Tests\Support\RegressionTester;
 
 /**
@@ -94,7 +95,7 @@ class ChangeOfCredentialsEndsWaitingLinksCest
      */
     private function waitingLinks(RegressionTester $I, UserEntity $user) : string
     {
-        $token = bin2hex(random_bytes(32));
+        $token = Random::generate(64, '0-9a-f');
 
         $change = new UserEmailChangeRequestEntity(new DateTimeImmutable());
         $change->user = $user;

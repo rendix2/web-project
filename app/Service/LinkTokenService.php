@@ -2,6 +2,8 @@
 
 namespace App\Service;
 
+use Nette\Utils\Random;
+
 /**
  * The secret of a link sent by e-mail (activation, password reset, e-mail change): the mail holds the token, the database only
  * its SHA-256 hash - whoever reads the table cannot use what he finds there.
@@ -12,7 +14,7 @@ class LinkTokenService
 {
     public function generate() : string
     {
-        return bin2hex(random_bytes(32));
+        return Random::generate(64, '0-9a-f');
     }
 
     public function hash(string $token) : string

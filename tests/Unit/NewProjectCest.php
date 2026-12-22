@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use FilesystemIterator;
+use Nette\Utils\Random;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
@@ -23,7 +24,7 @@ class NewProjectCest
 
     public function theNewProjectCommitsItsLockFiles(UnitTester $I) : void
     {
-        $directory = sys_get_temp_dir() . '/new-project-' . bin2hex(random_bytes(6));
+        $directory = sys_get_temp_dir() . '/new-project-' . Random::generate(12, '0-9a-f');
         mkdir($directory);
         file_put_contents($directory . '/.gitignore', $this->read('.gitignore'));
 

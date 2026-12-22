@@ -25,12 +25,18 @@ final class Version20261207100300 extends AbstractMigration
             ->setComment('Type');
     }
 
+    public function preDown(Schema $schema) : void
+    {
+        // data: the bodies of the log were never kept after up(), so a NOT NULL body cannot be filled for the old rows; the log of
+        // sent mails goes (the original column had no default, adding it NOT NULL to a table with rows fails)
+        $this->addSql('DELETE FROM mail');
+    }
+
     public function down(Schema $schema) : void
     {
         $table = $schema->getTable('public.mail');
         $table->dropColumn('type');
         $table->addColumn('body', Types::TEXT)
-            ->setDefault('')
             ->setComment('Body');
     }
 }

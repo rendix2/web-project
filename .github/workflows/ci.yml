@@ -119,7 +119,7 @@ jobs:
         run: docker compose exec -T web-project-web npm audit --omit=dev
 
       - name: ESLint
-        run: docker compose exec -T web-project-web npx eslint
+        run: docker compose exec -T web-project-web npm exec eslint
 
       - name: Stylelint
         run: docker compose exec -T web-project-web npm run lint:css

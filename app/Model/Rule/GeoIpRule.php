@@ -3,6 +3,7 @@
 namespace App\Model\Rule;
 
 use DateTimeImmutable;
+use Nette\Http\IPAddress;
 
 /**
  * What the lookup of the country and the city of an IP address decides without a network or a database: which address is never sent out,
@@ -18,11 +19,11 @@ class GeoIpRule
 
     /**
      * Loopback, private (10/8, 172.16/12, 192.168/16, fc00::/7) and reserved ranges, and anything that is not an IP address: it is never sent
-     * to a third party. One `filter_var` says it all: with the flags it is `false` for a text that is not an address as well.
+     * to a third party. `IPAddress::isPublic()` says it all: only a publicly routable address is sent, a text that is not an address is not.
      */
     public function isLocal(string $ip) : bool
     {
-        return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+        return IPAddress::tryFrom($ip)?->isPublic() !== true;
     }
 
     /**

@@ -19,6 +19,7 @@ use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
+use Nette\Utils\Strings;
 use stdClass;
 use Throwable;
 use Tracy\Debugger;
@@ -113,7 +114,7 @@ class ChangeEmailPresenter extends Presenter
             $this->error('user not found');
         }
 
-        if (mb_strtolower($values->email) === mb_strtolower($userEntity->email)) {
+        if (Strings::lower($values->email) === Strings::lower($userEntity->email)) {
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = FlashType::Info;

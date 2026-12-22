@@ -60,6 +60,8 @@ class FullNameRuleCest
             'a run of spaces is one separator' => ['Jan    Novák', 'Jan', 'Novák'],
             'a tab or a no-break space separates too' => ["Jan\tNovák", 'Jan', 'Novák'],
             'a no-break space' => ["Jan\u{00A0}Novák", 'Jan', 'Novák'],
+            'letters s and backslashes at the edges stay (Strings::trim() takes its argument as letters)' => ['sJan Lukás\\', 'sJan', 'Lukás\\'],
+            'a single s at both edges' => ['s s', 's', 's'],
             'white space around is dropped' => ['  Jan Novák  ', 'Jan', 'Novák'],
             'no-break spaces around are dropped' => ["\u{00A0}Jan Novák\u{00A0}", 'Jan', 'Novák'],
             'an em space around and between' => ["\u{2003}Jan\u{2003}Novák\u{2003}", 'Jan', 'Novák'],

@@ -9,6 +9,7 @@ use Nette\Application\Response;
 use Nette\Application\Responses\CallbackResponse;
 use Nette\Http\IRequest;
 use Nette\Http\IResponse;
+use Nette\Utils\Strings;
 use Tracy\ILogger;
 
 /**
@@ -34,7 +35,7 @@ final readonly class Error5xxPresenter implements IPresenter
             function (IRequest $httpRequest, IResponse $httpResponse) : void {
                 $contentType = (string) $httpResponse->getHeader('Content-Type');
 
-                if (preg_match('#^text/html(?:;|$)#', $contentType) === 1) {
+                if (Strings::match($contentType, '#^text/html(?:;|$)#') !== null) {
                     require __DIR__ . '/500.phtml';
                 }
             },

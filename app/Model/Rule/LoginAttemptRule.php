@@ -3,6 +3,7 @@
 namespace App\Model\Rule;
 
 use DateTimeImmutable;
+use Nette\Utils\Strings;
 
 /**
  * The limit of the failed sign ins (per IP address and per user name): 5 attempts within 900 seconds, the user name counted under one key
@@ -39,6 +40,6 @@ class LoginAttemptRule
      */
     public function usernameKey(string $username) : string
     {
-        return mb_substr(mb_strtolower($username), 0, self::KEY_LENGTH);
+        return Strings::substring(Strings::lower($username), 0, self::KEY_LENGTH);
     }
 }

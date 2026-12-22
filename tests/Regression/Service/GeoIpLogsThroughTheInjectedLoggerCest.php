@@ -51,7 +51,7 @@ class GeoIpLogsThroughTheInjectedLoggerCest
         );
         $service = new GeoIpService($factory, $I->grabService(EntityManagerDecorator::class), $logger, new SystemClock(), new GeoIpRule());
 
-        $answer = $service->getInfo('198.51.100.88');
+        $answer = $service->getInfo('8.8.4.4');
 
         $I->assertSame(
             [

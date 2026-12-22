@@ -3,6 +3,7 @@
 namespace App\Model\Rule;
 
 use DateTimeImmutable;
+use Nette\Utils\Strings;
 
 /**
  * The limit of the requests for a new password (per IP address and per e-mail): 5 requests within 900 seconds. A limit of its own, not the
@@ -30,6 +31,6 @@ class PasswordRequestAttemptRule
 
     public function emailKey(string $email) : string
     {
-        return mb_strtolower($email);
+        return Strings::lower($email);
     }
 }

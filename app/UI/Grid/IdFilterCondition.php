@@ -3,6 +3,7 @@
 namespace App\UI\Grid;
 
 use Doctrine\ORM\QueryBuilder;
+use Nette\Utils\Strings;
 
 /**
  * The condition of an ID column filter: `->setFilterText()->setCondition(new IdFilterCondition('_user.id'))`. The filter is a
@@ -24,7 +25,7 @@ final readonly class IdFilterCondition
     {
         $value = is_scalar($value) ? trim((string) $value) : '';
 
-        if (preg_match(self::PATTERN, $value) !== 1) {
+        if (Strings::match($value, self::PATTERN) === null) {
             $queryBuilder->andWhere('1 = 0');
 
             return;

@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use Contributte\FormsBootstrap\Inputs\TextInput;
 use Nette\Forms\Control;
 use Nette\Localization\Translator;
+use Nette\Utils\Strings;
 
 class UsernameFormControl extends TextInput
 {
@@ -66,7 +67,7 @@ class UsernameFormControl extends TextInput
             ->select('COUNT(u.id)')
 
             ->where('LOWER(u.username) = :username')
-            ->setParameter('username', mb_strtolower($username));
+            ->setParameter('username', Strings::lower($username));
 
         if ($this->excludeUserId !== null) {
             $qb

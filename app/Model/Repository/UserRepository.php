@@ -4,6 +4,7 @@ namespace App\Model\Repository;
 
 use App\Model\Entity\UserEntity;
 use Doctrine\ORM\EntityRepository;
+use Nette\Utils\Strings;
 
 /**
  * class UserRepository
@@ -42,7 +43,7 @@ class UserRepository extends EntityRepository
         $user = $this
             ->createQueryBuilder('u')
             ->where('LOWER(u.email) = :email')
-            ->setParameter('email', mb_strtolower(trim($email)))
+            ->setParameter('email', Strings::lower(trim($email)))
             ->getQuery()
             ->getOneOrNullResult();
 
@@ -58,7 +59,7 @@ class UserRepository extends EntityRepository
         $user = $this
             ->createQueryBuilder('u')
             ->where('LOWER(u.username) = :username')
-            ->setParameter('username', mb_strtolower($username))
+            ->setParameter('username', Strings::lower($username))
             ->getQuery()
             ->getOneOrNullResult();
 

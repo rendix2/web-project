@@ -31,7 +31,7 @@ use Tracy\ILogger;
  */
 class GeoIpServiceLookupCest
 {
-    private const string IP = '198.51.100.77';
+    private const string IP = '8.8.8.8';
 
     public function aPublicAddressIsAskedOverHttpsWithTheShortListOfFieldsAndStored(MutationTester $I) : void
     {

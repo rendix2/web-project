@@ -11,6 +11,8 @@ use Contributte\FormsBootstrap\Inputs\TextInput;
 use Nette\Application\UI\Form;
 use Nette\Forms\Control;
 use Nette\Localization\Translator;
+use Nette\Utils\Strings;
+use Nette\Utils\Validators;
 
 /**
  * class EmailFormControl
@@ -41,14 +43,14 @@ class EmailFormControl extends TextInput
             ->setRequired('admin-user-edit.form.email.required')
             ->addRule(Form::Email, 'admin-user-edit.form.email.invalidFormat')
             ->setMaxLength(512)
-            ->addFilter(static fn (mixed $value) : mixed => is_string($value) ? mb_strtolower(trim($value)) : $value)
+            ->addFilter(static fn (mixed $value) : mixed => is_string($value) ? Strings::lower(trim($value)) : $value)
 
             ->addRule(
                 function (Control $control) : bool {
                     $value = $control->getValue();
                     $email = is_string($value) ? $value : '';
 
-                    if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                    if (!Validators::isEmail($email)) {
                         return true;
                     }
 
@@ -88,7 +90,7 @@ class EmailFormControl extends TextInput
             ->select('COUNT(u.id)')
 
             ->where('LOWER(u.email) = :email')
-            ->setParameter('email', mb_strtolower($email));
+            ->setParameter('email', Strings::lower($email));
 
         if ($this->excludeUserId !== null) {
             $qbUser->andWhere('u.id != :excludeUserId')
@@ -108,7 +110,7 @@ class EmailFormControl extends TextInput
             ->select('COUNT(ue.id)')
 
             ->where('LOWER(ue.email) = :email')
-            ->setParameter('email', mb_strtolower($email));
+            ->setParameter('email', Strings::lower($email));
 
         if ($this->excludeUserId !== null) {
             $qbHistory

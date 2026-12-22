@@ -3,6 +3,7 @@
 namespace App\Model\Rule;
 
 use App\Model\Enum\EmailChangeVerdict;
+use Nette\Utils\Strings;
 
 /**
  * The decisions about changing the e-mail of an account that need no database: the one writing of an address, whether an address is the
@@ -18,7 +19,7 @@ class EmailChangeRule
      */
     public function normalize(string $email) : string
     {
-        return mb_strtolower(trim($email));
+        return Strings::lower(trim($email));
     }
 
     /**
@@ -27,7 +28,7 @@ class EmailChangeRule
      */
     public function isSameAddress(string $first, string $second) : bool
     {
-        return mb_strtolower($first) === mb_strtolower($second);
+        return Strings::lower($first) === Strings::lower($second);
     }
 
     /**
@@ -36,7 +37,7 @@ class EmailChangeRule
      */
     public function tokenHasTheRightShape(string $token) : bool
     {
-        return preg_match(self::TOKEN_PATTERN, $token) === 1;
+        return Strings::match($token, self::TOKEN_PATTERN) !== null;
     }
 
     /**

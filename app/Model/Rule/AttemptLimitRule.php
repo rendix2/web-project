@@ -4,6 +4,7 @@ namespace App\Model\Rule;
 
 use App\Model\Enum\FormAttemptType;
 use DateTimeImmutable;
+use Nette\Utils\Strings;
 
 /**
  * The limit of the attempts of a public form: how far back the counting goes, when the count blocks, and the one writing of an e-mail the
@@ -29,6 +30,6 @@ class AttemptLimitRule
 
     public function emailKey(string $email) : string
     {
-        return mb_strtolower(trim($email));
+        return Strings::lower(trim($email));
     }
 }

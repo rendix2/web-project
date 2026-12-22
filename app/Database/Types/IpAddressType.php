@@ -5,6 +5,7 @@ namespace App\Database\Types;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\Type;
 use InvalidArgumentException;
+use Nette\Http\IPAddress;
 use UnexpectedValueException;
 
 final class IpAddressType extends Type
@@ -27,7 +28,7 @@ final class IpAddressType extends Type
             return null;
         }
 
-        if (!is_string($value) || filter_var($value, FILTER_VALIDATE_IP) === false) {
+        if (!is_string($value) || !IPAddress::isValid($value)) {
             throw new UnexpectedValueException('Invalid IP address returned from database.');
         }
 
@@ -40,7 +41,7 @@ final class IpAddressType extends Type
             return null;
         }
 
-        if (!is_string($value) || filter_var($value, FILTER_VALIDATE_IP) === false) {
+        if (!is_string($value) || !IPAddress::isValid($value)) {
             throw new InvalidArgumentException('Invalid IP Address.');
         }
 

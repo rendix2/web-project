@@ -9,6 +9,25 @@ includes:
 
 parameters:
     disallowedFunctionCalls:
+        # Nette first (AGENTS.md): the functions Nette\Utils wraps. Strings::lower() / substring() / upper() are UTF-8, Strings::match() /
+        # matchAll() / replace() / split() throw RegexpException where preg_* returns null or false in silence, Json throws too.
+        # The PHPStan rules of app/PHPStan parse source code, they keep preg_*; so do the tests.
+        -
+            function:
+                - 'mb_strtolower()'
+                - 'mb_strtoupper()'
+                - 'mb_substr()'
+                - 'preg_match()'
+                - 'preg_match_all()'
+                - 'preg_replace()'
+                - 'preg_replace_callback()'
+                - 'preg_split()'
+                - 'json_encode()'
+                - 'json_decode()'
+            message: 'use Nette\Utils\Strings (lower(), upper(), substring(), match(), matchAll(), replace(), split()) or Nette\Utils\Json'
+            allowIn:
+                - app/PHPStan/*
+                - tests/*
         # a random token or text: Nette\Utils\Random::generate($length, '0-9a-f') (a CSPRNG; the same entropy as bin2hex(random_bytes()))
         -
             function:

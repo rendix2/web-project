@@ -10,6 +10,7 @@ use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\ORM\QueryBuilder;
+use Nette\Http\IPAddress;
 use Nette\Localization\Translator;
 
 /**
@@ -105,7 +106,7 @@ class LoginHistoryGrid
     {
         $value = is_string($value) ? trim($value) : '';
 
-        if (filter_var($value, FILTER_VALIDATE_IP) === false) {
+        if (!IPAddress::isValid($value)) {
             $queryBuilder->andWhere('1 = 0');
 
             return;

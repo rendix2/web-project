@@ -44,6 +44,7 @@ $configuration = (new Configuration())
     ->ignoreErrorsOnExtensions([
         'ext-curl',
         'ext-fileinfo',
+        'ext-pdo_pgsql',
         'ext-pdo_sqlite',
         'ext-session',
         'ext-simplexml',

@@ -24,6 +24,7 @@ final class Version20260928205512 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('public.user_password_request_attempt');
+        $table->setComment('Attempts to ask for a password reset (rate limit)');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

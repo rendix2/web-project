@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\Table;
 
 #[Entity()]
-#[Table(name: 'user_email')]
+#[Table(name: 'user_email', options: ['comment' => 'E-mail history of users'])]
 #[Index(name: 'K__User_email__Email', columns: ['email'])]
 class UserEmailEntity
 {

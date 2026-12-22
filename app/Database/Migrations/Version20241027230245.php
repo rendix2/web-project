@@ -22,6 +22,7 @@ final class Version20241027230245 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('public.role');
+        $table->setComment('Roles');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

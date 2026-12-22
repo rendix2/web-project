@@ -23,6 +23,7 @@ final class Version20261127150000 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('public.form_attempt');
+        $table->setComment('Attempts of rate limited public forms');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

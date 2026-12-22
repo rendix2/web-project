@@ -23,6 +23,7 @@ final class Version20230621145918 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('public.users');
+        $table->setComment('User accounts');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

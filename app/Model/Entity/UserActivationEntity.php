@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping\Table;
 use Doctrine\ORM\Mapping\UniqueConstraint;
 
 #[Entity()]
-#[Table(name: 'user_activation')]
+#[Table(name: 'user_activation', options: ['comment' => 'Account activations'])]
 #[UniqueConstraint(name: 'UK__User_activation__Activation_key_hash', columns: ['activation_key_hash'])]
 class UserActivationEntity
 {

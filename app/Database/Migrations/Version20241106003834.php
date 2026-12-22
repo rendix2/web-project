@@ -22,6 +22,7 @@ final class Version20241106003834 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('public.user_password_request');
+        $table->setComment('Forgotten password requests');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

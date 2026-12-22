@@ -22,6 +22,7 @@ final class Version20241105005240 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('public.mail');
+        $table->setComment('Log of sent mails (no body)');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\Table;
 
 #[Entity()]
-#[Table(name: 'user_auto_login')]
+#[Table(name: 'user_auto_login', options: ['comment' => 'Stay-logged-in tokens (only hashes)'])]
 class UserAutoLoginEntity
 {
     public const int LIFETIME_DAYS = 30;

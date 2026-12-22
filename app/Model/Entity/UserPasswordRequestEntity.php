@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping\Table;
 use Doctrine\ORM\Mapping\UniqueConstraint;
 
 #[Entity()]
-#[Table(name: 'user_password_request')]
+#[Table(name: 'user_password_request', options: ['comment' => 'Forgotten password requests'])]
 #[UniqueConstraint(name: 'UK__User_password_request__Forget_key_hash', columns: ['forget_key_hash'])]
 class UserPasswordRequestEntity
 {

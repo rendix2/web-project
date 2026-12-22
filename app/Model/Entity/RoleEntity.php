@@ -16,7 +16,7 @@ use Doctrine\ORM\Mapping\ManyToMany;
 use Doctrine\ORM\Mapping\Table;
 
 #[Entity()]
-#[Table(name: 'role')]
+#[Table(name: 'role', options: ['comment' => 'Roles'])]
 class RoleEntity
 {
     #[Id()]

@@ -82,6 +82,7 @@ services:
                 - entity.dateTimeWithoutZone
                 - entity.propertyNotPublic
                 - entity.columnWithoutComment
+                - entity.tableWithoutComment
                 - entity.withoutPrimaryKey
                 - entity.eagerFetch
                 - entity.collectionNotInitialised

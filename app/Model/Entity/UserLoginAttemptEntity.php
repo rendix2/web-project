@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\Table;
 
 #[Entity()]
-#[Table(name: 'user_login_attempt')]
+#[Table(name: 'user_login_attempt', options: ['comment' => 'Failed and counted login attempts'])]
 class UserLoginAttemptEntity
 {
     #[Id()]

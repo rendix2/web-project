@@ -24,7 +24,7 @@ use Ramsey\Uuid\UuidInterface;
  * @package App\Model\Entity
  */
 #[Entity(repositoryClass: UserRepository::class)]
-#[Table(name: 'users')]
+#[Table(name: 'users', options: ['comment' => 'User accounts'])]
 class UserEntity
 {
     #[Id()]

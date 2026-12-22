@@ -18,7 +18,7 @@ use Doctrine\ORM\Mapping\UniqueConstraint;
  * One request per user (a new one replaces the previous). The tokens are stored as their SHA-256 hashes.
  */
 #[Entity()]
-#[Table(name: 'user_email_change_request')]
+#[Table(name: 'user_email_change_request', options: ['comment' => 'Waiting changes of an e-mail address'])]
 #[UniqueConstraint(name: 'UK__User_email_change_request__Cancel_token_hash', columns: ['cancel_token_hash'])]
 class UserEmailChangeRequestEntity
 {

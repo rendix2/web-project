@@ -17,6 +17,7 @@ final class Version20241023000710 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('public.user_password');
+        $table->setComment('Password hashes of users (history)');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

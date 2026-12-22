@@ -23,6 +23,7 @@ final class Version20241103230453 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('public.user_auto_login');
+        $table->setComment('Stay-logged-in tokens (only hashes)');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

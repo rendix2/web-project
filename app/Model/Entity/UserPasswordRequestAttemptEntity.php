@@ -22,7 +22,7 @@ use Doctrine\ORM\Mapping\Table;
  * @package App\Model\Entity
  */
 #[Entity()]
-#[Table(name: 'user_password_request_attempt')]
+#[Table(name: 'user_password_request_attempt', options: ['comment' => 'Attempts to ask for a password reset (rate limit)'])]
 #[Index(name: 'K__User_password_request_attempt__Email_created_at', columns: ['email', 'created_at'])]
 #[Index(name: 'K__User_password_request_attempt__Ip_address_created_at', columns: ['ip_address', 'created_at'])]
 class UserPasswordRequestAttemptEntity

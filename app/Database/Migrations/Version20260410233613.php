@@ -23,6 +23,7 @@ final class Version20260410233613 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('public.geo_ip_cache');
+        $table->setComment('Cached IP geolocation');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

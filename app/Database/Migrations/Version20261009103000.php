@@ -22,6 +22,7 @@ final class Version20261009103000 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('user_email_change_request');
+        $table->setComment('Waiting changes of an e-mail address');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

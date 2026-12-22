@@ -20,6 +20,7 @@ final class Version20261207120000 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('public.user_login');
+        $table->setComment('Every successful sign in');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

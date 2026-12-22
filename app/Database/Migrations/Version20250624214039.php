@@ -23,6 +23,7 @@ final class Version20250624214039 extends AbstractMigration
     public function up(Schema $schema) : void
     {
         $table = $schema->createTable('public.user_login_attempt');
+        $table->setComment('Failed and counted login attempts');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)

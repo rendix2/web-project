@@ -7,11 +7,12 @@ use Contributte\FormsBootstrap\Enums\RendererConfig as Cnf;
 use Contributte\FormsBootstrap\Enums\RendererOptions;
 use Nette\Forms\Controls\BaseControl;
 use Nette\Forms\Controls\Button;
+use Nette\Forms\Controls\UploadControl;
 use Nette\Utils\Html;
 
 /**
  * A control with the `icon` option (`$control->setOption(IconBootstrapRenderer::ICON, 'fas fa-user')`) shows the icon:
- * - an input (text, number, date, password, text area, select) is rendered as a Bootstrap 5 input group, the icon addon in front of it,
+ * - an input (text, number, date, password, text area, select, file) is rendered as a Bootstrap 5 input group, the icon addon in front of it,
  * - a button (submit or plain) is rendered as `<button>` with the icon in front of the caption.
  *
  * The whole row of a control with the `honeypot` option is hidden (a trap for robots, a person never sees it).
@@ -51,6 +52,16 @@ class IconBootstrapRenderer extends BootstrapRenderer
 
         if (!is_string($icon)) {
             return $controlHtml;
+        }
+
+        // forms-bootstrap wraps a file input in a <div> with an extra label (the Bootstrap 4 "custom file"): inside the input group
+        // that div neither stretches nor matches the height of the addon; Bootstrap 5 styles a plain <input type="file" class="form-control">
+        if ($control instanceof UploadControl) {
+            $input = $this->fileInput($control->getControl());
+
+            if ($input !== null) {
+                $controlHtml = (string) $input->addClass('form-control');
+            }
         }
 
         // Bootstrap 5: the addon is a direct child of .input-group (Bootstrap 4 wrapped it in an extra element)
@@ -108,5 +119,29 @@ class IconBootstrapRenderer extends BootstrapRenderer
         }
 
         return (string) $this->configElem(Cnf::INPUT, $element);
+    }
+
+    /**
+     * The <input type="file"> itself, also out of the wrapper <div> of forms-bootstrap.
+     */
+    private function fileInput(mixed $element) : ?Html
+    {
+        if (!$element instanceof Html) {
+            return null;
+        }
+
+        if ($element->getName() === 'input') {
+            return $element;
+        }
+
+        foreach ($element->getChildren() as $child) {
+            $input = $this->fileInput($child);
+
+            if ($input !== null) {
+                return $input;
+            }
+        }
+
+        return null;
     }
 }

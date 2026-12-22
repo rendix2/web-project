@@ -46,6 +46,20 @@ class IconInputGroupCest
         $I->assertMatchesRegularExpression('~input-group-text"><i class="fas fa-lock fa-fw"[^>]*></i></span><input [^>]*type="password"~', $html);
     }
 
+    /**
+     * Regression (2026-11-25, family-tree): forms-bootstrap wraps a file input in a <div> (+ an extra label); inside the input group
+     * that div neither stretched nor matched the height of the addon.
+     */
+    public function fileInputIsPlainInputOfTheGroup(UnitTester $I) : void
+    {
+        $form = new IconBootstrapForm();
+        $form->addMultiUpload('files', 'Files')->setOption(IconBootstrapRenderer::ICON, 'fas fa-file-upload');
+
+        $pattern = '~<div class="input-group"><span class="input-group-text"><i class="fas fa-file-upload fa-fw"[^>]*></i></span>'
+            . '<input type="file" [^>]*class="form-control"></div>~';
+        $I->assertMatchesRegularExpression($pattern, (string) $form);
+    }
+
     public function aControlWithoutTheIconIsNotWrapped(UnitTester $I) : void
     {
         $form = new IconBootstrapForm();

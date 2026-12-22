@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\MailType;
 use App\Model\Facade\AdminUserUpdateFacade;
 use App\UI\Admin\User\Edit\EditUserValues;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
@@ -36,7 +37,7 @@ class ResendActivationCest
         $key = $I->keyFromSentMail($user->email, 'key');
         $I->assertSame(hash('sha256', $key), $activation->activationKeyHash);
 
-        $I->pressLinkButton('/web.user.activation/?userId=' . $user->id . '&key=' . $key, '#frm-activateForm');
+        $I->pressLinkButton('/web.user.activation/?userId=' . $user->id . '&key=' . $key, Locator::find('form', ['id' => 'frm-activateForm']));
         $activated = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($activated);
         $I->assertTrue($activated->isActive);
@@ -114,7 +115,7 @@ class ResendActivationCest
     private function request(IntegrationTester $I, string $email) : void
     {
         $I->amOnPage('/web.user.resend-activation/');
-        $I->submitForm('#frm-resendForm', ['email' => $email]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-resendForm']), ['email' => $email]);
         $I->seeResponseCodeIs(200);
     }
 

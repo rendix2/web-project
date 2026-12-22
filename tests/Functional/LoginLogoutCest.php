@@ -6,6 +6,7 @@ use App\Core\AutoLoginAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
@@ -26,9 +27,9 @@ class LoginLogoutCest
         $userEntity = $this->createActiveUser($I, 'stay');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption('#frm-loginForm-stayLoggedIn');
+        $I->checkOption(Locator::find('*', ['id' => 'frm-loginForm-stayLoggedIn']));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $userEntity->username,
                 'password' => self::PASSWORD,
@@ -61,7 +62,7 @@ class LoginLogoutCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $userEntity->username,
                 'password' => self::PASSWORD,
@@ -82,9 +83,9 @@ class LoginLogoutCest
         $userEntity = $this->createActiveUser($I, 'logout');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption('#frm-loginForm-stayLoggedIn');
+        $I->checkOption(Locator::find('*', ['id' => 'frm-loginForm-stayLoggedIn']));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $userEntity->username,
                 'password' => self::PASSWORD,
@@ -119,9 +120,9 @@ class LoginLogoutCest
         $userEntity = $this->createActiveUser($I, 'logoutget');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption('#frm-loginForm-stayLoggedIn');
+        $I->checkOption(Locator::find('*', ['id' => 'frm-loginForm-stayLoggedIn']));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $userEntity->username,
                 'password' => self::PASSWORD,
@@ -133,19 +134,19 @@ class LoginLogoutCest
         $I->amOnPage('/web.user.logout/');
         $I->seeResponseCodeIs(200);
         $I->seeCurrentUrlEquals('/web.user.logout/');
-        $I->seeElement('#frm-logoutForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-logoutForm']));
         $I->seeCookie(AutoLoginAuthenticator::COOKIE_NAME);
         $I->amOnPage('/web.user.edit/');
         $I->seeCurrentUrlEquals('/web.user.edit/');
 
         // the button of the page itself signs out
         $I->amOnPage('/web.user.logout/');
-        $I->submitForm('#frm-logoutForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-logoutForm']), []);
         $I->seeInCurrentUrl('/web.user.login/');
         $I->dontSeeCookie(AutoLoginAuthenticator::COOKIE_NAME);
         $I->amOnPage('/web.user.edit/');
         $I->seeInCurrentUrl('/web.user.login/');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
     }
 
     public function loggingOutWhileAlreadyLoggedOutRedirectsInsteadOfErroring(FunctionalTester $I) : void

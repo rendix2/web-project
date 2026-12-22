@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
@@ -64,13 +65,13 @@ class UserAccountCest
         // a mail scanner opens every link: that alone activates nothing
         $I->amOnPage('/web.user.activation/?userId=' . $userEntity->id . '&key=' . $key);
         $I->seeResponseCodeIs(200);
-        $I->seeElement('#frm-activateForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-activateForm']));
         $I->dontSee('byl úspěšně aktivován');
         $em->clear();
         $I->assertFalse((bool) $em->getRepository(UserEntity::class)->find($userEntity->id)?->isActive, 'Opening the link activated the account.');
         $I->assertNotNull($em->getRepository(UserActivationEntity::class)->find($activationEntity->id), 'Opening the link used the activation.');
 
-        $I->submitForm('#frm-activateForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), []);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->see('byl úspěšně aktivován');

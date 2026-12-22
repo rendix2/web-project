@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
@@ -25,7 +26,7 @@ class CaseInsensitiveAccountCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => strtolower($user->username),
                 'password' => self::PASSWORD,
@@ -45,7 +46,7 @@ class CaseInsensitiveAccountCest
 
         $I->amOnPage('/web.user.registration/');
         $I->submitForm(
-            '#frm-registrationForm',
+            Locator::find('form', ['id' => 'frm-registrationForm']),
             [
                 'name' => 'Reg',
                 'surname' => 'Test',
@@ -67,7 +68,7 @@ class CaseInsensitiveAccountCest
 
         $I->amOnPage('/web.user.registration/');
         $I->submitForm(
-            '#frm-registrationForm',
+            Locator::find('form', ['id' => 'frm-registrationForm']),
             [
                 'name' => 'Reg',
                 'surname' => 'Test',
@@ -93,7 +94,7 @@ class CaseInsensitiveAccountCest
 
         $I->amOnPage('/web.user.registration/');
         $I->submitForm(
-            '#frm-registrationForm',
+            Locator::find('form', ['id' => 'frm-registrationForm']),
             [
                 'name' => 'Reg',
                 'surname' => 'Test',
@@ -117,7 +118,7 @@ class CaseInsensitiveAccountCest
         $user = $this->createUser($I, 'CaseReset');
 
         $I->amOnPage('/web.user.forget-password.request/');
-        $I->submitForm('#frm-requestForm', ['email' => strtoupper($user->email)]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-requestForm']), ['email' => strtoupper($user->email)]);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 

@@ -2,6 +2,7 @@
 
 namespace Tests\Integration;
 
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -16,7 +17,7 @@ class SessionIdentityCest
         $I->seeLoginIsRequired('/admin.role.list/');
         $I->see('Pro tuto stránku se přihlaste.');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => IntegrationTester::PASSWORD,

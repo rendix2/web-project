@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
+use Codeception\Util\Locator;
 use PHPUnit\Framework\Assert;
 use Tests\Support\FunctionalTester;
 
@@ -27,7 +28,7 @@ class InlineEditAjaxCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => 'TestUsername',
                 'password' => 'secret',
@@ -53,7 +54,7 @@ class InlineEditAjaxCest
     {
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => 'TestUsername',
                 'password' => 'secret',

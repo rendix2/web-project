@@ -5,6 +5,7 @@ namespace Tests\Integration;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
@@ -14,18 +15,16 @@ use Tests\Support\IntegrationTester;
  */
 class WebNavigationCest
 {
-    private const string NAVIGATION = '#web-navigation';
-
     public function aVisitorFindsLoginAndRegistration(IntegrationTester $I) : void
     {
         $I->amOnPage('/');
 
-        $I->see('Přihlášení', self::NAVIGATION);
-        $I->see('Registrace', self::NAVIGATION);
-        $I->dontSee('Odhlásit se', self::NAVIGATION);
-        $I->dontSee('Administrace', self::NAVIGATION);
+        $I->see('Přihlášení', $this->navigation());
+        $I->see('Registrace', $this->navigation());
+        $I->dontSee('Odhlásit se', $this->navigation());
+        $I->dontSee('Administrace', $this->navigation());
 
-        $I->click('Registrace', self::NAVIGATION);
+        $I->click('Registrace', $this->navigation());
         $I->seeInCurrentUrl('/web.user.registration/');
     }
 
@@ -34,7 +33,7 @@ class WebNavigationCest
         $user = $I->createUser('innav');
         $I->login($user->username, IntegrationTester::PASSWORD);
 
-        $I->dontSee('Administrace', self::NAVIGATION);
+        $I->dontSee('Administrace', $this->navigation());
 
         $urls = [
             'Zobrazit profil' => '/web.user.view/',
@@ -44,14 +43,14 @@ class WebNavigationCest
         ];
 
         foreach ($urls as $link => $url) {
-            $I->click($link, self::NAVIGATION);
+            $I->click($link, $this->navigation());
             $I->seeResponseCodeIs(200);
             $I->seeInCurrentUrl($url);
         }
 
-        $I->click('Odhlásit se', self::NAVIGATION);
-        $I->see('Přihlášení', self::NAVIGATION);
-        $I->dontSee('Odhlásit se', self::NAVIGATION);
+        $I->click('Odhlásit se', $this->navigation());
+        $I->see('Přihlášení', $this->navigation());
+        $I->dontSee('Odhlásit se', $this->navigation());
     }
 
     public function thePasswordHistoryIsTimelineWithFoldedOlderChanges(IntegrationTester $I) : void
@@ -149,7 +148,7 @@ class WebNavigationCest
     {
         $I->loginAsAdmin();
 
-        $I->click('Administrace', self::NAVIGATION);
+        $I->click('Administrace', $this->navigation());
         $I->seeResponseCodeIs(200);
         $I->seeInCurrentUrl('/admin.user.list/');
     }
@@ -162,5 +161,10 @@ class WebNavigationCest
         $history->createdAt = $createdAt;
         $user->addUserEmailEntity($history);
         $I->em()->persist($history);
+    }
+
+    private function navigation() : string
+    {
+        return Locator::find('*', ['id' => 'web-navigation']);
     }
 }

@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -95,7 +96,7 @@ class AdminNavigationCest
     {
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => 'TestUsername',
                 'password' => 'secret',

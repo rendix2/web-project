@@ -3,6 +3,7 @@
 namespace Tests\Integration;
 
 use Codeception\Attribute\Group;
+use Codeception\Util\Locator;
 use Nette\Utils\Random;
 use Tests\Support\IntegrationTester;
 
@@ -30,7 +31,7 @@ class ResetLinkFromTheMailCest
         $user = $I->createUser('resetpath');
 
         $I->amOnPage('/web.user.forget-password.request/');
-        $I->submitForm('#frm-requestForm', ['email' => $user->email]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-requestForm']), ['email' => $user->email]);
 
         $mail = $I->sentMail($user->email);
         $found = preg_match('~href="(https?://[^"]*forget-password\.change[^"]*)"~', $mail, $link);
@@ -41,11 +42,11 @@ class ResetLinkFromTheMailCest
 
         $I->amOnPage($path . (is_string($query) ? '?' . $query : ''));
         $I->seeResponseCodeIs(200);
-        $I->seeElement('#frm-changePasswordForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-changePasswordForm']));
 
         $new = 'Reset-' . Random::generate(16, '0-9a-f') . '-Zz9!';
         $I->submitForm(
-            '#frm-changePasswordForm',
+            Locator::find('form', ['id' => 'frm-changePasswordForm']),
             [
                 'password' => $new,
                 'password2' => $new,
@@ -55,7 +56,7 @@ class ResetLinkFromTheMailCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => $new,

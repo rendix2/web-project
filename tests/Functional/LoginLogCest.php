@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginEntity;
 use App\Model\Enum\LoginMethod;
+use Codeception\Util\Locator;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -24,7 +25,7 @@ class LoginLogCest
         $I->haveHttpHeader('User-Agent', self::AGENT);
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => FunctionalTester::PASSWORD,

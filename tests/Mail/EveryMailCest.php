@@ -17,6 +17,7 @@ use App\Service\UserEmailChangeService;
 use App\UI\Web\User\Registration\RegistrationValues;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
+use Codeception\Util\Locator;
 use Contributte\Translation\Translator;
 use DateTimeImmutable;
 use Tests\Support\MailTester;
@@ -112,8 +113,8 @@ class EveryMailCest
         // the link opens: what it promises happens. A link that changes a state only shows a page with a button (a mail scanner opens every
         // link): opening it did nothing yet, the button does it
         $buttons = [
-            '/web.user.activation/' => '#frm-activateForm',
-            '/web.user.confirm-email/' => '#frm-confirmForm',
+            '/web.user.activation/' => Locator::find('form', ['id' => 'frm-activateForm']),
+            '/web.user.confirm-email/' => Locator::find('form', ['id' => 'frm-confirmForm']),
         ];
         $I->amOnPage($link);
 

@@ -11,6 +11,7 @@ use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Enum\MailType;
+use Codeception\Util\Locator;
 use Nette\Security\Passwords;
 use Ramsey\Uuid\Uuid;
 use Tests\Support\Grid\DatagridPage;
@@ -186,7 +187,7 @@ class AdminUserPagesCest
         $I->amOnPage('/admin.user.create/');
         $I->seeResponseCodeIs(200);
         $I->submitForm(
-            '#frm-createForm',
+            Locator::find('form', ['id' => 'frm-createForm']),
             [
                 'name' => 'Created',
                 'surname' => 'Person',
@@ -210,7 +211,7 @@ class AdminUserPagesCest
 
         $I->amOnPage('/admin.user.create/');
         $I->submitForm(
-            '#frm-createForm',
+            Locator::find('form', ['id' => 'frm-createForm']),
             [
                 'name' => 'Created',
                 'surname' => 'Twice',
@@ -232,8 +233,8 @@ class AdminUserPagesCest
 
         $I->amOnPage($url);
         $I->seeResponseCodeIs(200);
-        $I->assertSame($user->username, $I->grabValueFrom('#frm-userDetails-form-username'));
-        $I->seeCheckboxIsChecked('#frm-userDetails-form-isActive');
+        $I->assertSame($user->username, $I->grabValueFrom(Locator::find('*', ['id' => 'frm-userDetails-form-username'])));
+        $I->seeCheckboxIsChecked(Locator::find('*', ['id' => 'frm-userDetails-form-isActive']));
 
         $grids = new DatagridPage($I->grabPageSource())->gridNames();
         $gridsList = ['rolesGrid', 'emailsGrid', 'passwordHistoryGrid'];
@@ -247,12 +248,12 @@ class AdminUserPagesCest
         $oldEmail = $user->email;
 
         // three forms, each saves only its own part
-        $I->submitForm('#frm-userEmail-form', ['email' => $newEmail]);
+        $I->submitForm(Locator::find('*', ['id' => 'frm-userEmail-form']), ['email' => $newEmail]);
         $I->seeResponseCodeIs(200);
 
         $I->amOnPage($url);
         $I->submitForm(
-            '#frm-userPassword-form',
+            Locator::find('*', ['id' => 'frm-userPassword-form']),
             [
                 'password' => IntegrationTester::PASSWORD . 'N',
                 'password2' => IntegrationTester::PASSWORD . 'N',
@@ -261,9 +262,9 @@ class AdminUserPagesCest
         $I->seeResponseCodeIs(200);
 
         $I->amOnPage($url);
-        $I->uncheckOption('#frm-userDetails-form-isActive');
+        $I->uncheckOption(Locator::find('*', ['id' => 'frm-userDetails-form-isActive']));
         $I->submitForm(
-            '#frm-userDetails-form',
+            Locator::find('*', ['id' => 'frm-userDetails-form']),
             [
                 'name' => 'Edited',
                 'surname' => 'User',

@@ -6,6 +6,7 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\MailType;
 use App\Service\LastAdministratorService;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
@@ -27,7 +28,7 @@ class AccountDeletionCest
 
         $I->amOnPage('/web.user.delete-account/');
         $I->submitForm(
-            '#frm-deleteForm',
+            Locator::find('form', ['id' => 'frm-deleteForm']),
             [
                 'currentPassword' => 'wrong password',
                 'confirm' => '1',
@@ -38,7 +39,7 @@ class AccountDeletionCest
 
         $I->amOnPage('/web.user.delete-account/');
         $I->submitForm(
-            '#frm-deleteForm',
+            Locator::find('form', ['id' => 'frm-deleteForm']),
             [
                 'currentPassword' => IntegrationTester::PASSWORD,
                 'confirm' => '1',

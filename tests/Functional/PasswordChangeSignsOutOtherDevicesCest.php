@@ -6,6 +6,7 @@ use App\Core\AutoLoginAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
@@ -85,7 +86,7 @@ class PasswordChangeSignsOutOtherDevicesCest
         $this->signIn($I, $admin, false);
         $I->amOnPage('/admin.user.edit/default/' . $admin->uuid->toString());
         $I->submitForm(
-            '#frm-userPassword-form',
+            Locator::find('*', ['id' => 'frm-userPassword-form']),
             [
                 'password' => self::NEW,
                 'password2' => self::NEW,
@@ -133,11 +134,11 @@ class PasswordChangeSignsOutOtherDevicesCest
         $I->amOnPage('/web.user.login/');
 
         if ($stayLoggedIn) {
-            $I->checkOption('#frm-loginForm-stayLoggedIn');
+            $I->checkOption(Locator::find('*', ['id' => 'frm-loginForm-stayLoggedIn']));
         }
 
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => self::OLD,
@@ -181,7 +182,7 @@ class PasswordChangeSignsOutOtherDevicesCest
     {
         $I->amOnPage('/web.user.change-password/');
         $I->submitForm(
-            '#frm-changePasswordForm',
+            Locator::find('form', ['id' => 'frm-changePasswordForm']),
             [
                 'currentPassword' => self::OLD,
                 'password' => self::NEW,

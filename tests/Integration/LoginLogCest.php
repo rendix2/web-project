@@ -5,6 +5,7 @@ namespace Tests\Integration;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginEntity;
 use App\Model\Enum\LoginMethod;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
@@ -32,7 +33,7 @@ class LoginLogCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => 'wrong-Password-1',

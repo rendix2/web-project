@@ -3,6 +3,7 @@
 namespace Tests\Integration;
 
 use App\Model\Entity\UserAutoLoginEntity;
+use Codeception\Util\Locator;
 use Nette\Http\IRequest;
 use Tests\Support\Http\Request;
 use Tests\Support\IntegrationTester;
@@ -21,9 +22,9 @@ class LoginWithoutRemoteAddressCest
         $user = $I->createUser('noaddress');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption('#frm-loginForm-stayLoggedIn');
+        $I->checkOption(Locator::find('*', ['id' => 'frm-loginForm-stayLoggedIn']));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => IntegrationTester::PASSWORD,

@@ -8,6 +8,7 @@ use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Facade\AdminUserUpdateFacade;
 use App\UI\Admin\User\Edit\EditUserValues;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
@@ -104,7 +105,7 @@ class AutoLoginSecurityCest
         $I->resetCookie('PHPSESSID');
         $I->amOnPage('/admin.user.list/');
 
-        $I->dontSeeElement('#admin-navigation');
+        $I->dontSeeElement(Locator::find('*', ['id' => 'admin-navigation']));
     }
 
     public function deactivatingUserEndsHisSessionAtTheNextRequest(FunctionalTester $I) : void
@@ -113,7 +114,7 @@ class AutoLoginSecurityCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => self::PASSWORD,
@@ -130,7 +131,7 @@ class AutoLoginSecurityCest
         $I->dontSeeInSource('id="tracy-bs"');
 
         $I->amOnPage('/web.user.edit/');
-        $I->dontSeeElement('#frm-editForm');
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-editForm']));
     }
 
     public function deactivatingUserInTheAdminDeletesHisTokens(FunctionalTester $I) : void
@@ -155,9 +156,9 @@ class AutoLoginSecurityCest
     private function loginAndStay(FunctionalTester $I, UserEntity $user) : string
     {
         $I->amOnPage('/web.user.login/');
-        $I->checkOption('#frm-loginForm-stayLoggedIn');
+        $I->checkOption(Locator::find('*', ['id' => 'frm-loginForm-stayLoggedIn']));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => self::PASSWORD,

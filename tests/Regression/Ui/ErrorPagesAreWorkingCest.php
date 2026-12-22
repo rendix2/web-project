@@ -4,6 +4,7 @@ namespace Tests\Regression\Ui;
 
 use App\UI\Error\Error4xx\Error4xxPresenter;
 use App\UI\Error\Error5xx\Error5xxPresenter;
+use Codeception\Util\Locator;
 use Nette\Application\BadRequestException;
 use Nette\Application\IPresenterFactory;
 use Nette\Application\Request;
@@ -70,7 +71,7 @@ class ErrorPagesAreWorkingCest
             $I->assertStringContainsString('<title>' . $title . '</title>', $page);
             $I->assertStringContainsString('Zpět na úvod', $page);
             $I->assertStringContainsString('Chyba ' . $code, $page);
-            $I->assertStringNotContainsString('#error', $page);
+            $I->assertStringNotContainsString(Locator::find('*', ['id' => 'error']), $page);
         }
     }
 

@@ -10,22 +10,20 @@ use Tests\Support\FunctionalTester;
  */
 class LanguageSwitchCest
 {
-    private const string NAVIGATION = '#web-navigation';
-
     public function theChosenLanguageStaysOnTheNextPages(FunctionalTester $I) : void
     {
         $I->amOnPage('/web.user.login/');
-        $I->click('EN', self::NAVIGATION);
+        $I->click('EN', $this->navigation());
         $I->seeInCurrentUrl('locale=en');
-        $I->see('Sign up', self::NAVIGATION);
+        $I->see('Sign up', $this->navigation());
 
-        $I->click('Sign up', self::NAVIGATION);
+        $I->click('Sign up', $this->navigation());
         $I->seeInCurrentUrl('/web.user.registration/');
         $I->seeInCurrentUrl('locale=en');
         $I->seeElement(Locator::find('html', ['lang' => 'en']));
 
-        $I->click('SK', self::NAVIGATION);
-        $I->see('Prihlásenie', self::NAVIGATION);
+        $I->click('SK', $this->navigation());
+        $I->see('Prihlásenie', $this->navigation());
         $I->seeElement(Locator::find('html', ['lang' => 'sk']));
     }
 
@@ -34,6 +32,11 @@ class LanguageSwitchCest
         $I->amOnPage('/web.user.login/?locale=xx');
 
         $I->seeResponseCodeIs(200);
-        $I->see('Přihlášení', self::NAVIGATION);
+        $I->see('Přihlášení', $this->navigation());
+    }
+
+    private function navigation() : string
+    {
+        return Locator::find('*', ['id' => 'web-navigation']);
     }
 }

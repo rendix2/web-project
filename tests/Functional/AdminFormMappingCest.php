@@ -7,6 +7,7 @@ use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
@@ -28,7 +29,7 @@ class AdminFormMappingCest
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
-        $I->assertSame($role->name, $I->grabValueFrom('#frm-editForm-name'));
+        $I->assertSame($role->name, $I->grabValueFrom(Locator::find('*', ['id' => 'frm-editForm-name'])));
     }
 
     public function theRoleEditFormWritesTheName(FunctionalTester $I) : void
@@ -37,7 +38,7 @@ class AdminFormMappingCest
         $this->login($I);
 
         $I->amOnPage('/admin.role.edit/default/' . $role->id);
-        $I->submitForm('#frm-editForm', ['name' => $role->name . 'Renamed']);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['name' => $role->name . 'Renamed']);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
@@ -54,7 +55,7 @@ class AdminFormMappingCest
         $name = 'MapRole' . random_int(100000, 999999);
 
         $I->amOnPage('/admin.role.create/');
-        $I->submitForm('#frm-createForm', ['name' => $name]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-createForm']), ['name' => $name]);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
@@ -72,12 +73,12 @@ class AdminFormMappingCest
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
-        $I->assertSame('MapName', $I->grabValueFrom('#frm-userDetails-form-name'));
-        $I->assertSame('MapSurname', $I->grabValueFrom('#frm-userDetails-form-surname'));
-        $I->assertSame($user->username, $I->grabValueFrom('#frm-userDetails-form-username'));
-        $I->seeCheckboxIsChecked('#frm-userDetails-form-isActive');
+        $I->assertSame('MapName', $I->grabValueFrom(Locator::find('*', ['id' => 'frm-userDetails-form-name'])));
+        $I->assertSame('MapSurname', $I->grabValueFrom(Locator::find('*', ['id' => 'frm-userDetails-form-surname'])));
+        $I->assertSame($user->username, $I->grabValueFrom(Locator::find('*', ['id' => 'frm-userDetails-form-username'])));
+        $I->seeCheckboxIsChecked(Locator::find('*', ['id' => 'frm-userDetails-form-isActive']));
         $I->see($user->email, '[data-current-email]');
-        $I->assertSame('', $I->grabValueFrom('#frm-userEmail-form-email'));
+        $I->assertSame('', $I->grabValueFrom(Locator::find('*', ['id' => 'frm-userEmail-form-email'])));
     }
 
     public function theDetailsFormWritesOnlyTheDetails(FunctionalTester $I) : void
@@ -89,7 +90,7 @@ class AdminFormMappingCest
 
         $I->amOnPage('/admin.user.edit/default/' . $user->uuid);
         $I->submitForm(
-            '#frm-userDetails-form',
+            Locator::find('*', ['id' => 'frm-userDetails-form']),
             [
                 'name' => 'NewName',
                 'surname' => 'NewSurname',
@@ -123,7 +124,7 @@ class AdminFormMappingCest
         $this->login($I);
 
         $I->amOnPage('/admin.user.edit/default/' . $user->uuid);
-        $I->submitForm('#frm-userEmail-form', ['email' => $newEmail]);
+        $I->submitForm(Locator::find('*', ['id' => 'frm-userEmail-form']), ['email' => $newEmail]);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
@@ -187,7 +188,7 @@ class AdminFormMappingCest
 
         $I->amOnPage('/admin.user.create/');
         $I->submitForm(
-            '#frm-createForm',
+            Locator::find('form', ['id' => 'frm-createForm']),
             [
                 'name' => 'Created',
                 'surname' => 'Person',
@@ -220,7 +221,7 @@ class AdminFormMappingCest
     {
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => 'TestUsername',
                 'password' => 'secret',

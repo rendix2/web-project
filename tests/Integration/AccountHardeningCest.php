@@ -11,6 +11,7 @@ use App\Model\Enum\MailType;
 use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
 use App\Service\CurrentPasswordCheckService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -49,12 +50,12 @@ class AccountHardeningCest
 
         for ($i = 0; $i < 5; $i++) {
             $I->amOnPage('/web.user.change-password/');
-            $I->submitForm('#frm-changePasswordForm', $wrong);
+            $I->submitForm(Locator::find('form', ['id' => 'frm-changePasswordForm']), $wrong);
         }
 
         $I->amOnPage('/web.user.delete-account/');
         $I->submitForm(
-            '#frm-deleteForm',
+            Locator::find('form', ['id' => 'frm-deleteForm']),
             [
                 'currentPassword' => IntegrationTester::PASSWORD,
                 'confirm' => true,
@@ -87,7 +88,7 @@ class AccountHardeningCest
         $I->loginAsAdmin();
         $I->amOnPage('/admin.user.edit/default/' . $user->uuid->toString());
         $I->submitForm(
-            '#frm-userPassword-form',
+            Locator::find('*', ['id' => 'frm-userPassword-form']),
             [
                 'password' => 'Admin-Password-12345',
                 'password2' => 'Admin-Password-12345',
@@ -105,7 +106,7 @@ class AccountHardeningCest
         $I->seePageIsRefused('/admin.role.list/?grid-id=' . $role->id . '&grid-__key=delete&grid-__id=' . $role->id . '&do=grid-actionCallback', 403);
 
         $I->amOnPage('/admin.role.edit/default/' . $role->id);
-        $I->submitForm('#frm-editForm', ['name' => 'Renamed']);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['name' => 'Renamed']);
         $I->see('Roli Admin nelze přejmenovat');
         $I->assertSame(BuiltInRole::Admin->value, $I->reload(RoleEntity::class, $role->id)?->name);
     }
@@ -163,8 +164,8 @@ class AccountHardeningCest
             $url = '/admin.user.edit/default/' . $admin->uuid->toString();
 
             $I->amOnPage($url);
-            $I->uncheckOption('#frm-userDetails-form-isActive');
-            $I->submitForm('#frm-userDetails-form', ['isActive' => false]);
+            $I->uncheckOption(Locator::find('*', ['id' => 'frm-userDetails-form-isActive']));
+            $I->submitForm(Locator::find('*', ['id' => 'frm-userDetails-form']), ['isActive' => false]);
             $I->see('Poslední aktivní správce musí zůstat aktivní');
 
             $I->amOnPage(

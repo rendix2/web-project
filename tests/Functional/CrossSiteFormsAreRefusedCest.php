@@ -2,6 +2,7 @@
 
 namespace Tests\Functional;
 
+use Codeception\Util\Locator;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -20,15 +21,15 @@ class CrossSiteFormsAreRefusedCest
 
         $I->amOnPage('/web.user.login/');
         $I->haveHttpHeader('Sec-Fetch-Site', 'cross-site');
-        $I->submitForm('#frm-loginForm', $credentials);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-loginForm']), $credentials);
         $I->unsetHttpHeader('Sec-Fetch-Site');
         $I->amOnPage('/web.user.login/');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
 
         // the same form of this site signs in
         $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
-        $I->submitForm('#frm-loginForm', $credentials);
-        $I->dontSeeElement('#frm-loginForm');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-loginForm']), $credentials);
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-loginForm']));
         $I->unsetHttpHeader('Sec-Fetch-Site');
     }
 }

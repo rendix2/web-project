@@ -9,6 +9,7 @@ use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\MailType;
 use Codeception\Attribute\Group;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
@@ -102,11 +103,11 @@ class EmailChangeConfirmationCest
         // a mail scanner opens every link: that alone changes nothing
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
         $I->seeResponseCodeIs(200);
-        $I->seeElement('#frm-confirmForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-confirmForm']));
         $I->assertSame($oldEmail, $this->reload($I, $user)->email, 'Opening the link changed the e-mail.');
         $I->assertNotNull($this->request($I, $user), 'Opening the link used the request.');
 
-        $I->submitForm('#frm-confirmForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), []);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
@@ -130,7 +131,7 @@ class EmailChangeConfirmationCest
 
         // the link works once
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
-        $I->submitForm('#frm-confirmForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), []);
         $I->assertSame($newEmail, $this->reload($I, $user)->email);
     }
 
@@ -143,7 +144,7 @@ class EmailChangeConfirmationCest
         $key = $this->keyFromMail($I, $newEmail);
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . str_repeat('0', 64));
-        $I->submitForm('#frm-confirmForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), []);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->assertSame($user->email, $this->reload($I, $user)->email);
 
@@ -153,7 +154,7 @@ class EmailChangeConfirmationCest
         $this->em($I)->flush();
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
-        $I->submitForm('#frm-confirmForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), []);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->assertSame($user->email, $this->reload($I, $user)->email, 'An expired link changed the e-mail.');
     }
@@ -178,7 +179,7 @@ class EmailChangeConfirmationCest
             ->execute();
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
-        $I->submitForm('#frm-confirmForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), []);
         $I->dontSeeInSource('id="tracy-bs"');
 
         $I->assertSame($user->email, $this->reload($I, $user)->email);
@@ -204,11 +205,11 @@ class EmailChangeConfirmationCest
         $I->assertNotNull($this->request($I, $user), 'Opening the link cancelled the request.');
 
         $I->amOnPage($url);
-        $I->submitForm('#frm-cancelForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-cancelForm']), []);
         $I->assertNull($this->request($I, $user), 'The button did not cancel the request.');
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
-        $I->submitForm('#frm-confirmForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), []);
         $I->assertSame($user->email, $this->reload($I, $user)->email, 'The cancelled request changed the e-mail.');
     }
 
@@ -225,7 +226,7 @@ class EmailChangeConfirmationCest
         $I->assertSame(1, $this->em($I)->getRepository(UserEmailChangeRequestEntity::class)->count(['user' => $user->id]));
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $firstKey);
-        $I->submitForm('#frm-confirmForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), []);
         $I->assertSame($user->email, $this->reload($I, $user)->email, 'The link of the replaced request still works.');
     }
 
@@ -254,7 +255,7 @@ class EmailChangeConfirmationCest
     {
         $I->amOnPage('/web.user.change-email/');
         $I->submitForm(
-            '#frm-changeEmailForm',
+            Locator::find('form', ['id' => 'frm-changeEmailForm']),
             [
                 'currentPassword' => $password,
                 'email' => $email,
@@ -345,7 +346,7 @@ class EmailChangeConfirmationCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => self::PASSWORD,

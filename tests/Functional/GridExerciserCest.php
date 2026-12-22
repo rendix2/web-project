@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use Codeception\Attribute\DataProvider;
 use Codeception\Attribute\Group;
 use Codeception\Example;
+use Codeception\Util\Locator;
 use Nette\Application\BadRequestException;
 use PHPUnit\Framework\Assert;
 use Tests\Support\FunctionalTester;
@@ -67,7 +68,7 @@ class GridExerciserCest
     {
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => 'TestUsername',
                 'password' => 'secret',

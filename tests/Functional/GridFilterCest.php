@@ -4,6 +4,7 @@ namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Tests\Support\FunctionalTester;
 
@@ -18,7 +19,7 @@ class GridFilterCest
     {
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => 'TestUsername',
                 'password' => 'secret',

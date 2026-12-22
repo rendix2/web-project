@@ -5,6 +5,7 @@ namespace Tests\Integration;
 use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Attribute\Group;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -60,7 +61,7 @@ class RegistrationSpamCest
     {
         $I->amOnPage('/web.user.registration/');
         $I->submitForm(
-            '#frm-registrationForm',
+            Locator::find('form', ['id' => 'frm-registrationForm']),
             [
                 'name' => 'Reg',
                 'surname' => 'Spam',

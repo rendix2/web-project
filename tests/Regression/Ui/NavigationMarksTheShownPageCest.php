@@ -2,6 +2,7 @@
 
 namespace Tests\Regression\Ui;
 
+use Codeception\Util\Locator;
 use Tests\Support\RegressionTester;
 
 /**
@@ -15,8 +16,6 @@ use Tests\Support\RegressionTester;
  */
 class NavigationMarksTheShownPageCest
 {
-    private const string NAVIGATION = '#web-navigation';
-
     public function thePageThatIsShownIsMarkedInTheNavigation(RegressionTester $I) : void
     {
         $user = $I->createUser('inactive');
@@ -31,13 +30,13 @@ class NavigationMarksTheShownPageCest
 
         foreach ($pages as $page => $item) {
             $I->amOnPage($page);
-            $I->see($item, self::NAVIGATION . ' .dropdown-item.active');
-            $I->seeElement(self::NAVIGATION . ' .dropdown-toggle.active');
+            $I->see($item, Locator::firstElement('nav#web-navigation .dropdown-item.active'));
+            $I->seeElement(Locator::firstElement('nav#web-navigation .dropdown-toggle.active'));
         }
 
         $I->amOnPage('/web.user.devices/');
-        $I->see('Zařízení', self::NAVIGATION . ' .nav-link.active');
-        $I->dontSeeElement(self::NAVIGATION . ' .dropdown-toggle.active');
-        $I->dontSeeElement(self::NAVIGATION . ' .dropdown-item.active');
+        $I->see('Zařízení', Locator::firstElement('nav#web-navigation .nav-link.active'));
+        $I->dontSeeElement(Locator::firstElement('nav#web-navigation .dropdown-toggle.active'));
+        $I->dontSeeElement(Locator::firstElement('nav#web-navigation .dropdown-item.active'));
     }
 }

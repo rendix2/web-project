@@ -3,6 +3,7 @@
 namespace Tests\Integration;
 
 use App\Model\Entity\RoleEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Tests\Support\Grid\DatagridPage;
 use Tests\Support\IntegrationTester;
@@ -101,7 +102,7 @@ class AdminRolePagesCest
 
         $I->amOnPage('/admin.role.create/');
         $I->seeResponseCodeIs(200);
-        $I->submitForm('#frm-createForm', ['name' => $name]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-createForm']), ['name' => $name]);
         $I->seeResponseCodeIs(200);
 
         $em = $I->em();
@@ -111,9 +112,9 @@ class AdminRolePagesCest
 
         $I->amOnPage('/admin.role.edit/default/' . $role->id);
         $I->seeResponseCodeIs(200);
-        $I->assertSame($name, $I->grabValueFrom('#frm-editForm-name'));
+        $I->assertSame($name, $I->grabValueFrom(Locator::find('*', ['id' => 'frm-editForm-name'])));
 
-        $I->submitForm('#frm-editForm', ['name' => $name . 'Renamed']);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['name' => $name . 'Renamed']);
         $I->seeResponseCodeIs(200);
         $I->assertSame($name . 'Renamed', $I->reload(RoleEntity::class, $role->id)?->name);
 

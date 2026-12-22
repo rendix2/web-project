@@ -63,11 +63,11 @@ class LoginPresenter extends Presenter
 
         $form->addText('username', 'web-user-login.form.username.label')
             ->setRequired('web-user-login.form.username.required')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-user');
 
         $form->addPassword('password', 'web-user-login.form.password.label')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setRequired('web-user-login.form.password.required')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock');
 

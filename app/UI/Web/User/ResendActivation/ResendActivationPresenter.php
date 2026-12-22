@@ -39,7 +39,7 @@ class ResendActivationPresenter extends Presenter
 
         $form->addEmail('email', 'web-user-resendActivation.form.email.label')
             ->setRequired('web-user-resendActivation.form.email.required')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-envelope');
 
         $form->addSubmit('send', 'web-user-resendActivation.form.submit.label')

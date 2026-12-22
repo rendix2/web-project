@@ -10,17 +10,20 @@ class TextControls
 
     public function controls(Form $form) : void
     {
-        $form->addText('chained')->setRequired()->setMaxLength(512);
+        $form->addText('chained')->setRequired()->addRule(Form::MaxLength, 'forms.error.maxLength', 512);
+        $form->addText('exactLength')->addRule(Form::Length, 'forms.error.maxLength', 10);
+        $form->addText('onlyTheAttribute')->setMaxLength(512);
         $form->addText('argument', 'label', null, 100);
         $form->addText('named', maxLength: 100);
-        $form->addPassword('password')->setMaxLength(512);
+        $form->addPassword('password')->addRule(Form::MaxLength, 'forms.error.maxLength', 512);
         $form->addText('unlimited');
         $form->addEmail('mail')->setRequired();
         $form->addPassword('secret', 'label');
-        $form->addTextArea('area')->setMaxLength(1000);
+        $form->addTextArea('area')->addRule(Form::MaxLength, 'forms.error.maxLength', 1000);
         $form->addTextArea('freeArea');
         $form->addCheckbox('box');
-        $this->last = $form->addText('assigned')->setMaxLength(512);
+        $form->addText('otherRule')->addRule(Form::Email, 'forms.error.maxLength');
+        $this->last = $form->addText('assigned')->addRule(Form::MaxLength, 'forms.error.maxLength', 512);
         $this->last = $form->addText('assignedUnlimited');
     }
 }

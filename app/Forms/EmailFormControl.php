@@ -42,7 +42,7 @@ class EmailFormControl extends TextInput
             ->setNullable(BootstrapForm::$allwaysUseNullable)
             ->setRequired('admin-user-edit.form.email.required')
             ->addRule(Form::Email, 'admin-user-edit.form.email.invalidFormat')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->addFilter(static fn (mixed $value) : mixed => is_string($value) ? Strings::lower(trim($value)) : $value)
 
             ->addRule(

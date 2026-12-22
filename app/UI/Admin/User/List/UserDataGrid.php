@@ -21,6 +21,7 @@ use Contributte\Datagrid\Datagrid;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
+use Nette\Forms\Form;
 use Nette\Localization\Translator;
 use Ramsey\Uuid\Uuid;
 use stdClass;
@@ -313,7 +314,7 @@ class UserDataGrid
             }
 
             $container->addText('fullName')
-                ->setMaxLength(512)
+                ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
                 ->setRequired();
 
             $container->addComponent($username, 'username');

@@ -18,6 +18,7 @@ use Contributte\Datagrid\Datagrid;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
+use Nette\Forms\Form;
 use Nette\Localization\Translator;
 use stdClass;
 use Stringable;
@@ -207,7 +208,7 @@ class RoleDataGrid
             $container->setMappedType(RoleInlineEditValues::class);
 
             $container->addText('name')
-                ->setMaxLength(512)
+                ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
                 ->setRequired();
         };
 

@@ -68,7 +68,7 @@ class EditPresenter extends Presenter
 
         $form->addText('name', 'admin-role-edit.form.name.label')
             ->setRequired('admin-role-edit.form.name.required')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-user-tag');
 
         $form->addSubmit('send', 'admin-role-edit.form.submit.label')

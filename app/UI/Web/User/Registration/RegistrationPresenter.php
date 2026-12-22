@@ -42,12 +42,12 @@ class RegistrationPresenter extends Presenter
 
         $form->addText('name', 'admin-user-edit.form.name.label')
             ->setRequired('admin-user-edit.form.name.required')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-id-card');
 
         $form->addText('surname', 'admin-user-edit.form.surname.label')
             ->setRequired('admin-user-edit.form.surname.required')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-id-card');
 
         $form->addComponent(
@@ -64,7 +64,7 @@ class RegistrationPresenter extends Presenter
         $form->addComponent($passwordControl, 'password');
 
         $form->addPassword('password2', 'admin-user-edit.form.password2.label')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setOmitted()
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->setRequired('admin-user-edit.form.password2.required')
@@ -76,7 +76,7 @@ class RegistrationPresenter extends Presenter
 
         // honeypot: hidden from a person (d-none), a robot that fills every field gives itself away
         $form->addText('homepage', 'web-user-registration.form.homepage.label')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setOption(IconBootstrapRenderer::HONEYPOT, true)
             ->setHtmlAttribute('tabindex', '-1')
             ->setHtmlAttribute('autocomplete', 'off');

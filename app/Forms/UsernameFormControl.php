@@ -7,6 +7,7 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use Contributte\FormsBootstrap\Inputs\TextInput;
 use Nette\Forms\Control;
+use Nette\Forms\Form;
 use Nette\Localization\Translator;
 use Nette\Utils\Strings;
 
@@ -28,7 +29,7 @@ class UsernameFormControl extends TextInput
 
         $this
             ->setRequired('admin-user-edit.form.username.required')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->addRule(
                 function (Control $control) : bool {
                     $value = $control->getValue();

@@ -30,7 +30,7 @@ class RequestPresenter extends Presenter
 
         $form->addEmail('email', 'admin-user-edit.form.email.label')
             ->setRequired('admin-user-edit.form.email.required')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-at');
 
         $form->addSubmit('request', 'web-user-forgetPassword-request.form.submit.label')

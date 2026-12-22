@@ -45,7 +45,7 @@ class DeleteAccountPresenter extends Presenter
         $form->setTranslator($this->translator);
 
         $form->addPassword('currentPassword', 'web-user-deleteAccount.form.currentPassword.label')
-            ->setMaxLength(512)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setRequired('web-user-deleteAccount.form.currentPassword.required')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock');
 

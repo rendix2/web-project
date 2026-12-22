@@ -2,6 +2,7 @@
 
 namespace Tests\Integration;
 
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -16,7 +17,7 @@ class HomePageCest
         $I->amOnPage('/');
 
         $I->seeResponseCodeIs(200);
-        $I->dontSeeElement('[data-development]');
+        $I->dontSeeElement(Locator::firstElement('*[data-development]'));
         $I->dontSee('TestUsername');
         $I->dontSee('secret');
     }

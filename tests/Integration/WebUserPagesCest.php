@@ -120,7 +120,7 @@ class WebUserPagesCest
         ];
 
         foreach ($links as $link => $url) {
-            $href = $I->grabAttributeFrom('#email-taken a:contains("' . $link . '")', 'href');
+            $href = $I->grabAttributeFrom(Locator::contains('div#email-taken a', $link), 'href');
             $I->assertIsString($href);
             $I->assertStringContainsString($url, $href);
         }

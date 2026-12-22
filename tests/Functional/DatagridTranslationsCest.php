@@ -4,6 +4,7 @@ namespace Tests\Functional;
 
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
+use Codeception\Util\Locator;
 use Symfony\Component\DomCrawler\Crawler;
 use Tests\Support\FunctionalTester;
 
@@ -27,7 +28,7 @@ class DatagridTranslationsCest
         $I->amOnPage($url);
         $I->seePageIsOk($url);
 
-        $grids = new Crawler($I->grabPageSource())->filter('.datagrid');
+        $grids = new Crawler($I->grabPageSource())->filterXPath(Locator::firstElement('div.datagrid'));
         $I->assertGreaterThan(0, $grids->count(), $url . ' has no datagrid.');
 
         $text = '';

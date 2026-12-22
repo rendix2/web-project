@@ -15,8 +15,19 @@ use Tests\Support\UnitTester;
  */
 class AcceptancePathsUseLocatorCest
 {
-    /** the tests that browse the application (Functional parses the HTML with DomCrawler adapters and is not here) */
-    private const array DIRECTORIES = ['Acceptance', 'Support/Step', 'Smoke', 'Negative', 'Security', 'Performance', 'E2E'];
+    /** the suites that only browse the application: every literal that looks like an id / a class is a selector */
+    private const array BROWSER_DIRECTORIES = ['Acceptance', 'Support/Step', 'Smoke', 'Negative', 'Security', 'Performance', 'E2E'];
+
+    /**
+     * the suites that read pages in the process of the test (decided by the user 2026-12-22: Locator everywhere): a string is a selector
+     * only where a method takes one, so a file name like '.json' is left alone (`Support/Grid` adapters are not paths)
+     */
+    private const array PROCESS_DIRECTORIES = ['Functional', 'Integration', 'Regression', 'Mutation', 'Mail', 'Concurrency'];
+
+    /** the selector argument of the page methods written as a string: `see($text, 'table')`, `seeElement('[data-x]')` */
+    private const string CALL_PATTERN = '~\$I->(?:see|dontSee)\((?:[^;\n]*?), [\'"][^\'"\n]*[\'"]\)'
+        . '|\$I->(?:seeElement|dontSeeElement|seeCheckboxIsChecked|dontSeeCheckboxIsChecked|checkOption|grabValueFrom|grabAttributeFrom|grabTextFrom)'
+        . '\(\s*[\'"]~';
 
     /** a literal that starts like an id / a class, or an element method whose first argument has CSS syntax */
     private const string CSS_PATTERN = '~(?<!querySelector\()(?<!querySelectorAll\()[\'"][#.][A-Za-z_]'
@@ -25,7 +36,10 @@ class AcceptancePathsUseLocatorCest
 
     public function noAcceptanceTestWritesRawCss(UnitTester $I) : void
     {
-        $violations = $this->violations($I, self::CSS_PATTERN);
+        $violations = array_merge(
+            $this->violations($I, self::CSS_PATTERN, self::BROWSER_DIRECTORIES),
+            $this->violations($I, self::CALL_PATTERN, self::PROCESS_DIRECTORIES),
+        );
 
         $I->assertSame([], $violations, "Write the selector with Codeception\\Util\\Locator, not as a CSS string:\n" . implode("\n", $violations));
     }
@@ -33,21 +47,22 @@ class AcceptancePathsUseLocatorCest
     public function noAcceptanceTestWritesRawXpath(UnitTester $I) : void
     {
         // a string literal that starts with `//`, `(//`, `./` or `.//` is an XPath
-        $violations = $this->violations($I, '~[\'"]\(?\.?//~');
+        $violations = $this->violations($I, '~[\'"]\(?\.?//~', array_merge(self::BROWSER_DIRECTORIES, self::PROCESS_DIRECTORIES));
 
         $I->assertSame([], $violations, "Write the path with Codeception\\Util\\Locator, not as an XPath string:\n" . implode("\n", $violations));
     }
 
     /**
-     * @return list<string> file:line of every match in the Acceptance tests and their steps
+     * @param list<string> $directories
+     * @return list<string> file:line of every match in the tests of the directories
      */
-    private function violations(UnitTester $I, string $pattern) : array
+    private function violations(UnitTester $I, string $pattern, array $directories) : array
     {
         $root = dirname(__DIR__);
         $violations = [];
         $scanned = 0;
 
-        foreach (self::DIRECTORIES as $directory) {
+        foreach ($directories as $directory) {
             if (!is_dir($root . '/' . $directory)) {
                 continue;
             }

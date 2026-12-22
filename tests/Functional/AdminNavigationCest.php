@@ -14,19 +14,15 @@ use Tests\Support\FunctionalTester;
  */
 class AdminNavigationCest
 {
-    private const string USERS = '//nav[@id="admin-navigation"]//a[contains(@class, "nav-link")][contains(@href, "/admin.user.list/")]';
-
-    private const string ROLES = '//nav[@id="admin-navigation"]//a[contains(@class, "nav-link")][contains(@href, "/admin.role.list/")]';
-
     public function usersSectionIsActiveOnTheUserList(FunctionalTester $I) : void
     {
         $this->login($I);
         $I->amOnPage('/admin.user.list/');
 
-        $I->seeElement(self::USERS . '[contains(concat(" ", normalize-space(@class), " "), " active ")][@aria-current="page"]');
-        $I->dontSeeElement(self::ROLES . '[contains(concat(" ", normalize-space(@class), " "), " active ")]');
-        $I->see('Uživatelé', self::USERS);
-        $I->see('Role', self::ROLES);
+        $I->seeElement($this->link('users', true, true));
+        $I->dontSeeElement($this->link('roles', true));
+        $I->see('Uživatelé', $this->link('users'));
+        $I->see('Role', $this->link('roles'));
     }
 
     public function rolesSectionIsActiveOnTheRoleList(FunctionalTester $I) : void
@@ -34,8 +30,8 @@ class AdminNavigationCest
         $this->login($I);
         $I->amOnPage('/admin.role.list/');
 
-        $I->seeElement(self::ROLES . '[contains(concat(" ", normalize-space(@class), " "), " active ")][@aria-current="page"]');
-        $I->dontSeeElement(self::USERS . '[contains(concat(" ", normalize-space(@class), " "), " active ")]');
+        $I->seeElement($this->link('roles', true, true));
+        $I->dontSeeElement($this->link('users', true));
     }
 
     public function usersSectionStaysActiveOnTheEditAndCreatePages(FunctionalTester $I) : void
@@ -51,8 +47,8 @@ class AdminNavigationCest
 
         foreach ($urls as $url) {
             $I->amOnPage($url);
-            $I->seeElement(self::USERS . '[contains(concat(" ", normalize-space(@class), " "), " active ")]');
-            $I->dontSeeElement(self::ROLES . '[contains(concat(" ", normalize-space(@class), " "), " active ")]');
+            $I->seeElement($this->link('users', true));
+            $I->dontSeeElement($this->link('roles', true));
         }
     }
 
@@ -69,8 +65,8 @@ class AdminNavigationCest
 
         foreach ($urlsList as $url) {
             $I->amOnPage($url);
-            $I->seeElement(self::ROLES . '[contains(concat(" ", normalize-space(@class), " "), " active ")]');
-            $I->dontSeeElement(self::USERS . '[contains(concat(" ", normalize-space(@class), " "), " active ")]');
+            $I->seeElement($this->link('roles', true));
+            $I->dontSeeElement($this->link('users', true));
         }
     }
 
@@ -79,8 +75,8 @@ class AdminNavigationCest
         $this->login($I);
         $I->amOnPage('/admin.user.create/');
 
-        $I->seeElement('//nav[@aria-label="breadcrumb"]//li[contains(@class, "breadcrumb-item")]/a[contains(@href, "/admin.user.list/")]');
-        $I->seeElement('//nav[@aria-label="breadcrumb"]//li[contains(@class, "active")][@aria-current="page"]');
+        $I->seeElement(Locator::firstElement('nav[aria-label="breadcrumb"] > ol.breadcrumb > li.breadcrumb-item > a[href="/admin.user.list/"]'));
+        $I->seeElement(Locator::firstElement('nav[aria-label="breadcrumb"] > ol.breadcrumb > li.active[aria-current="page"]'));
     }
 
     public function navigationIsNotRenderedByMenuComponent(FunctionalTester $I) : void
@@ -103,5 +99,17 @@ class AdminNavigationCest
             ],
         );
         $I->seeResponseCodeIs(200);
+    }
+
+    /**
+     * The link of a section in the navigation of the admin: its address and exactly its classes (`active` only on the current section).
+     */
+    private function link(string $section, bool $active = false, bool $current = false) : string
+    {
+        $path = $section === 'users' ? '/admin.user.list/' : '/admin.role.list/';
+        $class = $active ? '.active' : '';
+        $aria = $current ? '[aria-current="page"]' : '';
+
+        return Locator::firstElement(sprintf('nav#admin-navigation a.nav-link%s%s[href="%s"]', $class, $aria, $path));
     }
 }

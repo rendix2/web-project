@@ -59,14 +59,14 @@ class LoginLogCest
         $I->amOnPage('/web.user.login-history/');
         // 24 saved + the sign in of the test
         $I->seeNumberOfElements('[data-login-history] li', 20);
-        $I->see('198.51.100.1', '[data-login-history] li:nth-child(2)');
+        $I->see('198.51.100.1', Locator::firstElement('*[data-login-history] li:nth-child(2)'));
         $I->dontSee('203.0.113.200');
-        $I->dontSeeElement('[data-newer]');
+        $I->dontSeeElement(Locator::firstElement('*[data-newer]'));
 
         $I->amOnPage('/web.user.login-history/?page=2');
         $I->seeNumberOfElements('[data-login-history] li', 5);
         $I->see('198.51.100.24');
-        $I->dontSeeElement('[data-older]');
+        $I->dontSeeElement(Locator::firstElement('*[data-older]'));
     }
 
     public function theAdministratorFiltersTheSignInsOfEverybody(IntegrationTester $I) : void
@@ -78,10 +78,10 @@ class LoginLogCest
 
         $I->loginAsAdmin();
         $I->amOnPage('/admin.login-history.list/?' . http_build_query(['grid-filter' => ['username' => $user->username]]));
-        $I->see('203.0.113.77', 'table');
-        $I->see('16.01.2026 00:30:00', 'table');
+        $I->see('203.0.113.77', Locator::firstElement('table'));
+        $I->see('16.01.2026 00:30:00', Locator::firstElement('table'));
         // the items of the select filter are texts, not translation keys
-        $I->see('Zůstat přihlášen', 'select');
+        $I->see('Zůstat přihlášen', Locator::firstElement('select'));
         $I->dontSee('admin-loginHistory-list.');
 
         $I->amOnPage(
@@ -93,7 +93,7 @@ class LoginLogCest
                     ]],
             ),
         );
-        $I->see($user->username, 'table');
+        $I->see($user->username, Locator::firstElement('table'));
 
         // not an address: nothing, not an error of the database
         $I->amOnPage(
@@ -105,7 +105,7 @@ class LoginLogCest
                     ]],
             ),
         );
-        $I->dontSee('203.0.113.77', 'table');
+        $I->dontSee('203.0.113.77', Locator::firstElement('table'));
     }
 
     public function theUserPageOfTheAdministrationShowsOnlyTheSignInsOfThatUser(IntegrationTester $I) : void
@@ -119,9 +119,9 @@ class LoginLogCest
         $I->loginAsAdmin();
         $I->amOnPage('/admin.user.edit/default/' . $user->uuid->toString());
 
-        $I->see('203.0.113.11', '[data-user-logins]');
-        $I->see('16.01.2026 00:30:00', '[data-user-logins]');
-        $I->dontSee('203.0.113.22', '[data-user-logins]');
+        $I->see('203.0.113.11', Locator::firstElement('*[data-user-logins]'));
+        $I->see('16.01.2026 00:30:00', Locator::firstElement('*[data-user-logins]'));
+        $I->dontSee('203.0.113.22', Locator::firstElement('*[data-user-logins]'));
     }
 
     private function signIn(IntegrationTester $I, UserEntity $user, string $ipAddress, DateTimeImmutable $createdAt) : void

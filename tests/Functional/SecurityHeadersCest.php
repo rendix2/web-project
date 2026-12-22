@@ -4,6 +4,7 @@ namespace Tests\Functional;
 
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
+use Codeception\Util\Locator;
 use GuzzleHttp\Client;
 use Psr\Http\Message\ResponseInterface;
 use Tests\Support\FunctionalTester;
@@ -49,7 +50,7 @@ class SecurityHeadersCest
 
         $I->amOnPage($page);
         // an inline script would be blocked by the policy
-        $I->dontSeeElement('script:not([src]):not([nonce])');
+        $I->dontSeeElement(Locator::firstElement('script:not([src]):not([nonce])'));
     }
 
     public function theServerDoesNotTellItsVersion(FunctionalTester $I) : void

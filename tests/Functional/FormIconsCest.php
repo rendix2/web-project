@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -19,7 +20,7 @@ class FormIconsCest
         $I->amOnPage('/');
 
         $I->see('IconBootstrapRenderer');
-        $I->see('setOption(IconBootstrapRenderer::ICON', 'li');
+        $I->seeElement(Locator::contains('li', 'setOption(IconBootstrapRenderer::ICON'));
     }
 
     public function loginForm(FunctionalTester $I) : void
@@ -29,7 +30,7 @@ class FormIconsCest
         $this->seeIcon($I, 'username', 'fa-user', 'input');
         $this->seeIcon($I, 'password', 'fa-lock', 'input');
         $this->seeSubmitIcon($I, 'login', 'fa-sign-in-alt');
-        $I->dontSeeElement('//input[@name="stayLoggedIn"]/ancestor::div[contains(@class, "input-group")]');
+        $I->dontSeeElement(Locator::firstElement('div.input-group input[name="stayLoggedIn"]'));
     }
 
     public function registrationForm(FunctionalTester $I) : void
@@ -95,7 +96,7 @@ class FormIconsCest
         $this->seeIcon($I, 'username', 'fa-user', 'input');
         $this->seeIcon($I, 'email', 'fa-at', 'input');
         $this->seeSubmitIcon($I, 'send', 'fa-save');
-        $I->dontSeeElement('//input[@name="isActive"]/ancestor::div[contains(@class, "input-group")]');
+        $I->dontSeeElement(Locator::firstElement('div.input-group input[name="isActive"]'));
     }
 
     public function adminRoleForms(FunctionalTester $I) : void
@@ -118,24 +119,14 @@ class FormIconsCest
 
     private function seeSubmitIcon(FunctionalTester $I, string $name, string $icon) : void
     {
-        $I->seeElement(
-            sprintf(
-                '//button[@type="submit" and @name="%s"]/i[contains(concat(" ", normalize-space(@class), " "), " %s ")]',
-                $name,
-                $icon
-            ),
-        );
+        $I->seeElement(Locator::firstElement(sprintf('button[type="submit"][name="%s"] > i.%s', $name, $icon)));
     }
 
     private function seeIcon(FunctionalTester $I, string $name, string $icon, string $element) : void
     {
         $I->seeElement(
-            sprintf(
-                '//div[contains(@class, "input-group")]/span[@class="input-group-text"]'
-                . '/i[contains(concat(" ", normalize-space(@class), " "), " %s ")]/parent::span/following-sibling::%s[@name="%s"]',
-                $icon,
-                $element,
-                $name
+            Locator::firstElement(
+                sprintf('div.input-group > span.input-group-text:has(> i.%s) + %s[name="%s"]', $icon, $element, $name),
             ),
         );
     }

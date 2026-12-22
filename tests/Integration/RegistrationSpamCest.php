@@ -19,7 +19,7 @@ class RegistrationSpamCest
     {
         $I->amOnPage('/web.user.registration/');
 
-        $I->seeElement('.d-none #frm-registrationForm-homepage');
+        $I->seeElement(Locator::firstElement('div.d-none input#frm-registrationForm-homepage'));
     }
 
     public function aFilledHoneypotCreatesNothingAndLooksLikeSuccess(IntegrationTester $I) : void

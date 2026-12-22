@@ -2,6 +2,7 @@
 
 namespace Tests\Security\Session;
 
+use Codeception\Util\Locator;
 use Nette\Http\Session;
 use Tests\Support\SecurityTester;
 
@@ -34,6 +35,7 @@ class SessionIsHardenedCest
         $I->dontSeeInCurrentUrl('/web.user.login/');
 
         $I->amOnPage('/web.user.logout/');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-logoutForm']), []);
         $I->seeLoginIsRequired('/web.user.edit/');
     }
 

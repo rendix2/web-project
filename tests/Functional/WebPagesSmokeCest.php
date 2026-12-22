@@ -144,15 +144,16 @@ class WebPagesSmokeCest
         ],
 
         // links with a key nobody has: a refusal, never a 500 (the id is not a number, the key is not a token)
+        // activation and confirmation of an e-mail open a page with a button (a GET changes nothing): the wrong key is said by the button
         '/web.user.activation/?userId=1&key=none' => [
-            'anonymous' => 404,
-            'User' => 404,
-            'Admin' => 404,
+            'anonymous' => self::OK,
+            'User' => self::OK,
+            'Admin' => self::OK,
         ],
         '/web.user.activation/?userId=abc&key=none' => [
-            'anonymous' => 404,
-            'User' => 404,
-            'Admin' => 404,
+            'anonymous' => self::OK,
+            'User' => self::OK,
+            'Admin' => self::OK,
         ],
         '/web.user.forget-password.change/?userId=1&forgetKey=none' => [
             'anonymous' => 404,
@@ -164,27 +165,26 @@ class WebPagesSmokeCest
             'User' => 404,
             'Admin' => 404,
         ],
-        // a wrong confirmation link says so on the login page
         '/web.user.confirm-email/?userId=1&key=none' => [
-            'anonymous' => self::LOGIN,
-            'User' => self::LOGIN,
-            'Admin' => self::LOGIN,
+            'anonymous' => self::OK,
+            'User' => self::OK,
+            'Admin' => self::OK,
         ],
         '/web.user.confirm-email/?userId=abc&key=none' => [
-            'anonymous' => self::LOGIN,
-            'User' => self::LOGIN,
-            'Admin' => self::LOGIN,
+            'anonymous' => self::OK,
+            'User' => self::OK,
+            'Admin' => self::OK,
         ],
         '/web.user.cancel-email-change/?userId=abc&key=none' => [
             'anonymous' => self::OK,
             'User' => self::OK,
             'Admin' => self::OK,
         ],
-        // signing out: whoever is not signed in is sent to the login too (a double click)
+        // signing out is a button (a GET changes nothing): whoever is not signed in is sent to the login (a double click)
         '/web.user.logout/' => [
             'anonymous' => self::LOGIN,
-            'User' => self::LOGIN,
-            'Admin' => self::LOGIN,
+            'User' => self::OK,
+            'Admin' => self::OK,
         ],
 
         // an address that does not exist, an id that is not one

@@ -1,0 +1,17 @@
+{block title}{_web-user-confirmEmail.header}{/block}
+
+{block content}
+<div class="account-page">
+    <div class="card account-card border-0">
+        <div class="card-header account-hero">
+            <div class="account-avatar"><i class="fas fa-envelope-circle-check"></i></div>
+            <h1 class="h4 fw-bold mb-1">{_web-user-confirmEmail.header}</h1>
+            <p class="mb-0 opacity-75">{_web-user-confirmEmail.explanation}</p>
+        </div>
+
+        <div class="card-body">
+            {control confirmForm}
+        </div>
+    </div>
+</div>
+{/block}

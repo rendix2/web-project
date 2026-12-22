@@ -49,8 +49,15 @@ class RegistrationToLoginCest
         $I->waitForMessage('Účet není aktivní.');
         $I->assertSame([], $I->em()->getRepository(UserLoginEntity::class)->findBy(['user' => $user->id]));
 
-        // the link activates it
+        // opening the link (a mail scanner does) activates nothing, the button does
         $I->amOnPage($link);
+        $I->seeElement(Locator::find('form', ['id' => 'frm-activateForm']));
+        $waiting = $I->reload(UserEntity::class, $user->id);
+        $I->assertNotNull($waiting);
+        $I->assertFalse($waiting->isActive);
+        $I->assertCount(1, $I->em()->getRepository(UserActivationEntity::class)->findBy(['user' => $user->id]));
+
+        $I->click(Locator::find('button', ['name' => 'activate']));
         $I->waitForMessage('Váš účet byl úspěšně aktivován, nyní se můžete přihlásit.');
         $activated = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($activated);
@@ -83,11 +90,13 @@ class RegistrationToLoginCest
         $link = $I->linkInSentMail($email, '/web.user.activation/');
 
         $I->amOnPage($link);
+        $I->click(Locator::find('button', ['name' => 'activate']));
         $I->waitForMessage('Váš účet byl úspěšně aktivován');
 
-        // the second visit of the same link is no activation, the account stays as it is
+        // the second press of the same link is no activation, the account stays as it is
         $I->amOnPage($link);
-        $I->see('Invalid activation key');
+        $I->click(Locator::find('button', ['name' => 'activate']));
+        $I->waitForMessage('Tento aktivační odkaz je neplatný nebo vypršel.');
         $I->dontSee('Váš účet byl úspěšně aktivován');
         $again = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($again);

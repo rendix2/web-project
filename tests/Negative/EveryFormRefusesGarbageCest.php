@@ -148,6 +148,12 @@ class EveryFormRefusesGarbageCest
         $forms = [];
 
         foreach ($I->grabMultiple(Locator::find('form', ['method' => 'post']), 'id') as $id) {
+            // the button of the sign out in the navigation is a form without an id (its signal is the one of the page /web.user.logout/): garbage
+            // sent to it is a valid sign out, not a refusal
+            if ($id === '') {
+                continue;
+            }
+
             // the filter of a datagrid is walked by Security/Injection, the inline edit by GridExerciserCest
             if (stripos($id, 'grid') !== false) {
                 continue;

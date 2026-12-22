@@ -38,7 +38,13 @@
                             {if $user->isAllowed(\App\Model\Enum\AccessResource::Users->value)}
                                 <li class="nav-item"><a class="nav-link" n:href=":Admin:User:List:default"><i class="fas fa-screwdriver-wrench"></i> {_web-menu.admin}</a></li>
                             {/if}
-                            <li class="nav-item"><a class="nav-link" n:href=":Web:User:Logout:default"><i class="fas fa-sign-out-alt"></i> {_web-menu.logout}</a></li>
+                            {* signing out changes a state: a POST of the signal of the form of the Logout presenter, never a link *}
+                            <li class="nav-item">
+                                <form method="post" action="{link :Web:User:Logout:default}" data-menu="logout">
+                                    <input type="hidden" name="_do" value="logoutForm-submit">
+                                    <button type="submit" name="logout" value="1" class="nav-link btn btn-link"><i class="fas fa-sign-out-alt"></i> {_web-menu.logout}</button>
+                                </form>
+                            </li>
                         {else}
                             <li class="nav-item"><a n:class="nav-link, $page === 'Web:User:Login' ? active" n:attr="aria-current: $page === 'Web:User:Login' ? 'page'" data-menu="web-first" n:href=":Web:User:Login:default"><i class="fas fa-sign-in-alt"></i> {_web-menu.login}</a></li>
                             <li class="nav-item"><a n:class="nav-link, $page === 'Web:User:Registration' ? active" n:attr="aria-current: $page === 'Web:User:Registration' ? 'page'" n:href=":Web:User:Registration:default"><i class="fas fa-user-plus"></i> {_web-menu.registration}</a></li>

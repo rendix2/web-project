@@ -82,7 +82,7 @@ class WebUserPagesCest
         $key = $I->keyFromSentMail($tag . '@example.com', 'key');
         $I->assertSame(hash('sha256', $key), $activation->activationKeyHash);
 
-        $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $key);
+        $I->pressLinkButton('/web.user.activation/?userId=' . $user->id . '&key=' . $key, '#frm-activateForm');
         $I->seeResponseCodeIs(200);
         $I->see('byl úspěšně aktivován');
 
@@ -147,7 +147,7 @@ class WebUserPagesCest
         $I->assertSame(1, $I->em()->getRepository(UserEntity::class)->count(['email' => $other->email]));
     }
 
-    public function aWrongOrExpiredActivationKeyIsNotFound(IntegrationTester $I) : void
+    public function aWrongOrExpiredActivationKeyIsRefusedByTheButton(IntegrationTester $I) : void
     {
         $user = $I->createUser('inactivate', false);
 
@@ -159,9 +159,20 @@ class WebUserPagesCest
         $I->em()->persist($activation);
         $I->em()->flush();
 
-        $I->seePageIsRefused('/web.user.activation/?userId=' . $user->id . '&key=wrong-key', 404);
-        $I->seePageIsRefused('/web.user.activation/?userId=' . $user->id . '&key=' . $key, 404);
-        $I->seePageIsRefused('/web.user.activation/?userId=0&key=' . $key, 404);
+        $links = [
+            '/web.user.activation/?userId=' . $user->id . '&key=wrong-key',
+            '/web.user.activation/?userId=' . $user->id . '&key=' . $key,
+            '/web.user.activation/?userId=0&key=' . $key,
+        ];
+
+        foreach ($links as $link) {
+            // the page itself opens (a GET changes nothing), the button says the link is invalid and sends the visitor to the login
+            $I->pressLinkButton($link, '#frm-activateForm');
+            $I->seeResponseCodeIs(200);
+            $I->seeInCurrentUrl('/web.user.login/');
+            $I->see('Tento aktivační odkaz je neplatný nebo vypršel.');
+            $I->dontSee('byl úspěšně aktivován');
+        }
 
         $reloaded = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($reloaded);
@@ -225,6 +236,10 @@ class WebUserPagesCest
         $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $token);
 
         $I->amOnPage('/web.user.logout/');
+        $I->seeElement('#frm-logoutForm');
+        $I->assertSame(1, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]), 'Opening the address signed out.');
+
+        $I->submitForm('#frm-logoutForm', []);
         $I->seeResponseCodeIs(200);
         $I->seeElement('#frm-loginForm');
 
@@ -390,12 +405,20 @@ class WebUserPagesCest
         $newEmail = 'confirmed.' . strtolower($user->username) . '@example.com';
         $token = $this->emailChangeRequestWithToken($I, $user, $newEmail, new DateTimeImmutable('+1 hour'));
 
-        $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . str_repeat('0', 64));
+        $I->pressLinkButton('/web.user.confirm-email/?userId=' . $user->id . '&key=' . str_repeat('0', 64), '#frm-confirmForm');
         $I->seeResponseCodeIs(200);
+        $I->see('Tento odkaz pro potvrzení e-mailu je neplatný nebo vypršel.');
         $this->assertEmail($I, $user->id, $oldEmail);
 
+        // opening the link (a mail scanner does) changes nothing, the button does
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $token);
         $I->seeResponseCodeIs(200);
+        $this->assertEmail($I, $user->id, $oldEmail);
+        $I->assertNotNull($this->emailChangeRequest($I, $user->id), 'Opening the link used the request.');
+
+        $I->submitForm('#frm-confirmForm', []);
+        $I->seeResponseCodeIs(200);
+        $I->see('E-mail účtu byl změněn.');
         $this->assertEmail($I, $user->id, $newEmail);
         $I->assertNull($this->emailChangeRequest($I, $user->id));
         $I->assertSame(
@@ -411,7 +434,7 @@ class WebUserPagesCest
         );
         $I->assertSame(1, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $oldEmail]), 'The old address was not told.');
 
-        $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $token);
+        $I->pressLinkButton('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $token, '#frm-confirmForm');
         $this->assertEmail($I, $user->id, $newEmail);
     }
 
@@ -421,13 +444,14 @@ class WebUserPagesCest
         $other = $I->createUser('inexpiredother');
         $expired = $this->emailChangeRequestWithToken($I, $user, 'expired.' . strtolower($user->username) . '@example.com', new DateTimeImmutable('-1 minute'));
 
-        $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $expired);
+        $I->pressLinkButton('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $expired, '#frm-confirmForm');
         $this->assertEmail($I, $user->id, $user->email);
         $I->assertNull($this->emailChangeRequest($I, $user->id), 'The expired request stayed.');
 
         $taken = $this->emailChangeRequestWithToken($I, $user, $other->email, new DateTimeImmutable('+1 hour'));
 
-        $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $taken);
+        $I->pressLinkButton('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $taken, '#frm-confirmForm');
+        $I->see('Tuto adresu už používá jiný účet, e-mail nebyl změněn.');
         $this->assertEmail($I, $user->id, $user->email);
         $I->assertNull($this->emailChangeRequest($I, $user->id), 'The request for a taken address stayed.');
     }

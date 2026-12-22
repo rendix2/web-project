@@ -64,7 +64,15 @@ class EmailChangeCest
         $I->assertMatchesRegularExpression('~^/web\.user\.cancel-email-change/\?userId=' . $user->id . '&key=[0-9a-f]{64}$~', $cancel);
         $I->assertNotSame($confirm, $cancel);
 
+        // opening the link (a mail scanner does) changes nothing, the button does
         $I->amOnPage($confirm);
+        $I->seeElement(Locator::find('form', ['id' => 'frm-confirmForm']));
+        $opened = $I->reload(UserEntity::class, $user->id);
+        $I->assertNotNull($opened);
+        $I->assertSame($old, $opened->email);
+        $I->assertCount(1, $I->em()->getRepository(UserEmailChangeRequestEntity::class)->findBy(['user' => $user->id]));
+
+        $I->click(Locator::find('button', ['name' => 'confirm']));
         $I->waitForMessage('E-mail účtu byl změněn.');
         $changed = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($changed);
@@ -102,6 +110,7 @@ class EmailChangeCest
         $I->assertSame($current, $kept->email);
 
         $I->amOnPage($confirm);
+        $I->click(Locator::find('button', ['name' => 'confirm']));
         $I->waitForMessage('Tento odkaz pro potvrzení e-mailu je neplatný nebo vypršel.');
         $unchanged = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($unchanged);

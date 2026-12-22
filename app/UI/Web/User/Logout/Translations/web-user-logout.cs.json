@@ -1,3 +1,6 @@
 {
+  "header": "Odhlášení",
+  "explanation": "Odhlásí vás z tohoto zařízení.",
+  "form.submit": "Odhlásit se",
   "success": "Odhlášení bylo úspěšné"
 }

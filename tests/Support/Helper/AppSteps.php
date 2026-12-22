@@ -138,6 +138,17 @@ class AppSteps extends Module
     }
 
     /**
+     * A link of a mail the way a person uses it: the page is opened (a GET, which changes nothing) and the button of its form is pressed
+     * (the POST that changes the state: activation, confirmation of a new e-mail).
+     */
+    public function pressLinkButton(string $url, string $formId) : void
+    {
+        $browser = $this->browser();
+        $browser->amOnPage($url);
+        $browser->submitForm($formId, []);
+    }
+
+    /**
      * The entity again from the database: the EntityManager is shared with the application of the test, clear() forgets what the
      * requests left in it.
      *

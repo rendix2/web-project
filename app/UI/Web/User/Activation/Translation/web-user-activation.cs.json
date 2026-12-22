@@ -1,3 +1,7 @@
 {
+  "header": "Aktivace účtu",
+  "explanation": "Klepnutím na tlačítko účet aktivujete. Samotné otevření odkazu nic nemění.",
+  "form.submit": "Aktivovat účet",
+  "invalid": "Tento aktivační odkaz je neplatný nebo vypršel. Můžete si nechat poslat nový.",
   "success": "Váš účet byl úspěšně aktivován, nyní se můžete přihlásit."
 }

@@ -1,4 +1,7 @@
 {
+  "header": "Potvrzení nového e-mailu",
+  "explanation": "Klepnutím na tlačítko změníte e-mail účtu na tuto adresu. Samotné otevření odkazu nic nemění.",
+  "form.submit": "Potvrdit nový e-mail",
   "success": "E-mail účtu byl změněn.",
   "invalid": "Tento odkaz pro potvrzení e-mailu je neplatný nebo vypršel.",
   "taken": "Tuto adresu už používá jiný účet, e-mail nebyl změněn."

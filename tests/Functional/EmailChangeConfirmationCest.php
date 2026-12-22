@@ -99,7 +99,14 @@ class EmailChangeConfirmationCest
         $this->submitChange($I, $newEmail, self::PASSWORD);
         $key = $this->keyFromMail($I, $newEmail);
 
+        // a mail scanner opens every link: that alone changes nothing
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
+        $I->seeResponseCodeIs(200);
+        $I->seeElement('#frm-confirmForm');
+        $I->assertSame($oldEmail, $this->reload($I, $user)->email, 'Opening the link changed the e-mail.');
+        $I->assertNotNull($this->request($I, $user), 'Opening the link used the request.');
+
+        $I->submitForm('#frm-confirmForm', []);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
@@ -123,6 +130,7 @@ class EmailChangeConfirmationCest
 
         // the link works once
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
+        $I->submitForm('#frm-confirmForm', []);
         $I->assertSame($newEmail, $this->reload($I, $user)->email);
     }
 
@@ -135,6 +143,7 @@ class EmailChangeConfirmationCest
         $key = $this->keyFromMail($I, $newEmail);
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . str_repeat('0', 64));
+        $I->submitForm('#frm-confirmForm', []);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->assertSame($user->email, $this->reload($I, $user)->email);
 
@@ -144,6 +153,7 @@ class EmailChangeConfirmationCest
         $this->em($I)->flush();
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
+        $I->submitForm('#frm-confirmForm', []);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->assertSame($user->email, $this->reload($I, $user)->email, 'An expired link changed the e-mail.');
     }
@@ -168,6 +178,7 @@ class EmailChangeConfirmationCest
             ->execute();
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
+        $I->submitForm('#frm-confirmForm', []);
         $I->dontSeeInSource('id="tracy-bs"');
 
         $I->assertSame($user->email, $this->reload($I, $user)->email);
@@ -197,6 +208,7 @@ class EmailChangeConfirmationCest
         $I->assertNull($this->request($I, $user), 'The button did not cancel the request.');
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
+        $I->submitForm('#frm-confirmForm', []);
         $I->assertSame($user->email, $this->reload($I, $user)->email, 'The cancelled request changed the e-mail.');
     }
 
@@ -213,6 +225,7 @@ class EmailChangeConfirmationCest
         $I->assertSame(1, $this->em($I)->getRepository(UserEmailChangeRequestEntity::class)->count(['user' => $user->id]));
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $firstKey);
+        $I->submitForm('#frm-confirmForm', []);
         $I->assertSame($user->email, $this->reload($I, $user)->email, 'The link of the replaced request still works.');
     }
 

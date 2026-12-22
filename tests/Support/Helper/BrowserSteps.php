@@ -45,8 +45,11 @@ class BrowserSteps extends Module
 
     public function signOutInBrowser() : void
     {
+        // the page of the sign out (the administration has no button of its own) and its button: signing out is a POST, never a link
         $browser = $this->browser();
         $browser->amOnPage('/web.user.logout/');
+        $browser->waitForElement(Locator::find('form', ['id' => 'frm-logoutForm']), 10);
+        $browser->click(Locator::find('button', ['name' => 'logout']));
         $this->waitForMessage('Odhlášení bylo úspěšné');
     }
 

@@ -5,6 +5,7 @@ namespace Tests\Negative;
 use Codeception\Attribute\DataProvider;
 use Codeception\Attribute\Group;
 use Codeception\Example;
+use Codeception\Util\Locator;
 use Nette\Application\BadRequestException;
 use Tests\Support\NegativeTester;
 
@@ -60,9 +61,27 @@ class LinksRefuseWrongSecretsCest
     {
         try {
             $I->amOnPage($url);
+            $this->press($I, $url);
         } catch (BadRequestException $exception) {
             $I->startFollowingRedirects();
             $I->assertLessThan(500, $exception->getCode(), $url);
+        }
+    }
+
+    /**
+     * The link opens a page with a button (a GET changes nothing): the button with the wrong secret is refused the same way.
+     */
+    private function press(NegativeTester $I, string $url) : void
+    {
+        $forms = ['frm-activateForm', 'frm-confirmForm', 'frm-cancelForm'];
+
+        foreach ($forms as $form) {
+            if ($I->grabMultiple(Locator::find('form', ['id' => $form]), 'id') === []) {
+                continue;
+            }
+
+            $I->submitForm(Locator::find('form', ['id' => $form]), []);
+            $I->assertTrue($I->em()->isOpen(), $url . ': a database error was caught by pressing the button.');
         }
     }
 

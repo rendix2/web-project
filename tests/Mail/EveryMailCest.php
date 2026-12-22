@@ -109,8 +109,19 @@ class EveryMailCest
         $I->em()->clear();
         $I->assertTrue($sent['storesHashOf']($secret), 'The database does not hold the SHA-256 hash of the secret of the mail.');
 
-        // the link opens: what it promises happens
+        // the link opens: what it promises happens. A link that changes a state only shows a page with a button (a mail scanner opens every
+        // link): opening it did nothing yet, the button does it
+        $buttons = [
+            '/web.user.activation/' => '#frm-activateForm',
+            '/web.user.confirm-email/' => '#frm-confirmForm',
+        ];
         $I->amOnPage($link);
+
+        if (array_key_exists($sent['path'], $buttons)) {
+            $I->assertFalse($sent['afterOpening'](), 'Opening the link of the mail alone already did what the button promises.');
+            $I->submitForm($buttons[$sent['path']], []);
+        }
+
         $I->assertTrue($sent['afterOpening'](), 'Opening the link of the mail did not do what it promises.');
     }
 

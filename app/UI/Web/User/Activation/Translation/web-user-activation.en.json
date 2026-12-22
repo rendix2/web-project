@@ -1,3 +1,7 @@
 {
+  "header": "Account activation",
+  "explanation": "Press the button to activate the account. Opening the link alone changes nothing.",
+  "form.submit": "Activate the account",
+  "invalid": "This activation link is invalid or has expired. You can ask for a new one.",
   "success": "Your account has been activated, you can now log in."
 }

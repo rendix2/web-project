@@ -49,19 +49,19 @@ final readonly class PageContract
 
         ksort($grids);
         $title = $this->crawler->filterXPath('//title');
+        // links and the button of the sign out (a form in the navigation)
+        $navigation = '//nav[contains(concat(" ", normalize-space(@class), " "), " navbar ")]//*[self::a or self::button][normalize-space(.) != ""]';
 
         return [
             'title' => $this->normalize($title->count() > 0 ? $title->text() : ''),
             'headings' => $this->texts($this->crawler->filterXPath('//h1|//h2|//h3|//h4|//h5|//h6')),
             'breadcrumb' => $this->texts($this->crawler->filterXPath('//*[contains(@class, "breadcrumb")]//li')),
-            'navigation' => $this->texts(
-                $this->crawler->filterXPath('//nav[contains(concat(" ", normalize-space(@class), " "), " navbar ")]//a[normalize-space(.) != ""]')
-            ),
+            'navigation' => $this->texts($this->crawler->filterXPath($navigation)),
             'forms' => $this->forms(),
             'buttons' => $this->texts(
                 $this->crawler
                     ->filterXPath(
-                        '//button[not(ancestor::*[contains(@class, "datagrid")])][normalize-space(.) != ""]'
+                        '//button[not(ancestor::nav)][not(ancestor::*[contains(@class, "datagrid")])][normalize-space(.) != ""]'
                         . '|//a[contains(concat(" ", normalize-space(@class), " "), " btn ")][not(ancestor::*[contains(@class, "datagrid")])]'
                     )
             ),
@@ -106,7 +106,7 @@ final readonly class PageContract
     private function forms() : array
     {
         return $this->crawler
-            ->filterXPath('//form[not(ancestor::*[contains(@class, "datagrid")])][not(contains(@id, "-filter"))]')
+            ->filterXPath('//form[not(ancestor::nav)][not(ancestor::*[contains(@class, "datagrid")])][not(contains(@id, "-filter"))]')
             ->each(
                 function (Crawler $form) : array {
                     $fields = $form->filterXPath('.//input[@name and not(@type="hidden")]|.//select[@name]|.//textarea[@name]')

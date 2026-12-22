@@ -93,7 +93,8 @@ class LoginLogoutCest
         $I->seeResponseCodeIs(200);
         $I->seeCookie(AutoLoginAuthenticator::COOKIE_NAME);
 
-        $I->amOnPage('/web.user.logout/');
+        // the button of the navigation (a POST of the signal of the logout form), not a link
+        $I->submitForm('form[data-menu="logout"]', []);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->dontSeeCookie(AutoLoginAuthenticator::COOKIE_NAME);
@@ -111,6 +112,40 @@ class LoginLogoutCest
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->dontSee('Již jste přihlášeni.');
+    }
+
+    public function openingTheLogoutAddressDoesNotSignOut(FunctionalTester $I) : void
+    {
+        $userEntity = $this->createActiveUser($I, 'logoutget');
+
+        $I->amOnPage('/web.user.login/');
+        $I->checkOption('#frm-loginForm-stayLoggedIn');
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $userEntity->username,
+                'password' => self::PASSWORD,
+            ],
+        );
+        $I->seeCookie(AutoLoginAuthenticator::COOKIE_NAME);
+
+        // a link on another site, an image, a prefetch or a mail scanner is a GET: it must not sign anybody out
+        $I->amOnPage('/web.user.logout/');
+        $I->seeResponseCodeIs(200);
+        $I->seeCurrentUrlEquals('/web.user.logout/');
+        $I->seeElement('#frm-logoutForm');
+        $I->seeCookie(AutoLoginAuthenticator::COOKIE_NAME);
+        $I->amOnPage('/web.user.edit/');
+        $I->seeCurrentUrlEquals('/web.user.edit/');
+
+        // the button of the page itself signs out
+        $I->amOnPage('/web.user.logout/');
+        $I->submitForm('#frm-logoutForm', []);
+        $I->seeInCurrentUrl('/web.user.login/');
+        $I->dontSeeCookie(AutoLoginAuthenticator::COOKIE_NAME);
+        $I->amOnPage('/web.user.edit/');
+        $I->seeInCurrentUrl('/web.user.login/');
+        $I->seeElement('#frm-loginForm');
     }
 
     public function loggingOutWhileAlreadyLoggedOutRedirectsInsteadOfErroring(FunctionalTester $I) : void

@@ -1,3 +1,6 @@
 {
+  "header": "Sign out",
+  "explanation": "Signs you out on this device.",
+  "form.submit": "Sign out",
   "success": "Logout was successful"
 }

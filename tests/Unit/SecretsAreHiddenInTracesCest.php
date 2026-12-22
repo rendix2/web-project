@@ -153,17 +153,34 @@ class SecretsAreHiddenInTracesCest
         return false;
     }
 
+    /**
+     * A declared property and a promoted parameter of the constructor (which is no `Stmt\Property` in the syntax tree).
+     */
     private function hasSecretProperty(Class_ $class) : bool
     {
         foreach ($class->getProperties() as $property) {
             foreach ($property->props as $item) {
-                if ($this->isTextType($property->type) && Strings::match($item->name->toString(), '~password|passwd|token|secret~i') !== null) {
+                if ($this->isSecretPropertyName($item->name->toString(), $property->type)) {
                     return true;
                 }
             }
         }
 
-        return false;
+        $constructor = $class->getMethod('__construct');
+
+        if ($constructor === null) {
+            return false;
+        }
+
+        return array_any(
+            $constructor->params,
+            fn (Param $param) : bool => $param->isPromoted() && $this->isSecretPropertyName($this->name($param), $param->type),
+        );
+    }
+
+    private function isSecretPropertyName(string $name, Node\ComplexType|Node\Identifier|Node\Name|null $type) : bool
+    {
+        return $this->isTextType($type) && Strings::match($name, self::SECRET_NAME) !== null;
     }
 
     private function name(Param $param) : string

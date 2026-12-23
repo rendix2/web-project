@@ -27,7 +27,8 @@ class PasswordResetLinkOfAnotherUserCest
         $expired->validUntil = new DateTimeImmutable('-1 minute');
         $I->em()->flush();
 
-        $state = $I->grabService(PasswordResetFacade::class)->inspect((string) $user->id, 'expired-' . $user->id);
+        $facade = $I->grabService(PasswordResetFacade::class);
+        $state = $I->linkStateOf(static fn () => $facade->check((string) $user->id, 'expired-' . $user->id));
 
         $I->assertSame(LinkState::Expired, $state);
         $I->em()->flush();

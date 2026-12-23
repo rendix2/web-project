@@ -6,6 +6,8 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Enum\LinkState;
+use App\Service\PasswordResetLinkException;
 use Codeception\Module;
 use Contributte\Codeception\Module\NetteApplicationModule;
 use Contributte\Codeception\Module\NetteDIModule;
@@ -275,6 +277,23 @@ class AppSteps extends Module
         preg_match('~[0-9a-f]{64}~', $mail, $match);
 
         return $match[0] ?? '';
+    }
+
+    /**
+     * What a password reset link is worth, from what the facade did with it: Valid when the call went through, the state of the
+     * exception otherwise (the facade throws, it does not return a verdict).
+     *
+     * @param callable(): mixed $call
+     */
+    public function linkStateOf(callable $call) : LinkState
+    {
+        try {
+            $call();
+        } catch (PasswordResetLinkException $exception) {
+            return $exception->state;
+        }
+
+        return LinkState::Valid;
     }
 
     /**

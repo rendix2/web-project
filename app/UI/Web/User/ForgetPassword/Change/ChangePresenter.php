@@ -8,6 +8,7 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Enum\FlashType;
 use App\Model\Enum\LinkState;
 use App\Model\Facade\PasswordResetFacade;
+use App\Service\PasswordResetLinkException;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\Attributes\Requires;
 use Nette\Application\UI\Form;
@@ -31,14 +32,10 @@ class ChangePresenter extends Presenter
 
     public function actionDefault(string $userId, #[\SensitiveParameter] string $forgetKey) : void
     {
-        $state = $this->passwordResetFacade->inspect($userId, $forgetKey);
-
-        if ($state === LinkState::Unknown) {
-            $this->error('Tento odkaz pro obnovu hesla je neplatný.', IResponse::S404_NotFound);
-        }
-
-        if ($state === LinkState::Expired) {
-            $this->error('Tento odkaz pro obnovu hesla je expirovaný.', IResponse::S403_Forbidden);
+        try {
+            $this->passwordResetFacade->check($userId, $forgetKey);
+        } catch (PasswordResetLinkException $exception) {
+            $this->refuse($exception);
         }
     }
 
@@ -76,7 +73,13 @@ class ChangePresenter extends Presenter
     {
         $values = $form->getUntrustedValues(ChangePasswordValues::class);
 
-        if ($this->passwordResetFacade->wasUsedBefore($this->linkUser(), $this->linkSecret(), $values->password)) {
+        try {
+            $usedBefore = $this->passwordResetFacade->wasUsedBefore($this->linkUser(), $this->linkSecret(), $values->password);
+        } catch (PasswordResetLinkException $exception) {
+            $this->refuse($exception);
+        }
+
+        if ($usedBefore) {
             $form->addError('admin-user-edit.form.password.alreadyUsed');
             $this->redrawControl('editFormWrapper');
             $this->redrawControl('editForm');
@@ -90,15 +93,7 @@ class ChangePresenter extends Presenter
 
         try {
             // the link is checked again HERE: a signal sent to another action of this presenter never runs actionDefault()
-            $state = $this->passwordResetFacade->reset($this->linkUser(), $this->linkSecret(), $values->password);
-
-            if ($state === LinkState::Expired) {
-                $this->error('Tento odkaz pro obnovu hesla je expirovaný.', IResponse::S403_Forbidden);
-            }
-
-            if ($state !== LinkState::Valid) {
-                $this->error('Tento odkaz pro obnovu hesla je neplatný.', IResponse::S404_NotFound);
-            }
+            $this->passwordResetFacade->reset($this->linkUser(), $this->linkSecret(), $values->password);
 
             $flash = new stdClass();
             $flash->place = 'general';
@@ -107,6 +102,8 @@ class ChangePresenter extends Presenter
 
             $this->flashMessage($flash);
             $this->redirect(':Web:User:Login:default');
+        } catch (PasswordResetLinkException $exception) {
+            $this->refuse($exception);
         } catch (DbalException $exception) {
             $this->logger->log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
@@ -117,6 +114,15 @@ class ChangePresenter extends Presenter
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
         }
+    }
+
+    private function refuse(PasswordResetLinkException $exception) : never
+    {
+        if ($exception->state === LinkState::Expired) {
+            $this->error('Tento odkaz pro obnovu hesla je expirovaný.', IResponse::S403_Forbidden);
+        }
+
+        $this->error('Tento odkaz pro obnovu hesla je neplatný.', IResponse::S404_NotFound);
     }
 
     private function linkUser() : string

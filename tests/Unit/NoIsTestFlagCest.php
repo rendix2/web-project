@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use Nette\Utils\FileSystem;
 use Nette\Utils\Finder;
 use Nette\Utils\Strings;
 use Tests\Support\UnitTester;
@@ -21,7 +22,7 @@ class NoIsTestFlagCest
         foreach (Finder::findFiles('*.php')->from($root . '/app') as $file) {
             $scanned++;
 
-            if (Strings::match((string) file_get_contents($file->getPathname()), '~\bisTest\b|\bTEST_USER_AGENT\b|\bHTTP_USER_AGENT\b~') !== null) {
+            if (Strings::match(FileSystem::read($file->getPathname()), '~\bisTest\b|\bTEST_USER_AGENT\b|\bHTTP_USER_AGENT\b~') !== null) {
                 $found[] = substr($file->getPathname(), strlen($root) + 1);
             }
         }

@@ -10,6 +10,7 @@ use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\LinkState;
 use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
+use App\Service\PasswordResetLinkException;
 use App\Service\UserPasswordService;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
@@ -53,13 +54,13 @@ class PasswordFacadesCest
         $I->em()->persist($request);
         $I->em()->flush();
 
-        $I->assertSame(LinkState::Valid, $facade->inspect((string) $user->id, 'key-' . $user->id));
-        $I->assertSame(LinkState::Unknown, $facade->inspect((string) $user->id, 'another key'));
+        $I->assertSame(LinkState::Valid, $I->linkStateOf(static fn () => $facade->check((string) $user->id, 'key-' . $user->id)));
+        $I->assertSame(LinkState::Unknown, $I->linkStateOf(static fn () => $facade->check((string) $user->id, 'another key')));
 
         $request->validUntil = new DateTimeImmutable('-1 minute');
         $I->em()->flush();
 
-        $I->assertSame(LinkState::Expired, $facade->inspect((string) $user->id, 'key-' . $user->id));
+        $I->assertSame(LinkState::Expired, $I->linkStateOf(static fn () => $facade->check((string) $user->id, 'key-' . $user->id)));
         $I->assertSame(0, $I->em()->getRepository(UserPasswordRequestEntity::class)->count(['user' => $user->id]), 'An expired link kept its request.');
     }
 
@@ -111,7 +112,7 @@ class PasswordFacadesCest
         $I->em()->persist($request);
         $I->em()->flush();
 
-        $I->assertSame(LinkState::Valid, $facade->reset((string) $user->id, 'key-' . $user->id, self::NEW_PASSWORD));
+        $I->assertSame(LinkState::Valid, $I->linkStateOf(static fn () => $facade->reset((string) $user->id, 'key-' . $user->id, self::NEW_PASSWORD)));
 
         $saved = $I->reload($user::class, $user->id);
         $I->assertNotNull($saved);
@@ -136,12 +137,15 @@ class PasswordFacadesCest
         $facade = $I->grabService(PasswordResetFacade::class);
         $hash = $user->password;
 
-        $I->assertSame(LinkState::Unknown, $facade->reset((string) $user->id, 'wrong-secret', self::NEW_PASSWORD));
-        $I->assertSame(LinkState::Unknown, $facade->reset((string) $user->id, '', self::NEW_PASSWORD));
-        $I->assertSame(LinkState::Unknown, $facade->reset((string) $user->id, 'other-secret', self::NEW_PASSWORD));
-        $I->assertSame(LinkState::Unknown, $facade->reset('not-a-number', 'other-secret', self::NEW_PASSWORD));
-        $I->assertFalse($facade->wasUsedBefore((string) $user->id, 'wrong-secret', IntegrationTester::PASSWORD));
-        $I->assertSame(LinkState::Expired, $facade->reset((string) $user->id, 'expired-secret', self::NEW_PASSWORD));
+        $I->assertSame(LinkState::Unknown, $I->linkStateOf(static fn () => $facade->reset((string) $user->id, 'wrong-secret', self::NEW_PASSWORD)));
+        $I->assertSame(LinkState::Unknown, $I->linkStateOf(static fn () => $facade->reset((string) $user->id, '', self::NEW_PASSWORD)));
+        $I->assertSame(LinkState::Unknown, $I->linkStateOf(static fn () => $facade->reset((string) $user->id, 'other-secret', self::NEW_PASSWORD)));
+        $I->assertSame(LinkState::Unknown, $I->linkStateOf(static fn () => $facade->reset('not-a-number', 'other-secret', self::NEW_PASSWORD)));
+        $I->expectThrowable(
+            PasswordResetLinkException::class,
+            static fn () => $facade->wasUsedBefore((string) $user->id, 'wrong-secret', IntegrationTester::PASSWORD)
+        );
+        $I->assertSame(LinkState::Expired, $I->linkStateOf(static fn () => $facade->reset((string) $user->id, 'expired-secret', self::NEW_PASSWORD)));
 
         $saved = $I->reload($user::class, $user->id);
         $I->assertNotNull($saved);

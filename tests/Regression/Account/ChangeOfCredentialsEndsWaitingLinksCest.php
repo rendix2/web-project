@@ -96,7 +96,8 @@ class ChangeOfCredentialsEndsWaitingLinksCest
      */
     private function resetPassword(RegressionTester $I, UserEntity $user, string $token) : void
     {
-        $state = $I->grabService(PasswordResetFacade::class)->reset((string) $user->id, 'forget' . $token, 'Another-Passw0rd-1');
+        $facade = $I->grabService(PasswordResetFacade::class);
+        $state = $I->linkStateOf(static fn () => $facade->reset((string) $user->id, 'forget' . $token, 'Another-Passw0rd-1'));
         $I->assertSame(LinkState::Valid, $state);
     }
 

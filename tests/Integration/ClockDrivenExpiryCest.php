@@ -128,10 +128,10 @@ class ClockDrivenExpiryCest
             $I->grabService(UserLoginAttemptCheckService::class),
         );
 
-        $I->assertSame(LinkState::Valid, $facade->inspect((string) $user->id, 'key-' . $user->id));
+        $I->assertSame(LinkState::Valid, $I->linkStateOf(static fn () => $facade->check((string) $user->id, 'key-' . $user->id)));
 
         $clock->moveTo(new DateTimeImmutable('2030-01-01 12:00:01'));
 
-        $I->assertSame(LinkState::Expired, $facade->inspect((string) $user->id, 'key-' . $user->id));
+        $I->assertSame(LinkState::Expired, $I->linkStateOf(static fn () => $facade->check((string) $user->id, 'key-' . $user->id)));
     }
 }

@@ -73,7 +73,7 @@ class TestsUseTheirOwnDatabaseCest
             );
         }
 
-        $I->assertGreaterThanOrEqual(0, $builders);
+        $I->assertGreaterThan(0, $builders, 'The scan found no test that builds a container: the guard would watch nothing.');
     }
 
     public function noWebServerBecomesAnotherEnvironmentByFile(UnitTester $I) : void

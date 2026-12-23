@@ -92,6 +92,27 @@ class MigrationConventionsCest
         $this->assertRule($I, self::RULE_ONE_TABLE, 'Split the migration: one migration changes the structure of one table (a literal name)');
     }
 
+    public function theTableOfCommentStatementIsItsName(UnitTester $I) : void
+    {
+        $twoTables = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $this->addSql("COMMENT ON TABLE member IS \'b\'");');
+        $I->assertNotSame([], $twoTables[self::RULE_ONE_TABLE], 'Comments of two tables in one migration.');
+
+        $oneTable = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
+        $I->assertSame([], $oneTable[self::RULE_ONE_TABLE], 'A comment and a change of the same table.');
+    }
+
+    /**
+     * @return array<string, list<string>> rule => violations of a migration with this body of up() and of down()
+     */
+    private function checkSource(string $body) : array
+    {
+        $source = '<?php class Version { public function up($schema) { // why
+            ' . $body . ' } public function down($schema) { // why
+            ' . $body . ' } }';
+
+        return $this->checkMigration(new ParserFactory()->createForHostVersion()->parse($source) ?? []);
+    }
+
     private function assertRule(UnitTester $I, string $rule, string $hint) : void
     {
         $violations = $this->violations();
@@ -295,7 +316,7 @@ class MigrationConventionsCest
 
         $tables = [];
 
-        if (preg_match_all('~\b(?:TABLE|ON)\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*"?(\w+)~', $statement, $matches) > 0) {
+        if (preg_match_all('~\b(?:ON\s+TABLE|TABLE|ON)\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*"?(\w+)~', $statement, $matches) > 0) {
             $tables = array_map(strtolower(...), $matches[1]);
         }
 
@@ -328,6 +349,11 @@ class MigrationConventionsCest
      */
     private function isSpecialSql(string $statement) : bool
     {
+        // DBAL ignores a changed comment of an existing TABLE (the Schema API handles the comments of columns)
+        if (preg_match('~^COMMENT\s+ON\s+TABLE\b~', $statement) === 1) {
+            return true;
+        }
+
         // the Schema API knows no functions and triggers
         if (preg_match('~^(?:CREATE(?:\s+OR\s+REPLACE)?|DROP)\s+(?:FUNCTION|TRIGGER)\b~', $statement) === 1) {
             return true;

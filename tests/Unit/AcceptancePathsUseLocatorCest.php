@@ -2,11 +2,12 @@
 
 namespace Tests\Unit;
 
+use Nette\Utils\Strings;
 use Tests\Support\UnitTester;
 
 /**
  * No hand written CSS selector either (`'#frm-loginForm'`, `'.card'`, `'table tr[data-id]'`): `Locator::find()`,
- * `Locator::firstElement()` ... build it. A CSS selector inside `firstElement()` and the like is NOT the rule either (decided by the user 2026-12-23: `Locator::find()` everywhere); the places `find()` cannot express yet are converted when the open decision is made (JavaScript in executeJS() is not a path).
+ * `Locator::firstElement()` ... build it. A CSS selector inside `firstElement()` and the like is NOT the rule either (decided by the user 2026-12-23: `Locator::find()` everywhere, only a bare element name is fine there); the places `find()` cannot express yet are counted in NOT_YET, a list that only shrinks (JavaScript in executeJS() is not a path).
  *
  * A path in an Acceptance test (and in the suites Smoke, Negative, Security, Performance, written after it: the older Integration / Regression / Mutation tests are converted when they are touched) is written with `Codeception\Util\Locator` (`Locator::find('button', ['name' => 'login'])`,
  * `Locator::firstElement('table > tbody > tr')`, `Locator::combine(...)`), not as a raw XPath string (`'//button[@name="login"]'`):
@@ -35,6 +36,29 @@ class AcceptancePathsUseLocatorCest
         . '|->(?:click|doubleClick|see|dontSee|seeElement|dontSeeElement|waitForElement\w*|grab\w+From|grabMultiple|moveMouseOver|scrollTo)'
         . '\(\s*(?:\'[^\'\n]*(?:\[| > |#)[^\'\n]*\'|"[^"\n]*(?:\[| > |#)[^"\n]*")~';
 
+    /**
+     * more than an element name handed to a Locator method: `firstElement('table > tbody > tr')` is a hand written CSS selector too (decided
+     * by the user 2026-12-23, from alfred a8828142). What `Locator::find()` cannot express yet is counted per file: a list that only shrinks
+     * (a new place fails, a converted one fails until the number is lowered).
+     */
+    private const string WRAPPED_PATTERN = '~Locator::(?:find|firstElement|lastElement|contains|elementAt|combine)\(\s*'
+        . '(?:\'[^\'\n]*[ >\[#.:][^\'\n]*\'|"[^"\n]*[ >\[#.:][^"\n]*")~';
+
+    /** file => how many hand written selectors inside a Locator method are left */
+    private const array NOT_YET = [
+        'Acceptance/InlineEditKeepsRowsCest.php' => 3,
+        'Acceptance/PasswordToggleCest.php' => 1,
+        'E2E/AdministrationGridsCest.php' => 1,
+        'Functional/AdminNavigationCest.php' => 2,
+        'Functional/DatagridTranslationsCest.php' => 1,
+        'Functional/FormIconsCest.php' => 2,
+        'Functional/SecurityHeadersCest.php' => 1,
+        'Integration/RegistrationSpamCest.php' => 1,
+        'Integration/WebUserPagesCest.php' => 1,
+        'Regression/Grid/FilterTextIsNotARegularExpressionCest.php' => 2,
+        'Regression/Ui/NavigationMarksTheShownPageCest.php' => 5,
+    ];
+
     public function noAcceptanceTestWritesRawCss(UnitTester $I) : void
     {
         $violations = array_merge(
@@ -43,6 +67,20 @@ class AcceptancePathsUseLocatorCest
         );
 
         $I->assertSame([], $violations, "Write the selector with Codeception\\Util\\Locator, not as a CSS string:\n" . implode("\n", $violations));
+    }
+
+    public function handWrittenCssInsideLocatorOnlyShrinks(UnitTester $I) : void
+    {
+        $found = [];
+
+        foreach ($this->violations($I, self::WRAPPED_PATTERN, array_merge(self::BROWSER_DIRECTORIES, self::PROCESS_DIRECTORIES)) as $place) {
+            $file = Strings::before($place, ':') ?? $place;
+            $found[$file] = ($found[$file] ?? 0) + 1;
+        }
+
+        ksort($found);
+
+        $I->assertSame(self::NOT_YET, $found, 'Write the selector with Locator::find() (NOT_YET only shrinks).');
     }
 
     public function noAcceptanceTestWritesRawXpath(UnitTester $I) : void

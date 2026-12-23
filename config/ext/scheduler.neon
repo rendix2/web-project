@@ -1,0 +1,9 @@
+# contributte/scheduler: `bin/console scheduler:run` (bin/scheduler.sh calls it every minute) runs the jobs that are due; a job that is
+# still running is not started again (the locks are in %schedulerDir%). A new job = a class `IJob` / `ExpressionJob` in app/ConsoleModule/Jobs.
+extensions:
+    contributte.scheduler: Contributte\Scheduler\DI\SchedulerExtension
+
+contributte.scheduler:
+    path: %schedulerDir%
+    jobs:
+        cleanup: App\ConsoleModule\Jobs\CleanupJob

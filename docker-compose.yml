@@ -34,7 +34,7 @@ services:
       - web-project-redis
     tty: true
 
-  # app:cleanup once a day (bin/scheduler.sh)
+  # scheduler:run every minute (bin/scheduler.sh): the jobs are in config/ext/scheduler.neon
   web-project-scheduler:
     build:
       context: ./

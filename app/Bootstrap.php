@@ -67,6 +67,8 @@ final readonly class Bootstrap
             'cacheDir' => $cacheDir,
             // dev: FileMailer writes the mails here instead of sending them
             'mailDir' => $tempDir . '/mails',
+            // the locks of the running jobs of the scheduler
+            'schedulerDir' => $tempDir . '/scheduler',
             'migrationsDir' => $appDir . '/Database/Migrations',
             'fixturesDir' => $appDir . '/Database/Fixtures',
             'entityDir' => $appDir . '/Model/Entity',

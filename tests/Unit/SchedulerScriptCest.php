@@ -5,7 +5,7 @@ namespace Tests\Unit;
 use Tests\Support\UnitTester;
 
 /**
- * bin/scheduler.sh runs the cleanup again and again; the development compose file starts it.
+ * bin/scheduler.sh calls `scheduler:run` every minute; the development compose file starts it.
  */
 class SchedulerScriptCest
 {
@@ -14,23 +14,23 @@ class SchedulerScriptCest
         $output = $this->run($I, 'echo ran', 3);
 
         $I->assertSame(3, substr_count($output, "ran\n"));
-        $I->assertSame(3, substr_count($output, 'cleanup done, next in 0s'));
+        $I->assertSame(3, substr_count($output, 'scheduler done'));
     }
 
     public function failedRunDoesNotStopIt(UnitTester $I) : void
     {
         $output = $this->run($I, 'false', 2);
 
-        $I->assertSame(2, substr_count($output, 'cleanup failed, next try in 0s'));
+        $I->assertSame(2, substr_count($output, 'scheduler failed, next call in 0s'));
     }
 
-    public function theDefaultCommandIsTheCleanupOnceDayAndComposeStartsIt(UnitTester $I) : void
+    public function theDefaultCommandIsTheSchedulerEveryMinuteAndComposeStartsIt(UnitTester $I) : void
     {
         $script = (string) file_get_contents(dirname(__DIR__, 2) . '/bin/scheduler.sh');
         $compose = (string) file_get_contents(dirname(__DIR__, 2) . '/docker-compose.yml');
 
-        $I->assertStringContainsString('console app:cleanup --no-interaction}', $script);
-        $I->assertStringContainsString('${CLEANUP_INTERVAL:-86400}', $script);
+        $I->assertStringContainsString('console scheduler:run --no-interaction}', $script);
+        $I->assertStringContainsString('${SCHEDULER_INTERVAL:-60}', $script);
         $I->assertStringNotContainsString("\r", $script, 'The shell does not read CRLF.');
         $I->assertStringContainsString('/var/www/html/bin/scheduler.sh', $compose);
     }
@@ -43,10 +43,9 @@ class SchedulerScriptCest
             $pipes,
             null,
             [
-                'CLEANUP_COMMAND' => $command,
-                'CLEANUP_RUNS' => (string) $runs,
-                'CLEANUP_INTERVAL' => '0',
-                'CLEANUP_RETRY' => '0',
+                'SCHEDULER_COMMAND' => $command,
+                'SCHEDULER_RUNS' => (string) $runs,
+                'SCHEDULER_INTERVAL' => '0',
                 'PATH' => '/usr/local/bin:/usr/bin:/bin',
             ],
         );

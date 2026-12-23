@@ -1,16 +1,16 @@
 #!/bin/sh
-# Runs `bin/console app:cleanup` once a day, forever. It is the command of a second container made from the web image
-# (docker-compose.yml: web-project-scheduler; production: readme.md), so no cron is needed on the server.
-# A failed run (for example the database is still starting) is tried again after an hour.
+# Calls `bin/console scheduler:run` (contributte/scheduler) every minute, forever: it runs the jobs that are due (config/ext/scheduler.neon,
+# classes in app/ConsoleModule/Jobs). It is the command of a second container made from the web image (docker-compose.yml:
+# web-project-scheduler; production: readme.md), so no cron is needed on the server. The scheduler asks the cron expression of every job
+# itself, so a minute that is missed (the database is still starting) is simply the next one.
 #
-# CLEANUP_INTERVAL / CLEANUP_RETRY  seconds between runs / after a failed run
-# CLEANUP_COMMAND, CLEANUP_RUNS     another command, stop after that many runs (0 = never): for the test
+# SCHEDULER_INTERVAL                 seconds between the calls (60: the finest cron expression is a minute)
+# SCHEDULER_COMMAND, SCHEDULER_RUNS  another command, stop after that many calls (0 = never): for the test
 set -u
 
-interval="${CLEANUP_INTERVAL:-86400}"
-retry="${CLEANUP_RETRY:-3600}"
-command="${CLEANUP_COMMAND:-php $(dirname "$0")/console app:cleanup --no-interaction}"
-max="${CLEANUP_RUNS:-0}"
+interval="${SCHEDULER_INTERVAL:-60}"
+command="${SCHEDULER_COMMAND:-php $(dirname "$0")/console scheduler:run --no-interaction}"
+max="${SCHEDULER_RUNS:-0}"
 
 # development only: temp/ and log/ are shared with the commands run from outside the container
 [ -e /.docker-production-build ] || umask 000
@@ -22,11 +22,9 @@ runs=0
 
 while true; do
     if $command; then
-        pause="$interval"
-        echo "$(date -Iseconds) cleanup done, next in ${pause}s"
+        echo "$(date -Iseconds) scheduler done"
     else
-        pause="$retry"
-        echo "$(date -Iseconds) cleanup failed, next try in ${pause}s"
+        echo "$(date -Iseconds) scheduler failed, next call in ${interval}s"
     fi
 
     runs=$((runs + 1))
@@ -35,6 +33,6 @@ while true; do
         exit 0
     fi
 
-    sleep "$pause" &
+    sleep "$interval" &
     wait $!
 done

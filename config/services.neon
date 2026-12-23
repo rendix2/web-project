@@ -20,6 +20,7 @@ decorator:
 
 includes:
     - ext/console.neon
+    - ext/scheduler.neon
     - ext/guzzle.neon
     - ext/nettrine.neon
     - ext/translation.neon

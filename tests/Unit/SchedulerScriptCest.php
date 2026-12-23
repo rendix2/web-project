@@ -31,6 +31,7 @@ class SchedulerScriptCest
 
         $I->assertStringContainsString('console scheduler:run --no-interaction}', $script);
         $I->assertStringContainsString('${SCHEDULER_INTERVAL:-60}', $script);
+        $I->assertStringContainsString('% interval', $script, 'The calls are aligned to the start of the minute.');
         $I->assertStringNotContainsString("\r", $script, 'The shell does not read CRLF.');
         $I->assertStringContainsString('/var/www/html/bin/scheduler.sh', $compose);
     }

@@ -65,7 +65,7 @@ Run the commands in the web container (`docker compose exec web-project-web <com
 | `make migration` | a new empty migration |
 | `make cached` | clears the web cache |
 | `npm run build` | builds the front-end after a change in `assets/` |
-| `php bin/console app:cleanup` | deletes expired records by hand; the job `cleanup` of `scheduler:run` does it every night at 03:00 (the service `web-project-scheduler` calls `scheduler:run` every minute: `docker compose logs web-project-scheduler`; `php bin/console scheduler:list`) |
+| `php bin/console app:cleanup` | deletes expired records by hand; the job `cleanup` of `scheduler:run` does it every hour at :17 (the service `web-project-scheduler` calls `scheduler:run` every minute: `docker compose logs web-project-scheduler`; `php bin/console scheduler:list`) |
 
 `make`, `make dirs-build` and `make php` delete or reinstall dependencies: read the `Makefile` before running them.
 
@@ -117,7 +117,7 @@ Production
 `config/env/prod.neon.dist`). Debug mode is off only inside that image. The image never migrates the database by itself.
 `.github/workflows/docker-publish.yml` writes `prod.neon` from the secret `PRODUCTION_NEON` and publishes the image.
 
-Expired records are deleted by the job `cleanup` of the scheduler (`scheduler:run`, every night at 03:00; `app:cleanup` does the same by hand). Run a second container of the same image for it, with the user `www-data`:
+Expired records are deleted by the job `cleanup` of the scheduler (`scheduler:run`, every hour at :17; `app:cleanup` does the same by hand). Run a second container of the same image for it, with the user `www-data`:
 
 	scheduler:
 	    image: <the published image>

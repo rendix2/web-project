@@ -8,19 +8,20 @@ use DateTime;
 use Tests\Support\IntegrationTester;
 
 /**
- * The scheduler of contributte/scheduler knows the job of the cleanup and asks its cron expression: every night at 03:00, nothing else.
+ * The scheduler of contributte/scheduler knows the job of the cleanup and asks its cron expression: every hour at :17, nothing else.
  */
 class SchedulerCest
 {
-    public function theCleanupIsDueEveryNightAtThreeAndNeverAtAnotherMinute(IntegrationTester $I) : void
+    public function theCleanupIsDueEveryHourAtMinuteSeventeenOnly(IntegrationTester $I) : void
     {
         $job = $I->grabService(IScheduler::class)->get('cleanup');
         $I->assertInstanceOf(CleanupJob::class, $job);
 
-        $I->assertTrue($job->isDue(new DateTime('2030-01-01 03:00:00')));
-        $I->assertFalse($job->isDue(new DateTime('2030-01-01 03:01:00')));
-        $I->assertFalse($job->isDue(new DateTime('2030-01-01 02:59:00')));
-        $I->assertFalse($job->isDue(new DateTime('2030-01-01 15:00:00')));
+        $I->assertTrue($job->isDue(new DateTime('2030-01-01 03:17:00')));
+        $I->assertTrue($job->isDue(new DateTime('2030-01-01 15:17:00')));
+        $I->assertFalse($job->isDue(new DateTime('2030-01-01 03:18:00')));
+        $I->assertFalse($job->isDue(new DateTime('2030-01-01 03:16:00')));
+        $I->assertFalse($job->isDue(new DateTime('2030-01-01 03:00:00')));
     }
 
     public function theSchedulerHoldsTheCleanupJob(IntegrationTester $I) : void

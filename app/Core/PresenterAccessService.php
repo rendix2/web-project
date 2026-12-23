@@ -57,7 +57,7 @@ class PresenterAccessService
                 fn () : bool => $this->autoLoginService->pullPasswordChangedNotice(),
                 $reflection->getAttributes(RequiresLogin::class) !== [],
                 $resources,
-                $presenter->getUser()->isLoggedIn(),
+                fn () : bool => $presenter->getUser()->isLoggedIn(),
                 fn (string $resource) : bool => $presenter->getUser()->isAllowed($resource),
             );
 

@@ -15,6 +15,7 @@ class PresenterAccessRule
     /**
      * @param callable(): bool $passwordChangedNotice whether the session ended by a password change (taking the notice out of the session)
      * @param list<string> $resources the permissions the presenter asks for
+     * @param callable(): bool $signedIn whether a user is signed in; asked only for a presenter that needs a login (asking starts the session)
      * @param callable(string): bool $isAllowed whether the signed in user has the permission
      */
     public function verdict(
@@ -22,7 +23,7 @@ class PresenterAccessRule
         callable $passwordChangedNotice,
         bool $requiresLogin,
         array $resources,
-        bool $signedIn,
+        callable $signedIn,
         callable $isAllowed,
     ) : AccessVerdict
     {
@@ -38,7 +39,7 @@ class PresenterAccessRule
             return AccessVerdict::Pass;
         }
 
-        if (!$signedIn) {
+        if (!$signedIn()) {
             return AccessVerdict::LoginRequired;
         }
 

@@ -34,7 +34,7 @@ class PresenterAccessRuleCest
             fn () : bool => $notice,
             $requiresLogin,
             $resources,
-            $signedIn,
+            fn () : bool => $signedIn,
             fn (string $resource) : bool => in_array($resource, $allowed, true),
         );
 
@@ -55,12 +55,34 @@ class PresenterAccessRuleCest
             },
             true,
             ['users'],
-            false,
+            fn () : bool => false,
             fn () : bool => false,
         );
 
         $I->assertSame(AccessVerdict::Pass, $verdict);
         $I->assertCount(0, $asked);
+    }
+
+    public function publicPresenterNeverAsksWhetherUserIsSignedIn(UnitTester $I) : void
+    {
+        /** @var ArrayObject<int, string> $asked */
+        $asked = new ArrayObject();
+
+        $verdict = new PresenterAccessRule()->verdict(
+            false,
+            fn () : bool => false,
+            false,
+            [],
+            function () use ($asked) : bool {
+                $asked[] = 'signedIn';
+
+                return false;
+            },
+            static fn () : bool => false,
+        );
+
+        $I->assertSame(AccessVerdict::Pass, $verdict);
+        $I->assertCount(0, $asked, 'Asking starts the session of a visitor of a public page.');
     }
 
     public function theAuthorizatorIsAskedOnlyUntilTheFirstRefusal(UnitTester $I) : void
@@ -73,7 +95,7 @@ class PresenterAccessRuleCest
             fn () : bool => false,
             false,
             ['users', 'roles', 'mails'],
-            true,
+            fn () : bool => true,
             function (string $resource) use ($asked) : bool {
                 $asked[] = $resource;
 
@@ -95,7 +117,7 @@ class PresenterAccessRuleCest
             fn () : bool => false,
             false,
             ['users'],
-            false,
+            fn () : bool => false,
             function (string $resource) use ($asked) : bool {
                 $asked[] = $resource;
 

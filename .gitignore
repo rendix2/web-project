@@ -16,7 +16,6 @@ package-lock.json
 
 # assets
 www/assets
-www/dist
 
 # composer
 vendor

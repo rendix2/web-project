@@ -61,6 +61,8 @@ class InlineEditAjaxCest
             ],
         );
         $I->amOnPage('/admin.user.list/');
+        // without it an error page that shows the source of the template would satisfy seeInSource()
+        $I->seePageIsOk('/admin.user.list/');
 
         $I->seeInSource('datagrid-inline-edit-trigger');
     }

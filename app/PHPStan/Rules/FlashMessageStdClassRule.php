@@ -11,8 +11,8 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
-
-// OPRAVA: Používáme správnou třídu a metody pro VerbosityLevel
+use PHPStan\Type\VerbosityLevel;
+use stdClass;
 
 /**
  * @implements Rule<MethodCall>
@@ -50,10 +50,14 @@ final class FlashMessageStdClassRule implements Rule
         }
 
         $messageArgumentType = $scope->getType($args[0]->value);
-        if ($messageArgumentType->isString()->yes()) {
+        $stdClassType = new ObjectType(stdClass::class);
+
+        // anything that is not surely a \stdClass is refused: a string, ?string, a union with a string and mixed too
+        if (!$stdClassType->isSuperTypeOf($messageArgumentType)->yes()) {
             return [
                 RuleErrorBuilder::message(
-                    'Method flashMessage() should accept first parameter of type \stdClass. flashMessage() was called with string parameter.'
+                    'Method flashMessage() should accept first parameter of type \stdClass. flashMessage() was called with '
+                    . $messageArgumentType->describe(VerbosityLevel::typeOnly()) . '.'
                 )
                     ->identifier('flashMessage.stringNotStdClass')
                     ->build(),

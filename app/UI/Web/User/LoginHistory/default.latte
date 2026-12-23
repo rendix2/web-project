@@ -13,7 +13,7 @@
             <p n:if="$logins === []" class="mb-0">{_web-user-loginHistory.none}</p>
 
             <ol n:if="$logins !== []" class="timeline" data-login-history>
-                <li n:foreach="$logins as $login" class="timeline-item">
+                <li n:foreach="$logins as $login" class="timeline-item" data-timeline="login">
                     <span class="fw-semibold">{$login->createdAt|timeAgo}</span>
                     <span class="text-muted small">{$login->createdAt|localDate: date: 'long', time: 'short'}</span>
                     <span class="badge text-bg-light border ms-auto">{_'web-user-loginHistory.method.' . $login->method->value}</span>

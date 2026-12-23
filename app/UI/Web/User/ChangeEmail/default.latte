@@ -24,7 +24,7 @@
             {* the first three are shown, the older ones are folded *}
             <ol class="timeline" data-email-history>
                 {foreach array_slice($emailHistory, 0, 3) as $email}
-                    {include timelineItem, email: $email, current: $iterator->isFirst()}
+                    {include timelineItem, email: $email, current: $iterator->isFirst(), list: 'email'}
                 {/foreach}
             </ol>
 
@@ -33,7 +33,7 @@
                 <div id="email-history-older" class="collapse">
                     <ol class="timeline" data-email-history-older>
                         {foreach $older as $email}
-                            {include timelineItem, email: $email, current: false}
+                            {include timelineItem, email: $email, current: false, list: 'email-older'}
                         {/foreach}
                     </ol>
                 </div>
@@ -50,7 +50,7 @@
 {/block}
 
 {define timelineItem}
-    <li n:class="timeline-item, $current ? timeline-current">
+    <li n:class="timeline-item, $current ? timeline-current" data-timeline="{$list}">
         <span class="fw-semibold">{$email->createdAt|timeAgo}</span>
         <span class="text-muted small">{$email->createdAt|localDate: date: 'long', time: 'short'}</span>
         <span n:if="$current" class="badge text-bg-success ms-auto">{_web-user-changeEmail.email-history.current}</span>

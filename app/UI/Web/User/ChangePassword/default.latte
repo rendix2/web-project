@@ -24,7 +24,7 @@
             {* the first three are shown, the older ones are folded *}
             <ol class="timeline" data-password-history>
                 {foreach array_slice($passwordHistory, 0, 3) as $password}
-                    {include timelineItem, password: $password, current: $iterator->isFirst()}
+                    {include timelineItem, password: $password, current: $iterator->isFirst(), list: 'password'}
                 {/foreach}
             </ol>
 
@@ -33,7 +33,7 @@
                 <div id="password-history-older" class="collapse">
                     <ol class="timeline" data-password-history-older>
                         {foreach $older as $password}
-                            {include timelineItem, password: $password, current: false}
+                            {include timelineItem, password: $password, current: false, list: 'password-older'}
                         {/foreach}
                     </ol>
                 </div>
@@ -50,7 +50,7 @@
 {/block}
 
 {define timelineItem}
-    <li n:class="timeline-item, $current ? timeline-current">
+    <li n:class="timeline-item, $current ? timeline-current" data-timeline="{$list}">
         <span class="fw-semibold">{$password->createdAt|timeAgo}</span>
         <span class="text-muted small">{$password->createdAt|localDate: date: 'long', time: 'short'}</span>
         <span n:if="$current" class="badge text-bg-success ms-auto">{_web-user-changePassword.password-history.current}</span>

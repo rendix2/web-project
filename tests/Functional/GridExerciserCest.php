@@ -216,7 +216,7 @@ class GridExerciserCest
                 }
 
                 $I->amOnPage($url);
-                $I->submitForm('#' . $page->filterFormId($grid), ['filter' => [$filter['key'] => $value]]);
+                $I->submitForm(Locator::find('form', ['id' => $page->filterFormId($grid)]), ['filter' => [$filter['key'] => $value]]);
                 $this->assertPageIsFine($I, $label . ' = ' . json_encode($value));
 
                 $filtered = $this->gridOf($I, $grid, $label);
@@ -245,7 +245,7 @@ class GridExerciserCest
             if ($filter['kind'] === 'date') {
                 // junk in a date filter must not take the page down
                 $I->amOnPage($url);
-                $I->submitForm('#' . $page->filterFormId($grid), ['filter' => [$filter['key'] => 'not a date']]);
+                $I->submitForm(Locator::find('form', ['id' => $page->filterFormId($grid)]), ['filter' => [$filter['key'] => 'not a date']]);
                 $this->assertPageIsFine($I, $label . ' = junk');
                 $junk = $this->gridOf($I, $grid, $label . ' = junk');
 
@@ -302,7 +302,7 @@ class GridExerciserCest
             }
 
             $I->amOnPage($url);
-            $I->submitForm('#' . $page->filterFormId($grid), ['perPage' => $option]);
+            $I->submitForm(Locator::find('form', ['id' => $page->filterFormId($grid)]), ['perPage' => $option]);
             $this->assertPageIsFine($I, $grid . ' perPage ' . $option);
 
             $count = count(new DatagridPage($I->grabPageSource())->rowIds($grid));
@@ -318,7 +318,7 @@ class GridExerciserCest
 
         // "all" shows at least the rows of the default page size
         $I->amOnPage($url);
-        $I->submitForm('#' . $page->filterFormId($grid), ['perPage' => 'all']);
+        $I->submitForm(Locator::find('form', ['id' => $page->filterFormId($grid)]), ['perPage' => 'all']);
         Assert::assertGreaterThanOrEqual(count($default), count(new DatagridPage($I->grabPageSource())->rowIds($grid)));
     }
 

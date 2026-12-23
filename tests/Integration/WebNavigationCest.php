@@ -73,8 +73,8 @@ class WebNavigationCest
         $I->login($user->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.change-password/');
 
-        $I->seeNumberOfElements('[data-password-history] li', 3);
-        $I->seeNumberOfElements('[data-password-history-older] li', 2);
+        $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'password']), 3);
+        $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'password-older']), 2);
         $I->see('právě teď', Locator::firstElement('*[data-password-history] li:first-child'));
         $I->see('současné', Locator::firstElement('*[data-password-history] li:first-child'));
         $I->see('před dnem', Locator::firstElement('*[data-password-history] li:nth-child(2)'));
@@ -104,8 +104,8 @@ class WebNavigationCest
         $I->login($user->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.change-email/');
 
-        $I->seeNumberOfElements('[data-email-history] li', 3);
-        $I->seeNumberOfElements('[data-email-history-older] li', 2);
+        $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'email']), 3);
+        $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'email-older']), 2);
         $I->see($user->email, Locator::firstElement('*[data-email-history] li:first-child'));
         $I->see('současný', Locator::firstElement('*[data-email-history] li:first-child'));
         $I->see('third-' . $user->email, Locator::firstElement('*[data-email-history] li:nth-child(2)'));

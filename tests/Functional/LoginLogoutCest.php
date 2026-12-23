@@ -96,7 +96,7 @@ class LoginLogoutCest
         $I->seeCookie(AutoLoginAuthenticator::COOKIE_NAME);
 
         // the button of the navigation (a POST of the signal of the logout form), not a link
-        $I->submitForm('form[data-menu="logout"]', []);
+        $I->submitForm(Locator::find('form', ['data-menu' => 'logout']), []);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->dontSeeCookie(AutoLoginAuthenticator::COOKIE_NAME);

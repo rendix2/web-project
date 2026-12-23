@@ -58,13 +58,13 @@ class LoginLogCest
         $I->login($user->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.login-history/');
         // 24 saved + the sign in of the test
-        $I->seeNumberOfElements('[data-login-history] li', 20);
+        $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'login']), 20);
         $I->see('198.51.100.1', Locator::firstElement('*[data-login-history] li:nth-child(2)'));
         $I->dontSee('203.0.113.200');
         $I->dontSeeElement(Locator::firstElement('*[data-newer]'));
 
         $I->amOnPage('/web.user.login-history/?page=2');
-        $I->seeNumberOfElements('[data-login-history] li', 5);
+        $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'login']), 5);
         $I->see('198.51.100.24');
         $I->dontSeeElement(Locator::firstElement('*[data-older]'));
     }

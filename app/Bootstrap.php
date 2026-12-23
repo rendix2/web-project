@@ -29,9 +29,9 @@ final readonly class Bootstrap
     }
 
     /**
-     * The test database (config/env/testDatabase.neon) instead of the dev one: the console with WP_TEST_DB=1, the web application
-     * asked under the host name of the Functional / Acceptance tests (web-project-web exists only inside the docker network).
-     * Never in production.
+     * The test database (config/env/testDatabase.neon) instead of the dev one: by the variable WP_TEST_DB=1 of the environment only
+     * (the console of `make test-database`, the web server of the service web-project-web-test), NEVER by anything a visitor sends
+     * (the Host header was used until 2026-12-23). Never in production.
      */
     public function isTestDatabase() : bool
     {
@@ -39,7 +39,7 @@ final readonly class Bootstrap
             return false;
         }
 
-        return getenv('WP_TEST_DB') === '1' || filter_input(INPUT_SERVER, 'HTTP_HOST') === 'web-project-web';
+        return getenv('WP_TEST_DB') === '1';
     }
 
     /**
@@ -106,12 +106,9 @@ final readonly class Bootstrap
         $configurator->addConfig($configDir . '/common.neon');
         $configurator->addConfig($configDir . '/services.neon');
 
-        $requestUri = filter_input(INPUT_SERVER, 'REQUEST_URI');
-
+        // the environment is chosen by the debug mode only, never by what the client sends (the request URI chose env/test.neon until 2026-12-23)
         if ($configurator->isDebugMode()) {
             $configurator->addConfig($configDir . '/env/dev.neon');
-        } elseif (str_starts_with(is_string($requestUri) ? $requestUri : '', 'https://test.')) {
-            $configurator->addConfig($configDir . '/env/test.neon');
         } else {
             $configurator->addConfig($configDir . '/env/prod.neon');
         }

@@ -8,7 +8,7 @@ modules:
     enabled:
         - Asserts
         - PhpBrowser:
-              url: http://web-project-web
+              url: http://web-project-web-test
         - Contributte\Codeception\Module\NetteDIModule:
               tempDir: ../../temp/codeception/functional
               logDir: ../../log/codeception

@@ -15,6 +15,23 @@ services:
       - web-project-redis
     tty: true
 
+  # the web server of the Functional, Acceptance and E2E tests: the same application over the database web-project_test (WP_TEST_DB),
+  # reachable only inside the docker network (no port is published). The tests never ask the web server of the development.
+  web-project-web-test:
+    build:
+      context: ./
+      dockerfile: ./.docker/web/Dockerfile
+    environment:
+      WP_TEST_DB: "1"
+    # what the web server writes (temp/web-test) must be writable from the host too
+    command: ["sh", "-c", "umask 000 && exec docker-php-entrypoint apache2-foreground"]
+    volumes:
+      - ./:/var/www/html/
+    depends_on:
+      - web-project-postgres
+      - web-project-redis
+    tty: true
+
   # app:cleanup once a day (bin/scheduler.sh)
   web-project-scheduler:
     build:
@@ -38,7 +55,7 @@ services:
       - "7901:7900"
     depends_on:
       - web-project-postgres
-      - web-project-web
+      - web-project-web-test
 
   web-project-postgres:
     image: postgres:17

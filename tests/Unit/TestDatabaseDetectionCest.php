@@ -6,7 +6,8 @@ use App\Bootstrap;
 use Tests\Support\UnitTester;
 
 /**
- * The test database is chosen by WP_TEST_DB=1 or by the host name of the browser tests, never inside the production image.
+ * The test database is chosen by WP_TEST_DB=1 of the environment only (never by the Host header: a visitor could send it), never inside
+ * the production image; the Functional, Acceptance and E2E suites ask the service web-project-web-test, not the web server of the development.
  */
 class TestDatabaseDetectionCest
 {
@@ -41,5 +42,25 @@ class TestDatabaseDetectionCest
         putenv('WP_TEST_DB=1');
 
         $I->assertFalse(new Bootstrap(__FILE__)->isTestDatabase());
+    }
+
+    public function theHostHeaderDecidesNothing(UnitTester $I) : void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Bootstrap.php');
+
+        $I->assertStringNotContainsString('HTTP_HOST', $source, 'A visitor sends the Host header: it must not choose the database.');
+        $I->assertStringNotContainsString('REQUEST_URI', $source, 'A visitor sends the request URI: it must not choose the configuration.');
+    }
+
+    public function noSuiteAsksTheWebServerOfTheDevelopment(UnitTester $I) : void
+    {
+        $suites = ['Functional', 'Acceptance', 'E2E'];
+
+        foreach ($suites as $suite) {
+            $yml = (string) file_get_contents(dirname(__DIR__) . '/' . $suite . '.suite.yml');
+
+            $I->assertStringNotContainsString("url: http://web-project-web\n", $yml, $suite);
+            $I->assertStringContainsString('url: http://web-project-web-test', $yml, $suite);
+        }
     }
 }

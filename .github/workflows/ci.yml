@@ -143,7 +143,7 @@ jobs:
 
       - uses: ./.github/actions/containers
         with:
-          services: web-project-web web-project-postgres web-project-redis selenium-chrome
+          services: web-project-web web-project-web-test web-project-postgres web-project-redis selenium-chrome
 
       # make all = fresh temp/log dirs, composer install, npm install + build, database (migrations + fixtures)
       - name: Install and prepare the database

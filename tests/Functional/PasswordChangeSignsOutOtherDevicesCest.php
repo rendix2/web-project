@@ -171,7 +171,7 @@ class PasswordChangeSignsOutOtherDevicesCest
         $this->forgetCookies($I);
         // the domain and path of the cookies of the server: otherwise the new session id it sends would live BESIDE the set one
         $where = [
-            'domain' => 'web-project-web',
+            'domain' => 'web-project-web-test',
             'path' => '/',
         ];
         $I->setCookie('PHPSESSID', $device['session'], $where);

@@ -1,7 +1,7 @@
 # The database of the tests: nothing but the migrations and the fixtures (bin/create-test-database.php, `make test-database`).
-# Loaded on top of env/dev.neon by the Codeception suites (config/codeception/local.neon), by the web application when it is
-# asked under the host name the Functional / Acceptance tests use (web-project-web, reachable only inside the docker network)
-# and by the console with WP_TEST_DB=1. Never in production. The name must end with "_test".
+# Loaded on top of env/dev.neon by the Codeception suites (config/codeception/local.neon), by the web server of the service
+# web-project-web-test (reachable only inside the docker network) and by the console with WP_TEST_DB=1: by the variable of the
+# environment, never by the Host header. Never in production. The name must end with "_test".
 parameters:
     database:
         default:

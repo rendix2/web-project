@@ -95,7 +95,7 @@ Then go through the list. This finds most of the places:
 | Where | What to change |
 |---|---|
 | `docker-compose.yml` | service names, host ports (so that it runs next to the template), database name, user and password, `SERVERNAME`, `SERVERALIAS`; delete `NETTE_DEBUG_SECRET`, nothing reads it |
-| `config/env/dev.neon`, `test.neon`, `prod.neon.dist` | database host, name, user, password, DSN |
+| `config/env/dev.neon`, `testDatabase.neon`, `prod.neon.dist` | database host, name, user, password, DSN |
 | `config/ext/redis.neon` | Redis host |
 | `tests/Functional.suite.yml`, `tests/Acceptance.suite.yml` | URL of the web service |
 | `tests/Functional/SessionLifetimeCest.php`, `PasswordChangeSignsOutOtherDevicesCest.php` | host names of Redis and of the web service |

@@ -9,7 +9,7 @@ modules:
     enabled:
         - Asserts
         - WebDriver:
-              url: http://web-project-web
+              url: http://web-project-web-test
               host: selenium-chrome
               browser: chrome
               # a wide window: below the width of `lg` the navigation folds behind a toggler and the fixed Tracy bar covers the bottom

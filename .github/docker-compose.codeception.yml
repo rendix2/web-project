@@ -12,6 +12,10 @@ services:
     volumes:
       - ${HOME}/.cache/web-project-ci:/var/cache/ci
 
+  web-project-web-test:
+    # the same image as web-project-web
+    image: web-project-web:ci
+
   web-project-postgres:
     # `docker compose up --wait` waits for this, so `make db` never meets a database that is still starting
     healthcheck:

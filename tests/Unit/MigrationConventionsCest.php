@@ -102,7 +102,7 @@ class MigrationConventionsCest
         $I->assertSame([], $oneTable[self::RULE_SCHEMA_API], 'COMMENT ON TABLE is what the Schema API cannot do (it ignores a changed comment).');
     }
 
-    public function theTextOfACommentIsNoTable(UnitTester $I) : void
+    public function theTextOfCommentIsNoTable(UnitTester $I) : void
     {
         $text = $this->checkSource(
             '$this->addSql("COMMENT ON TABLE chat IS \'Messages on hold and table of nothing\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');'
@@ -110,7 +110,7 @@ class MigrationConventionsCest
         $I->assertSame([], $text[self::RULE_ONE_TABLE], 'The words of the comment are not tables.');
     }
 
-    public function aSchemaPrefixAndAColumnCommentAreNotTables(UnitTester $I) : void
+    public function schemaPrefixAndColumnCommentAreNotTables(UnitTester $I) : void
     {
         $prefixed = $this->checkSource('$this->addSql("COMMENT ON TABLE public.chat IS \'a\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
         $I->assertSame([], $prefixed[self::RULE_ONE_TABLE], 'public.chat is the table chat.');
@@ -335,7 +335,7 @@ class MigrationConventionsCest
         $tables = [];
 
         // the text of a string literal ('Messages on hold') is no table: only the code of the statement is read
-        $code = preg_replace("~'(?:[^']|'')*'~", "''", $statement) ?? $statement;
+        $code = preg_replace("~'(?:[^']|'')*'~", "''", $statement);
         $schema = '(?:"?PUBLIC"?\.)?';
 
         if (preg_match_all('~\b(?:ON\s+TABLE|TABLE|ON(?!\s+COLUMN\b))\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*' . $schema . '"?(\w+)~', $code, $matches) > 0) {

@@ -99,6 +99,24 @@ class MigrationConventionsCest
 
         $oneTable = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
         $I->assertSame([], $oneTable[self::RULE_ONE_TABLE], 'A comment and a change of the same table.');
+        $I->assertSame([], $oneTable[self::RULE_SCHEMA_API], 'COMMENT ON TABLE is what the Schema API cannot do (it ignores a changed comment).');
+    }
+
+    public function theTextOfACommentIsNoTable(UnitTester $I) : void
+    {
+        $text = $this->checkSource(
+            '$this->addSql("COMMENT ON TABLE chat IS \'Messages on hold and table of nothing\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');'
+        );
+        $I->assertSame([], $text[self::RULE_ONE_TABLE], 'The words of the comment are not tables.');
+    }
+
+    public function aSchemaPrefixAndAColumnCommentAreNotTables(UnitTester $I) : void
+    {
+        $prefixed = $this->checkSource('$this->addSql("COMMENT ON TABLE public.chat IS \'a\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
+        $I->assertSame([], $prefixed[self::RULE_ONE_TABLE], 'public.chat is the table chat.');
+
+        $column = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $this->addSql("COMMENT ON COLUMN chat.name IS \'b\'");');
+        $I->assertSame([], $column[self::RULE_ONE_TABLE], 'A comment of a column is the table of the column.');
     }
 
     /**
@@ -316,8 +334,17 @@ class MigrationConventionsCest
 
         $tables = [];
 
-        if (preg_match_all('~\b(?:ON\s+TABLE|TABLE|ON)\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*"?(\w+)~', $statement, $matches) > 0) {
+        // the text of a string literal ('Messages on hold') is no table: only the code of the statement is read
+        $code = preg_replace("~'(?:[^']|'')*'~", "''", $statement) ?? $statement;
+        $schema = '(?:"?PUBLIC"?\.)?';
+
+        if (preg_match_all('~\b(?:ON\s+TABLE|TABLE|ON(?!\s+COLUMN\b))\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*' . $schema . '"?(\w+)~', $code, $matches) > 0) {
             $tables = array_map(strtolower(...), $matches[1]);
+        }
+
+        // COMMENT ON COLUMN <table>.<column>
+        if (preg_match_all('~\bON\s+COLUMN\s+' . $schema . '"?(\w+)"?\.~', $code, $columns) > 0) {
+            $tables = [...$tables, ...array_map(strtolower(...), $columns[1])];
         }
 
         // DROP INDEX names no table, the name of the convention does (UK__<Table>__<Columns>)

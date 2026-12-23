@@ -52,10 +52,23 @@ final class Version20261223102032 extends AbstractMigration
     public function postUp(Schema $schema) : void
     {
         // data: the languages the application is translated to (translation.locales.whitelist), the Schema API has no rows
-        $this->connection
-            ->executeStatement(
-                "INSERT INTO language (name, locale, created_at) VALUES ('Čeština', 'cs', now()), ('English', 'en', now()), ('Slovenčina', 'sk', now())",
-            );
+        $languages = [
+            'cs' => 'Čeština',
+            'en' => 'English',
+            'sk' => 'Slovenčina',
+        ];
+
+        foreach ($languages as $locale => $name) {
+            $this->connection
+                ->insert(
+                    'language',
+                    [
+                        'name' => $name,
+                        'locale' => $locale,
+                        'created_at' => '2026-12-23 00:00:00+00',
+                    ],
+                );
+        }
     }
 
     public function down(Schema $schema) : void

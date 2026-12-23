@@ -94,7 +94,10 @@ final readonly class Bootstrap
 
         $configurator->addStaticParameters($this->parameters($tempDir) + ['logDir' => $logDir]);
 
-        $configurator->setDebugMode(!$this->isProduction());
+        // as the skeletons of Contributte (setEnvDebugMode() of contributte/bootstrap 0.7 does not fit nette/bootstrap 3.3: it lacks the
+        // parameter baseUrl): debug only when NETTE_DEBUG=1 asks for it (the development containers of docker-compose.yml), off by default;
+        // ours: the marker of the production image forbids it even when the variable is set by mistake
+        $configurator->setDebugMode(!$this->isProduction() && getenv('NETTE_DEBUG') === '1');
 
         $configurator->enableTracy($logDir);
         $configurator->setTempDirectory($tempDir);

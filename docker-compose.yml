@@ -7,6 +7,7 @@ services:
       - "9180:80"
     environment:
       - SERVERNAME=web-project
+      - NETTE_DEBUG=1
       - SERVERALIAS=example2.local *.example2.local
     volumes:
       - ./:/var/www/html/
@@ -23,6 +24,7 @@ services:
       dockerfile: ./.docker/web/Dockerfile
     environment:
       WP_TEST_DB: "1"
+      NETTE_DEBUG: "1"
     # what the web server writes (temp/web-test) must be writable from the host too
     command: ["sh", "-c", "umask 000 && exec docker-php-entrypoint apache2-foreground"]
     volumes:
@@ -38,6 +40,8 @@ services:
       context: ./
       dockerfile: ./.docker/web/Dockerfile
     command: ["sh", "/var/www/html/bin/scheduler.sh"]
+    environment:
+      NETTE_DEBUG: "1"
     restart: unless-stopped
     volumes:
       - ./:/var/www/html/

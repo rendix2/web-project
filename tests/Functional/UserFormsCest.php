@@ -74,9 +74,6 @@ class UserFormsCest
     {
         $this->login($I);
 
-        /** @var EntityManagerDecorator $em */
-        $em = $I->grabService(EntityManagerDecorator::class);
-
         $tag = (string) random_int(100000, 999999);
         $user = $this->registerUser($I, $tag);
 
@@ -89,8 +86,9 @@ class UserFormsCest
                 'inline_edit' => [
                     '_id' => (string) $user->uuid,
                     '_primary_where_column' => 'uuid',
-                    'fullName' => 'Grid Renamed',
-                    'username' => 'regtest' . $tag,
+                    'name' => 'Grid',
+                    'surname' => 'Renamed',
+                    'username' => 'gridname' . $tag,
                     'email' => 'regtest' . $tag . '@example.com',
                     'isActive' => '1',
                     'submit' => 'x',
@@ -100,8 +98,8 @@ class UserFormsCest
         );
         $I->seeResponseCodeIs(200);
 
-        $em->clear();
-        $edited = $this->findUser($I, 'regtest' . $tag);
+        // every field of the row is sent with a valid value and every one is saved
+        $edited = $this->findUser($I, 'gridname' . $tag);
 
         if ($edited === null) {
             $I->fail('The edited user is gone.');
@@ -109,6 +107,7 @@ class UserFormsCest
 
         $I->assertSame('Grid', $edited->name);
         $I->assertSame('Renamed', $edited->surname);
+        $I->assertSame($user->id, $edited->id);
         $I->assertTrue($edited->isActive);
     }
 

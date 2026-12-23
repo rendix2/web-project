@@ -110,7 +110,8 @@ class GridSignalIdsCest
                     'inline_edit' => [
                         '_id' => $id,
                         '_primary_where_column' => 'uuid',
-                        'fullName' => 'Hacked User',
+                        'name' => 'Hacked',
+                        'surname' => 'User',
                         'username' => 'hacked' . $role->id,
                         'email' => 'hacked' . $role->id . '@example.com',
                         'isActive' => '1',
@@ -151,7 +152,8 @@ class GridSignalIdsCest
                 'inline_edit' => [
                     '_id' => (string) $user->uuid,
                     '_primary_where_column' => 'nope',
-                    'fullName' => 'Grid Renamed',
+                    'name' => 'Grid',
+                    'surname' => 'Renamed',
                     'username' => $user->username,
                     'email' => $user->email,
                     'isActive' => '1',

@@ -6,9 +6,11 @@
   "id.name": "ID",
   "id.search": "Hledat podle ID",
 
-  "fullName.name" : "Celé jméno",
-  "fullName.search": "Hledat podle celého jména",
-  "form.fullName.noSpace": "V celém jméně musí být mezera",
+  "name.name": "Jméno",
+  "name.search": "Hledat podle jména",
+
+  "surname.name": "Příjmení",
+  "surname.search": "Hledat podle příjmení",
 
   "userName.name" : "Uživatelské jméno",
   "userName.search": "Hledat podle uživatelského jména",

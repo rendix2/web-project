@@ -67,7 +67,8 @@ class AdminUserPagesCest
         $values = [
             'username' => $user->username,
             'email' => $user->email,
-            'fullName' => 'In Process',
+            'name' => 'In',
+            'surname' => 'Process',
             'id' => (string) $user->id,
         ];
 
@@ -98,10 +99,14 @@ class AdminUserPagesCest
         );
         $I->assertSame([(string) $user->uuid], $this->rowIds($I));
 
-        $ascending = $this->sortedIds($I, 'ASC');
-        $descending = $this->sortedIds($I, 'DESC');
-        $I->assertNotSame([], $ascending);
-        $I->assertNotSame($ascending, $descending, 'Sorting by the full name does nothing.');
+        $columns = ['name', 'surname'];
+
+        foreach ($columns as $column) {
+            $ascending = $this->sortedIds($I, $column, 'ASC');
+            $descending = $this->sortedIds($I, $column, 'DESC');
+            $I->assertNotSame([], $ascending);
+            $I->assertNotSame($ascending, $descending, 'Sorting by ' . $column . ' does nothing.');
+        }
     }
 
     public function theListIsOrderedByIdNotByTheRandomUuid(IntegrationTester $I) : void
@@ -135,12 +140,12 @@ class AdminUserPagesCest
 
         $newEmail = 'inline.' . strtolower($user->username) . '@example.com';
 
-        $this->inlineEdit($I, $user, 'NoSpace', $user->email, '1');
+        $this->inlineEdit($I, $user, 'NoSurname', '', $user->email, '1');
         $saved = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($saved);
-        $I->assertSame('In', $saved->name, 'A full name without a space was saved.');
+        $I->assertSame('In', $saved->name, 'A row without a surname was saved.');
 
-        $this->inlineEdit($I, $user, 'Grid Renamed', $newEmail, '0');
+        $this->inlineEdit($I, $user, 'Grid', 'Renamed', $newEmail, '0');
         $saved = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($saved);
         $I->assertSame('Grid', $saved->name);
@@ -377,12 +382,12 @@ class AdminUserPagesCest
     /**
      * @return list<string>
      */
-    private function sortedIds(IntegrationTester $I, string $direction) : array
+    private function sortedIds(IntegrationTester $I, string $column, string $direction) : array
     {
         $I->amOnPage(
             self::LIST . '?' . http_build_query(
                 [
-                    'grid-sort' => ['fullName' => $direction],
+                    'grid-sort' => [$column => $direction],
                     'grid-perPage' => 100,
                 ],
             ),
@@ -392,7 +397,7 @@ class AdminUserPagesCest
         return $this->rowIds($I);
     }
 
-    private function inlineEdit(IntegrationTester $I, UserEntity $user, string $fullName, string $email, string $isActive) : void
+    private function inlineEdit(IntegrationTester $I, UserEntity $user, string $name, string $surname, string $email, string $isActive) : void
     {
         $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
         $I->haveHttpHeader('X-Requested-With', 'XMLHttpRequest');
@@ -402,7 +407,8 @@ class AdminUserPagesCest
                 'inline_edit' => [
                     '_id' => (string) $user->uuid,
                     '_primary_where_column' => 'uuid',
-                    'fullName' => $fullName,
+                    'name' => $name,
+                    'surname' => $surname,
                     'username' => $user->username,
                     'email' => $email,
                     'isActive' => $isActive,

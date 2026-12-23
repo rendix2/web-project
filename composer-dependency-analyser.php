@@ -24,6 +24,9 @@ $configuration = (new Configuration())
     // ext-tokenizer stays required: nette/robot-loader reads the classes of app/ with it at runtime, no `use` names it; only a test names
     // it (MigrationsUseTheSchemaApiCest reads the source of the migrations), so it also looks like a dev-only dependency
     ->ignoreErrorsOnExtensions(['ext-tokenizer'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
+    // ext-mbstring stays required: Strings::lower() / substring() of nette/utils need it at runtime and nette/utils only suggests it;
+    // the application names no `mb_*` itself (phpstan.disallowed.neon), only the tests do
+    ->ignoreErrorsOnExtensions(['ext-mbstring'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     // the cache and the sessions are Redis through config (config/ext/redis.neon: RedisStorage of nette/caching, config/common.neon:
     // `saveHandler: redis`), the Doctrine caches are `Symfony\Component\Cache\Adapter\*` of config/ext/nettrine.neon: no PHP code of app/ names them
     ->ignoreErrorsOnExtensions(['ext-redis'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])

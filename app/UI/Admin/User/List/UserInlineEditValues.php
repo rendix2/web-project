@@ -12,7 +12,9 @@ namespace App\UI\Admin\User\List;
 #[\AllowDynamicProperties]
 final class UserInlineEditValues
 {
-    public string $fullName;
+    public string $name;
+
+    public string $surname;
 
     public string $username;
 

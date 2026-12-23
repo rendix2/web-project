@@ -48,7 +48,6 @@ use App\Model\Rule\CurrentPasswordRule;
 use App\Model\Rule\DeviceRule;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
-use App\Model\Rule\FullNameRule;
 use App\Model\Rule\GeoIpRule;
 use App\Model\Rule\GridRowAccessRule;
 use App\Model\Rule\IpAddressRule;
@@ -206,7 +205,6 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('SessionRule'), new ServiceDefinition()->setType(SessionRule::class));
         $builder->addDefinition($this->prefix('CurrentPasswordRule'), new ServiceDefinition()->setType(CurrentPasswordRule::class));
         $builder->addDefinition($this->prefix('RetentionRule'), new ServiceDefinition()->setType(RetentionRule::class));
-        $builder->addDefinition($this->prefix('FullNameRule'), new ServiceDefinition()->setType(FullNameRule::class));
         $builder->addDefinition($this->prefix('AccountDeletionRule'), new ServiceDefinition()->setType(AccountDeletionRule::class));
         $builder->addDefinition($this->prefix('PresenterAccessRule'), new ServiceDefinition()->setType(PresenterAccessRule::class));
         $builder->addDefinition($this->prefix('AutoLoginRule'), new ServiceDefinition()->setType(AutoLoginRule::class));

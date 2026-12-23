@@ -130,7 +130,8 @@ class AccountHardeningCest
                     'inline_edit' => [
                         '_id' => (string) $admin->uuid,
                         '_primary_where_column' => 'uuid',
-                        'fullName' => 'Changed Name',
+                        'name' => 'Changed',
+                        'surname' => 'Name',
                         'username' => $admin->username,
                         'isActive' => '0',
                         'submit' => 'x',

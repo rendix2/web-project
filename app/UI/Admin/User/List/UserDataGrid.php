@@ -87,33 +87,28 @@ class UserDataGrid
             ->setPlaceholder('admin-user-list.id.search');
 
         $this->grid
-            ->addColumnText('fullName', 'admin-user-list.fullName.name')
-            ->setRenderer(
-                fn (UserEntity $userEntity) : string => $userEntity->name . ' ' . $userEntity->surname
-            )
+            ->addColumnText('name', 'admin-user-list.name.name')
             ->setSortable(true)
-            ->setSortableCallback(
-                function (QueryBuilder $queryBuilder, array $sort) : void {
-                    $queryBuilder->orderBy('_user.surname', $sort['fullName'] === 'DESC' ? 'DESC' : 'ASC')
-                        ->addOrderBy('_user.name', $sort['fullName'] === 'DESC' ? 'DESC' : 'ASC');
-                }
-            )
             ->setFilterText()
             ->setCondition(
-                function (QueryBuilder $queryBuilder, mixed $fullName) : void {
-                    $queryBuilder->andWhere(
-                        $queryBuilder->expr()
-                            ->orX(
-                                $queryBuilder->expr()->eq('CONTAINS_TEXT(_user.name, :fullName)', 'true'),
-                                $queryBuilder->expr()->eq('CONTAINS_TEXT(_user.surname, :fullName)', 'true'),
-                                $queryBuilder->expr()->eq('CONTAINS_TEXT(CONCAT(_user.name, \' \', _user.surname), :fullName)', 'true'),
-                                $queryBuilder->expr()->eq('CONTAINS_TEXT(CONCAT(_user.surname, \' \', _user.name), :fullName)', 'true'),
-                            )
-                    )
-                        ->setParameter('fullName', $fullName);
+                function (QueryBuilder $queryBuilder, mixed $name) : void {
+                    $queryBuilder->andWhere('CONTAINS_TEXT(_user.name, :name) = true')
+                        ->setParameter('name', $name);
                 }
             )
-            ->setPlaceholder('admin-user-list.fullName.search');
+            ->setPlaceholder('admin-user-list.name.search');
+
+        $this->grid
+            ->addColumnText('surname', 'admin-user-list.surname.name')
+            ->setSortable(true)
+            ->setFilterText()
+            ->setCondition(
+                function (QueryBuilder $queryBuilder, mixed $surname) : void {
+                    $queryBuilder->andWhere('CONTAINS_TEXT(_user.surname, :surname) = true')
+                        ->setParameter('surname', $surname);
+                }
+            )
+            ->setPlaceholder('admin-user-list.surname.search');
 
         $this->grid
             ->addColumnText('username', 'admin-user-list.userName.name')
@@ -246,27 +241,7 @@ class UserDataGrid
         };
 
         $onSubmitEdit = function (string $uuid, UserInlineEditValues $values) : void {
-            $stored = $this->em
-                ->getRepository(UserEntity::class)
-                ->findOneBy(
-                    [
-                        'uuid' => $uuid,
-                    ]
-                );
-
-            if ($stored === null) {
-                $this->flash(FlashType::Danger, $this->translator->translate('messages.operationFailed'));
-
-                return;
-            }
-
-            $edit = $this->mapper->edit($values, $stored);
-
-            if ($edit === null) {
-                $this->flash(FlashType::Danger, $this->translator->translate('admin-user-list.form.fullName.noSpace'));
-
-                return;
-            }
+            $edit = $this->mapper->edit($values);
 
             try {
                 $result = $this->updateFacade->update($uuid, $edit);
@@ -316,7 +291,11 @@ class UserDataGrid
                 $username->setExcludeUserId($userId);
             }
 
-            $container->addText('fullName')
+            $container->addText('name')
+                ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
+                ->setRequired();
+
+            $container->addText('surname')
                 ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
                 ->setRequired();
 

@@ -27,7 +27,7 @@ class FiltersAndFormsTakeTextAsTextCest
         $before = $I->em()->getRepository(UserEntity::class)->count([]);
 
         $filtersByUrl = [
-            '/admin.user.list/' => ['username', 'email', 'fullName'],
+            '/admin.user.list/' => ['username', 'email', 'name', 'surname'],
             '/admin.role.list/' => ['name'],
             '/admin.login-history.list/' => ['username'],
         ];

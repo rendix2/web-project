@@ -6,12 +6,14 @@
   "id.name": "ID",
   "id.search": "Search by ID",
 
-  "fullName.name" : "Full name",
-  "fullName.search": "Search by full name",
+  "name.name": "Name",
+  "name.search": "Search by name",
+
+  "surname.name": "Surname",
+  "surname.search": "Search by surname",
 
   "userName.name" : "Username",
   "userName.search": "Search by username",
-  "form.fullName.noSpace": "The full name must contain a space",
 
   "email.name" : "E-mail",
   "email.search": "Search by e-mail",

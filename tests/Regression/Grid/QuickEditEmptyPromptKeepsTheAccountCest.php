@@ -26,7 +26,7 @@ class QuickEditEmptyPromptKeepsTheAccountCest
         $I->loginAsAdmin();
         $I->amOnPage('/admin.user.list/');
 
-        $this->submit($I, $user, 'Changed Name', '');
+        $this->submit($I, $user, 'Changed', '');
 
         $saved = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($saved);
@@ -41,7 +41,7 @@ class QuickEditEmptyPromptKeepsTheAccountCest
         $I->loginAsAdmin();
         $I->amOnPage('/admin.user.list/');
 
-        $this->submit($I, $user, 'Changed Name', '0');
+        $this->submit($I, $user, 'Changed', '0');
 
         $saved = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($saved);
@@ -50,7 +50,7 @@ class QuickEditEmptyPromptKeepsTheAccountCest
         $I->assertSame('Name', $saved->surname);
     }
 
-    private function submit(RegressionTester $I, UserEntity $user, string $fullName, string $isActive) : void
+    private function submit(RegressionTester $I, UserEntity $user, string $name, string $isActive) : void
     {
         $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
         $I->haveHttpHeader('X-Requested-With', 'XMLHttpRequest');
@@ -60,7 +60,8 @@ class QuickEditEmptyPromptKeepsTheAccountCest
                 'inline_edit' => [
                     '_id' => (string) $user->uuid,
                     '_primary_where_column' => 'uuid',
-                    'fullName' => $fullName,
+                    'name' => $name,
+                    'surname' => 'Name',
                     'username' => $user->username,
                     'isActive' => $isActive,
                     'submit' => 'x',

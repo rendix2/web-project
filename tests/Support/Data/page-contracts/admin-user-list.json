@@ -18,26 +18,30 @@
     "grids": {
         "grid": {
             "columns": [
-                "fullName",
+                "name",
+                "surname",
                 "username",
                 "email",
                 "isActive"
             ],
             "headers": [
-                "Celé jméno Skrýt sloupec",
+                "Jméno Skrýt sloupec",
+                "Příjmení Skrýt sloupec",
                 "Uživatelské jméno Skrýt sloupec",
                 "E-mail Skrýt sloupec",
                 "Aktivní Skrýt sloupec",
                 "Akce"
             ],
             "sortable": [
-                "fullName",
+                "name",
+                "surname",
                 "username",
                 "email",
                 "isActive"
             ],
             "filters": [
-                "fullName:text",
+                "name:text",
+                "surname:text",
                 "username:text",
                 "email:text",
                 "isActive:select"

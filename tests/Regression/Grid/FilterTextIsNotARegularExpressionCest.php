@@ -30,7 +30,7 @@ class FilterTextIsNotARegularExpressionCest
         $I->loginAsAdmin();
 
         $filtersByUrl = [
-            '/admin.user.list/' => ['username', 'email', 'fullName'],
+            '/admin.user.list/' => ['username', 'email', 'name', 'surname'],
             '/admin.role.list/' => ['name'],
         ];
 
@@ -64,7 +64,7 @@ class FilterTextIsNotARegularExpressionCest
         $I->em()->flush();
         $I->loginAsAdmin();
 
-        $I->amOnPage('/admin.user.list/?' . http_build_query(['grid-filter' => ['fullName' => strtolower('zlutak' . substr($label, -6))]]));
+        $I->amOnPage('/admin.user.list/?' . http_build_query(['grid-filter' => ['name' => strtolower('zlutak' . substr($label, -6))]]));
 
         $I->see($label, Locator::firstElement('table > tbody'));
     }

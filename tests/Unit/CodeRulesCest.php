@@ -24,7 +24,7 @@ class CodeRulesCest
 
         $expected = [];
 
-        foreach (Finder::findFiles('*.php')->in($directory) as $file) {
+        foreach (Finder::findFiles('*.php')->from($directory) as $file) {
             foreach (explode("\n", FileSystem::read($file->getPathname())) as $index => $line) {
                 // `// expect: x` marks its own line, `/** expect: x */` the line below it (a property: a member variable has no // comment)
                 $match = Strings::match($line, '~(/\*\* |// )expect: ([A-Za-z.]+)~');
@@ -74,7 +74,7 @@ class CodeRulesCest
         $directory = dirname(__DIR__) . '/Support/Data/code-rules';
         $marked = [];
 
-        foreach (Finder::findFiles('*.php')->in($directory) as $file) {
+        foreach (Finder::findFiles('*.php')->from($directory) as $file) {
             foreach (Strings::matchAll(FileSystem::read($file->getPathname()), '~(?:/\*\* |// )expect: ([A-Za-z.]+)~') as $match) {
                 $marked[$match[1]] = true;
             }

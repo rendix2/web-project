@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Facade\SignedInDevicesFacade;
+use App\Model\Rule\OwnAccountRule;
 use Nette\Application\UI\Presenter;
 
 /**
@@ -21,6 +22,7 @@ class ViewPresenter extends Presenter
         private readonly SignedInUser $signedInUser,
         private readonly EntityManagerDecorator $em,
         private readonly SignedInDevicesFacade  $devices,
+        private readonly OwnAccountRule $ownAccountRule,
     )
     {
         parent::__construct();
@@ -42,7 +44,7 @@ class ViewPresenter extends Presenter
         $this->getTemplate()->userEntity = $userEntity;
 
         // the profile is public: what only the owner may see is not even given to the template for anybody else
-        $isOwner = $this->signedInUser->id() === $userEntity->id;
+        $isOwner = $this->ownAccountRule->isOwnAccount($userEntity->id, $this->signedInUser->id());
         $this->getTemplate()->isOwner = $isOwner;
 
         if ($isOwner) {

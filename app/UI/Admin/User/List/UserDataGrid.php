@@ -13,6 +13,7 @@ use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\AdminUserUpdateFacade;
+use App\Model\Rule\OwnAccountRule;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
@@ -41,6 +42,7 @@ class UserDataGrid
         private readonly AdminUserUpdateFacade      $updateFacade,
         private readonly AccountDeletionFacade      $accountDeletion,
         private readonly UserInlineFormMapper       $mapper,
+        private readonly OwnAccountRule             $ownAccountRule,
     )
     {
         $this->grid = new SecuredDatagrid();
@@ -218,7 +220,7 @@ class UserDataGrid
             ->setIcon('trash')
             ->onClick[] = $onClick;
 
-        $allowDelete = fn (UserEntity $userEntity) : bool => $userEntity->id !== $this->signedInUser->id();
+        $allowDelete = fn (UserEntity $userEntity) : bool => !$this->ownAccountRule->isOwnAccount($userEntity->id, $this->signedInUser->id());
 
         $this->grid->allowRowsAction('delete', $allowDelete);
     }

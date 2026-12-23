@@ -56,6 +56,7 @@ use App\Model\Rule\LastAdministratorRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\LoginRule;
+use App\Model\Rule\OwnAccountRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Rule\PasswordRequestAttemptRule;
 use App\Model\Rule\PresenterAccessRule;
@@ -187,6 +188,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('RecordIdRule'), new ServiceDefinition()->setType(RecordIdRule::class));
         $builder->addDefinition($this->prefix('SystemClock'), new ServiceDefinition()->setType(SystemClock::class));
         $builder->addDefinition($this->prefix('RowIdRule'), new ServiceDefinition()->setType(RowIdRule::class));
+        $builder->addDefinition($this->prefix('OwnAccountRule'), new ServiceDefinition()->setType(OwnAccountRule::class));
         $builder->addDefinition($this->prefix('DeviceRule'), new ServiceDefinition()->setType(DeviceRule::class));
         $builder->addDefinition($this->prefix('ExpiryRule'), new ServiceDefinition()->setType(ExpiryRule::class));
         $builder->addDefinition($this->prefix('LastAdministratorRule'), new ServiceDefinition()->setType(LastAdministratorRule::class));

@@ -25,7 +25,7 @@ class AdminUserPasswordFacade
     {
     }
 
-    public function changePassword(string $uuid, string $plain) : UserEntity
+    public function changePassword(string $uuid, #[\SensitiveParameter] string $plain) : UserEntity
     {
         $userEntity = $this->users->byUuid($uuid);
 

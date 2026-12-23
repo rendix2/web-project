@@ -25,7 +25,7 @@ class CurrentPasswordCheckService
     {
     }
 
-    public function check(UserEntity $user, string $plain) : CurrentPasswordResult
+    public function check(UserEntity $user, #[\SensitiveParameter] string $plain) : CurrentPasswordResult
     {
         $type = FormAttemptType::CurrentPassword;
 

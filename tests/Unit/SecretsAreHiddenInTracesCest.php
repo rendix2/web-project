@@ -21,13 +21,13 @@ use Tests\Support\UnitTester;
  * A value object that holds a typed password (the value classes of the forms) hides it from `var_dump()` / `print_r()` /
  * `dump()` by `__debugInfo()`. Entities are exempt: they hold the HASH of a password, which is not a secret to print.
  *
- * Which parameter is a secret: its name says `password`, `passwd`, `token`, `secret` or ends in `Key` of a link
+ * Which parameter is a secret: its name says `password`, `passwd`, `token`, `secret`, is the `$plain` of a password or ends in `Key` of a link
  * (`activationKey`, `forgetKey`, ...), and the plain `$key` of the methods that take the secret of a link. A `$key` that is
  * a translation key or a setting name is listed in KEY_IS_NOT_A_SECRET with the reason.
  */
 class SecretsAreHiddenInTracesCest
 {
-    private const string SECRET_NAME = '~password|passwd|token|secret|^(activation|forget|cancel|confirm|link|api)key$~i';
+    private const string SECRET_NAME = '~password|passwd|token|secret|^plain$|^(activation|forget|cancel|confirm|link|api)key$~i';
 
     /** the plain `$key` of these methods is NOT a secret (method => what it is) */
     private const array KEY_IS_NOT_A_SECRET = [
@@ -136,6 +136,17 @@ class SecretsAreHiddenInTracesCest
     private function isTextType(Node\ComplexType|Node\Identifier|Node\Name|null $declared) : bool
     {
         $type = $declared instanceof Node\NullableType ? $declared->type : $declared;
+
+        if ($type instanceof Node\UnionType) {
+            // `string|int $password` is text as well as `string $password`
+            foreach ($type->types as $part) {
+                if ($this->isTextType($part)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         return $type === null || ($type instanceof Node\Identifier && in_array($type->toLowerString(), ['string', 'mixed'], true));
     }

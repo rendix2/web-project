@@ -17,7 +17,7 @@ class PasswordHashRule
     {
     }
 
-    public function matches(string $plain, string $hash) : bool
+    public function matches(#[\SensitiveParameter] string $plain, string $hash) : bool
     {
         return $this->passwords->verify($plain, $hash);
     }
@@ -27,7 +27,7 @@ class PasswordHashRule
      *
      * @param iterable<string> $hashes
      */
-    public function matchesAny(string $plain, iterable $hashes) : bool
+    public function matchesAny(#[\SensitiveParameter] string $plain, iterable $hashes) : bool
     {
         foreach ($hashes as $hash) {
             if ($this->passwords->verify($plain, $hash)) {
@@ -41,7 +41,7 @@ class PasswordHashRule
     /**
      * The new hash of the password when the stored one is made with outdated settings, `null` when it is up to date (nothing to store).
      */
-    public function rehashed(string $plain, string $hash) : ?string
+    public function rehashed(#[\SensitiveParameter] string $plain, string $hash) : ?string
     {
         if (!$this->passwords->needsRehash($hash)) {
             return null;

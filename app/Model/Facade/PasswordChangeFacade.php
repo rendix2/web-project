@@ -27,7 +27,7 @@ class PasswordChangeFacade
     {
     }
 
-    public function wasUsedBefore(UserEntity $user, string $plain) : bool
+    public function wasUsedBefore(UserEntity $user, #[\SensitiveParameter] string $plain) : bool
     {
         return $this->passwords->wasUsedBefore($user, $plain);
     }
@@ -37,7 +37,7 @@ class PasswordChangeFacade
      *
      * @throws DbalException
      */
-    public function change(UserEntity $user, string $plain) : void
+    public function change(UserEntity $user, #[\SensitiveParameter] string $plain) : void
     {
         $this->em
             ->wrapInTransaction(

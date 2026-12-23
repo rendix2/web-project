@@ -24,12 +24,12 @@ class UserPasswordService
     {
     }
 
-    public function isCurrent(UserEntity $user, string $plain) : bool
+    public function isCurrent(UserEntity $user, #[\SensitiveParameter] string $plain) : bool
     {
         return $this->hashes->matches($plain, $user->password);
     }
 
-    public function wasUsedBefore(UserEntity $user, string $plain) : bool
+    public function wasUsedBefore(UserEntity $user, #[\SensitiveParameter] string $plain) : bool
     {
         $hashes = [];
 
@@ -44,7 +44,7 @@ class UserPasswordService
      * After a successful sign in: a hash made with weaker settings than today's is made again. Not a change of the password, so
      * neither the history nor the time of the change (the caller saves).
      */
-    public function rehashIfNeeded(UserEntity $user, string $plain) : bool
+    public function rehashIfNeeded(UserEntity $user, #[\SensitiveParameter] string $plain) : bool
     {
         $rehashed = $this->hashes->rehashed($plain, $user->password);
 
@@ -57,7 +57,7 @@ class UserPasswordService
         return true;
     }
 
-    public function apply(UserEntity $user, string $plain) : void
+    public function apply(UserEntity $user, #[\SensitiveParameter] string $plain) : void
     {
         $hash = $this->passwords->hash($plain);
 

@@ -2,6 +2,7 @@
 
 namespace App\UI\Grid;
 
+use App\Model\Rule\RowIdRule;
 use Contributte\Datagrid\Column\ActionCallback;
 use Contributte\Datagrid\Datagrid;
 use Contributte\Datagrid\DataSource\DoctrineDataSource;
@@ -179,7 +180,7 @@ class SecuredDatagrid extends Datagrid
         [$entityManager, $entityClass] = $entity;
         $type = $entityManager->getClassMetadata($entityClass)->getTypeOfField($this->getPrimaryKey());
 
-        return new RowIdValidator()->isValid($type, $id);
+        return new RowIdRule()->isValid($type, $id);
     }
 
     /**

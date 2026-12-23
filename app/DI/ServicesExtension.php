@@ -61,6 +61,7 @@ use App\Model\Rule\PresenterAccessRule;
 use App\Model\Rule\ProtectedRoleRule;
 use App\Model\Rule\RecordIdRule;
 use App\Model\Rule\RetentionRule;
+use App\Model\Rule\RowIdRule;
 use App\Model\Rule\SessionRule;
 use App\Service\BrowserNameService;
 use App\Service\CurrentPasswordCheckService;
@@ -184,6 +185,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('RegistrationMailService'), new ServiceDefinition()->setType(RegistrationMailService::class));
         $builder->addDefinition($this->prefix('RecordIdRule'), new ServiceDefinition()->setType(RecordIdRule::class));
         $builder->addDefinition($this->prefix('SystemClock'), new ServiceDefinition()->setType(SystemClock::class));
+        $builder->addDefinition($this->prefix('RowIdRule'), new ServiceDefinition()->setType(RowIdRule::class));
         $builder->addDefinition($this->prefix('ExpiryRule'), new ServiceDefinition()->setType(ExpiryRule::class));
         $builder->addDefinition($this->prefix('LastAdministratorRule'), new ServiceDefinition()->setType(LastAdministratorRule::class));
         $builder->addDefinition($this->prefix('AttemptLimitRule'), new ServiceDefinition()->setType(AttemptLimitRule::class));

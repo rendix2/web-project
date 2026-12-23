@@ -42,7 +42,7 @@ final class WorkerProcess
         $environment = array_merge(
             getenv(),
             [
-                'WP_TEST_DB' => '1',
+                'APP_TEST_DB' => '1',
                 'PGAPPNAME' => $name,
             ],
         );

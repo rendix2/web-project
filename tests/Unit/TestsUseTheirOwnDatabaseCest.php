@@ -61,7 +61,7 @@ class TestsUseTheirOwnDatabaseCest
         foreach (Finder::findFiles('*.php')->from($tests)->exclude('_generated', '_output', 'Unit') as $file) {
             $source = FileSystem::read($file->getPathname());
 
-            // `new Bootstrap()->boot()` builds the container of the application itself (which database: the variable WP_TEST_DB)
+            // `new Bootstrap()->boot()` builds the container of the application itself (which database: the variable APP_TEST_DB)
             if (!str_contains($source, 'new Configurator') && !str_contains($source, 'addConfig(') && !str_contains($source, '->boot(')) {
                 continue;
             }
@@ -69,7 +69,7 @@ class TestsUseTheirOwnDatabaseCest
             $builders++;
             // the container of a suite (its `configFiles:`) already ends with the test database
             $I->assertTrue(
-                str_contains($source, 'testDatabase.neon') || str_contains($source, "['configFiles']") || str_contains($source, 'WP_TEST_DB'),
+                str_contains($source, 'testDatabase.neon') || str_contains($source, "['configFiles']") || str_contains($source, 'APP_TEST_DB'),
                 substr($file->getPathname(), strlen($tests) + 1),
             );
         }
@@ -87,7 +87,7 @@ class TestsUseTheirOwnDatabaseCest
 
             if (is_file($path)) {
                 $I->assertStringNotContainsString('SetEnv', FileSystem::read($path), $file);
-                $I->assertStringNotContainsString('WP_TEST_DB', FileSystem::read($path), $file);
+                $I->assertStringNotContainsString('APP_TEST_DB', FileSystem::read($path), $file);
                 $checked++;
             }
         }

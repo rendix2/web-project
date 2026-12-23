@@ -14,7 +14,7 @@ require_once __DIR__ . '/../app/Bootstrap.php';
 $bootstrap = new Bootstrap();
 
 if (!$bootstrap->isTestDatabase()) {
-    fwrite(STDERR, "Run with WP_TEST_DB=1 (make test-database), never in production.\n");
+    fwrite(STDERR, "Run with APP_TEST_DB=1 (make test-database), never in production.\n");
     exit(1);
 }
 

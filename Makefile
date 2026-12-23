@@ -151,7 +151,7 @@ rector-fix:
 # the fixtures. The tests never touch the dev database.
 test-database: guard-not-production
 	rm -rf temp/console-test/cache temp/web-test/cache
-	umask 000 && WP_TEST_DB=1 php bin/create-test-database.php
+	umask 000 && APP_TEST_DB=1 php bin/create-test-database.php
 
 test-build:
 	umask 000 && mkdir -p tests/_output/$(RUN) && ln -sfn $(RUN) tests/_output/latest

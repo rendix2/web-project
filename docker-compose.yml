@@ -16,14 +16,14 @@ services:
       - web-project-redis
     tty: true
 
-  # the web server of the Functional, Acceptance and E2E tests: the same application over the database web-project_test (WP_TEST_DB),
+  # the web server of the Functional, Acceptance and E2E tests: the same application over the database web-project_test (APP_TEST_DB),
   # reachable only inside the docker network (no port is published). The tests never ask the web server of the development.
   web-project-web-test:
     build:
       context: ./
       dockerfile: ./.docker/web/Dockerfile
     environment:
-      WP_TEST_DB: "1"
+      APP_TEST_DB: "1"
       NETTE_DEBUG: "1"
     # what the web server writes (temp/web-test) must be writable from the host too
     command: ["sh", "-c", "umask 000 && exec docker-php-entrypoint apache2-foreground"]

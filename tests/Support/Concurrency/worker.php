@@ -19,7 +19,7 @@ use Doctrine\DBAL\Connection;
 
 require __DIR__ . '/../../../vendor/autoload.php';
 
-putenv('WP_TEST_DB=1');
+putenv('APP_TEST_DB=1');
 
 $input = stream_get_contents(STDIN);
 $job = json_decode($input === false ? '' : $input, true, 512, JSON_THROW_ON_ERROR);

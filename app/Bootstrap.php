@@ -29,7 +29,7 @@ final readonly class Bootstrap
     }
 
     /**
-     * The test database (config/env/testDatabase.neon) instead of the dev one: by the variable WP_TEST_DB=1 of the environment only
+     * The test database (config/env/testDatabase.neon) instead of the dev one: by the variable APP_TEST_DB=1 of the environment only
      * (the console of `make test-database`, the web server of the service web-project-web-test), NEVER by anything a visitor sends
      * (the Host header was used until 2026-12-23). Never in production.
      */
@@ -39,7 +39,7 @@ final readonly class Bootstrap
             return false;
         }
 
-        return getenv('WP_TEST_DB') === '1';
+        return getenv('APP_TEST_DB') === '1';
     }
 
     /**

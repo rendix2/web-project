@@ -49,6 +49,7 @@ use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\FullNameRule;
 use App\Model\Rule\GeoIpRule;
 use App\Model\Rule\IpAddressRule;
+use App\Model\Rule\LanguageRemovalRule;
 use App\Model\Rule\LastAdministratorRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\LoginAttemptRule;
@@ -234,6 +235,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('AdminUserRoleRemoveFacade'), new ServiceDefinition()->setType(AdminUserRoleRemoveFacade::class));
         $builder->addDefinition($this->prefix('UserProfileUpdateFacade'), new ServiceDefinition()->setType(UserProfileUpdateFacade::class));
         $builder->addDefinition($this->prefix('RoleLookupService'), new ServiceDefinition()->setType(RoleLookupService::class));
+        $builder->addDefinition($this->prefix('LanguageRemovalRule'), new ServiceDefinition()->setType(LanguageRemovalRule::class));
         $builder->addDefinition($this->prefix('ProtectedRoleRule'), new ServiceDefinition()->setType(ProtectedRoleRule::class));
         $builder->addDefinition($this->prefix('AdminUserCreateFacade'), new ServiceDefinition()->setType(AdminUserCreateFacade::class));
         $builder->addDefinition($this->prefix('PasswordResetRequestFacade'), new ServiceDefinition()->setType(PasswordResetRequestFacade::class));

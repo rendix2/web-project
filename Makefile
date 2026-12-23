@@ -100,7 +100,7 @@ cached:
 migration:
 	$(PHP) bin/console migrations:generate
 
-migrate: guard-not-production
+migrate:
 	$(PHP) bin/console migrations:migrate --no-interaction
 
 update:

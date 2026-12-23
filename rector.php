@@ -11,6 +11,9 @@ return RectorConfig::configure()
         __DIR__ . '/app/Database/Migrations',
         __DIR__ . '/tests/Support/_generated',
         __DIR__ . '/tests/_output',
+        // fixtures of the tests of our PHPStan rules: they break the rules on purpose (a switch, a nested ternary ...); rector rewrote them
+        // in family-tree and alfred, and the test of the rule then watched nothing
+        __DIR__ . '/tests/Support/Data',
         // properties are initialised in the constructor, never at the declaration (AGENTS.md)
         RestoreDefaultNullToNullableTypePropertyRector::class,
     ])

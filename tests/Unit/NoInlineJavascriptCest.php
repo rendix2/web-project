@@ -17,6 +17,14 @@ use Tests\Support\UnitTester;
  */
 class NoInlineJavascriptCest
 {
+    private const string INLINE_SCRIPT = '#<script\b(?![^>]*\ssrc=)[^>]*>#i';
+
+    private const string EVENT_ATTRIBUTE = '#\s(on[a-z]+)\s*=\s*["\']#i';
+
+    private const string JAVASCRIPT_URL = '#=\s*["\']\s*javascript:#i';
+
+    private const string TEXT_AS_CODE = '#\beval\s*\)?\s*\(|\bnew\s+Function\b#';
+
     public function noTemplateHasAnInlineScriptOrAnEventAttribute(UnitTester $I) : void
     {
         $found = [];
@@ -26,15 +34,15 @@ class NoInlineJavascriptCest
             $templates++;
             $source = FileSystem::read($file->getPathname());
 
-            foreach (Strings::matchAll($source, '#<script\b(?![^>]*\ssrc=)[^>]*>#i') as $tag) {
+            foreach (Strings::matchAll($source, self::INLINE_SCRIPT) as $tag) {
                 $found[] = $file->getFilename() . ': inline ' . $tag[0];
             }
 
-            foreach (Strings::matchAll($source, '#\s(on[a-z]+)\s*=\s*["\']#i') as $attribute) {
+            foreach (Strings::matchAll($source, self::EVENT_ATTRIBUTE) as $attribute) {
                 $found[] = $file->getFilename() . ': ' . $attribute[1] . '=""';
             }
 
-            foreach (Strings::matchAll($source, '#=\s*["\']\s*javascript:#i') as $url) {
+            foreach (Strings::matchAll($source, self::JAVASCRIPT_URL) as $url) {
                 $found[] = $file->getFilename() . ': javascript: url';
             }
         }
@@ -44,7 +52,7 @@ class NoInlineJavascriptCest
     }
 
     /**
-     * The policy has no `unsafe-eval`: a string run as code throws, and in main.js everything after it never runs.
+     * The policy has no `unsafe-eval`: a string run as code throws, and in app.js everything after it never runs.
      */
     public function noOwnScriptRunsTextAsCode(UnitTester $I) : void
     {
@@ -54,7 +62,7 @@ class NoInlineJavascriptCest
         foreach (Finder::findFiles('*.js')->from(dirname(__DIR__, 2) . '/assets') as $file) {
             $scripts++;
 
-            if (Strings::match(FileSystem::read($file->getPathname()), '#\beval\s*\)?\s*\(|\bnew\s+Function\b#') !== null) {
+            if (Strings::match(FileSystem::read($file->getPathname()), self::TEXT_AS_CODE) !== null) {
                 $found[] = $file->getFilename();
             }
         }
@@ -66,14 +74,27 @@ class NoInlineJavascriptCest
     public function theGuardCatchesEachKindOfInlineJavascript(UnitTester $I) : void
     {
         $html = '<script>a()</script><script defer src="/a.js"></script><script nonce="x">b()</script>';
-        $inline = Strings::matchAll($html, '#<script\b(?![^>]*\ssrc=)[^>]*>#i');
 
-        $I->assertCount(2, $inline);
-        $attribute = Strings::match('<a onclick="x()">', '#\s(on[a-z]+)\s*=\s*["\']#i');
+        $I->assertCount(2, Strings::matchAll($html, self::INLINE_SCRIPT));
 
+        $attribute = Strings::match('<a onclick="x()">', self::EVENT_ATTRIBUTE);
         $I->assertNotNull($attribute);
         $I->assertSame('onclick', $attribute[1]);
-        $I->assertNull(Strings::match('<a data-confirm="x" class="ont">', '#\s(on[a-z]+)\s*=\s*["\']#i'));
-        $I->assertNotNull(Strings::match('<a href="javascript:history.back()">', '#=\s*["\']\s*javascript:#i'));
+        $I->assertNull(Strings::match('<a data-confirm="x" class="ont">', self::EVENT_ATTRIBUTE));
+
+        $I->assertNotNull(Strings::match('<a href="javascript:history.back()">', self::JAVASCRIPT_URL));
+        $I->assertNull(Strings::match('<a href="/javascript-guide">', self::JAVASCRIPT_URL));
+
+        $code = ['eval(x)', 'window.eval (x)', '(0, eval)(x)', 'new Function("return 1")'];
+
+        foreach ($code as $line) {
+            $I->assertNotNull(Strings::match($line, self::TEXT_AS_CODE), $line);
+        }
+
+        $harmless = ['evaluate(x)', 'medieval(x)', 'newFunction(x)', 'function () {}'];
+
+        foreach ($harmless as $line) {
+            $I->assertNull(Strings::match($line, self::TEXT_AS_CODE), $line);
+        }
     }
 }

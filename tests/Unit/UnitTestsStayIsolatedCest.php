@@ -10,24 +10,21 @@ use Tests\Support\UnitTester;
  * service, the database or HTTP belongs to the Integration suite. A recording fake (tests/Support/Unit) is fine.
  * (The same test lives in alfred, family-tree and bb.)
  *
- * What is allowed is an EXCEPTION from a ban (decided by the user 2026-12-23, agreed by all projects): everything of `Doctrine\DBAL\` and
- * `GuzzleHttp\` is forbidden except the pure classes (platforms, types, exceptions; Psr7, middleware, the handler stack, MockHandler), so a
- * new class is forbidden by itself. A Guzzle client is allowed only with a `handler` (the fake), a bare `new Client()` and
- * `HandlerStack::create()` without a handler send real requests.
+ * NO exceptions (decided by the user 2026-12-23, every project): nothing of `Doctrine\DBAL\` and `GuzzleHttp\` (platforms, types, exceptions, Psr7,
+ * MockHandler included) is used in a Unit test; a test that needs one moves to tests/Integration, the guard is not weakened.
  */
 class UnitTestsStayIsolatedCest
 {
     private const array FORBIDDEN = [
         '~->grabService\s*\(~' => 'the DI container (grabService)',
         '~\bNette\\\\(?:DI\\\\Container|Bootstrap\\\\Configurator)\b~' => 'the DI container',
-        // the pure classes of DBAL (a platform object, a type, an exception) touch no database; a connection or a driver does
-        '~\bDoctrine\\\\DBAL\\\\(?!(?:Platforms|Types|Exception)\b)~' => 'the database (DBAL)',
+        '~\bDoctrine\\\\DBAL\\\\~' => 'the database (DBAL)',
         '~\bDoctrine\\\\ORM\\\\(?:EntityManager\b(?!Interface)|ORMSetup)~' => 'the database (a real EntityManager)',
         '~\bApp\\\\Database\\\\EntityManagerDecorator\b~' => 'the database (EntityManagerDecorator)',
         '~\bnew\s+\\\\?PDO\b|\bpg_connect\s*\(~' => 'the database (PDO / pg)',
-        '~\bGuzzleHttp\\\\(?!(?:Psr7|Exception|Middleware|HandlerStack|Handler\\\\MockHandler|Client)\b)~' => 'the network (a real Guzzle handler)',
-        '~\bnew\s+(?:\\\\?GuzzleHttp\\\\)?Client\s*\((?![^;]*[\'"]handler[\'"])~' => 'the network (a Guzzle client without a handler)',
-        '~\bHandlerStack::create\s*\(\s*\)~' => 'the network (HandlerStack::create() without a handler)',
+        '~\bGuzzleHttp\\\\~' => 'the network (Guzzle)',
+        '~\bnew\s+Client\s*\(~' => 'the network (a Guzzle client)',
+        '~\bHandlerStack::create\s*\(~' => 'the network (HandlerStack)',
         '~\bcurl_init\s*\(|\bfsockopen\s*\(~' => 'the network',
         '~\bTests\\\\Support\\\\Helper\\\\~' => 'a helper of the database',
     ];
@@ -58,38 +55,24 @@ class UnitTestsStayIsolatedCest
     }
 
     /**
-     * The guard itself: what it must catch and what it must let through (a regex that stopped matching would let everything in).
+     * The guard itself: what it must catch (a regex that stopped matching would let everything in). Even the pure classes are caught.
      */
-    public function theGuardCatchesTheRealThingsAndLetsThePureClassesThrough(UnitTester $I) : void
+    public function theGuardCatchesTheRealThingsAndThePureOnesToo(UnitTester $I) : void
     {
         $forbidden = [
             'use Doctrine\\DBAL\\Connection;',
-            'use Doctrine\\DBAL\\DriverManager;',
-            'use Doctrine\\DBAL\\Driver\\PDO\\PgSQL\\Driver;',
-            'use Doctrine\\ORM\\EntityManager;',
-            'new \\GuzzleHttp\\Client();',
-            'use GuzzleHttp\\Client; $client = new Client();',
-            'use GuzzleHttp\\Handler\\MockHandler; HandlerStack::create();',
-            'use GuzzleHttp\\Handler\\CurlHandler;',
-            'use GuzzleHttp\\Handler\\StreamHandler;',
-            'curl_init();',
-        ];
-
-        foreach ($forbidden as $source) {
-            $I->assertNotSame([], $this->violations($source), 'Must be forbidden: ' . $source);
-        }
-
-        $allowed = [
             'use Doctrine\\DBAL\\Platforms\\PostgreSQLPlatform;',
             'use Doctrine\\DBAL\\Types\\ConversionException;',
             'use Doctrine\\DBAL\\Exception;',
             'use GuzzleHttp\\Psr7\\Response;',
             'use GuzzleHttp\\Handler\\MockHandler;',
             'new Client([\'handler\' => HandlerStack::create(new MockHandler())]);',
+            'new \\GuzzleHttp\\Client();',
+            'HandlerStack::create();',
         ];
 
-        foreach ($allowed as $source) {
-            $I->assertSame([], $this->violations($source), 'Must be allowed: ' . $source);
+        foreach ($forbidden as $source) {
+            $I->assertNotSame([], $this->violations($source), 'Must be forbidden: ' . $source);
         }
     }
 

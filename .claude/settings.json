@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "nette": {
+      "source": {
+        "source": "github",
+        "repo": "nette/agent-plugins"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "nette@nette": true
+  }
+}

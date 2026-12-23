@@ -118,6 +118,21 @@ class MigrationConventionsCest
         $schemaApi = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $schema->getTable(\'public.chat\')->addColumn(\'x\', \'text\');');
         $I->assertSame([], $schemaApi[self::RULE_ONE_TABLE], 'getTable(\'public.chat\') is the table chat.');
 
+        // each quoted statement and the same table through the Schema API: ONE table (a name that was not read would be no table at all)
+        $statements = [
+            'COMMENT ON TABLE \\"public\\".\\"chat\\" IS \'a\'',
+            'COMMENT ON COLUMN chat.\\"order\\" IS \'b\'',
+            'COMMENT ON COLUMN \\"public\\".\\"chat\\".\\"name\\" IS \'c\'',
+        ];
+
+        foreach ($statements as $statement) {
+            $same = $this->checkSource('$this->addSql("' . $statement . '"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
+            $I->assertSame([], $same[self::RULE_ONE_TABLE], $statement . ' is the table chat.');
+
+            $another = $this->checkSource('$this->addSql("' . $statement . '"); $schema->getTable(\'member\')->addColumn(\'x\', \'text\');');
+            $I->assertNotSame([], $another[self::RULE_ONE_TABLE], $statement . ' names the table chat, not member.');
+        }
+
         $other = $this->checkSource('$this->addSql("COMMENT ON TABLE audit.chat IS \'a\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
         $I->assertNotSame([], $other[self::RULE_ONE_TABLE], 'audit.chat is not the table chat.');
 
@@ -128,11 +143,11 @@ class MigrationConventionsCest
     /**
      * @return array<string, list<string>> rule => violations of a migration with this body of up() and of down()
      */
-    private function checkSource(string $body) : array
+    private function checkSource(string ...$statements) : array
     {
-        $source = '<?php class Version { public function up($schema) { // why
-            ' . $body . ' } public function down($schema) { // why
-            ' . $body . ' } }';
+        // every statement with the comment the rule asks for
+        $body = "\n// why\n" . implode("\n// why\n", $statements) . "\n";
+        $source = '<?php class Version { public function up($schema) {' . $body . '} public function down($schema) {' . $body . '} }';
 
         return $this->checkMigration(new ParserFactory()->createForHostVersion()->parse($source) ?? []);
     }
@@ -341,17 +356,18 @@ class MigrationConventionsCest
         $tables = [];
 
         // the text of a string literal ('Messages on hold') is no table: only the code of the statement is read
-        $code = preg_replace("~'(?:[^']|'')*'~", "''", $statement);
+        // and without the quotes of the identifiers ("public"."chat", chat."order"): a name is read the same quoted or not
+        $code = str_replace('"', '', preg_replace("~'(?:[^']|'')*'~", "''", $statement));
         // the name with its schema as the Schema API writes it ("public.post"): `public.chat` and getTable('chat') are one table, another
         // schema is another table
-        $pattern = '~\b(?:ON\s+TABLE|TABLE|ON(?!\s+COLUMN\b))\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*"?((?:\w+"?\.)?"?\w+)~';
+        $pattern = '~\b(?:ON\s+TABLE|TABLE|ON(?!\s+COLUMN\b))\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*((?:\w+\.)?\w+)~';
 
         if (preg_match_all($pattern, $code, $matches) > 0) {
             $tables = array_map(fn (string $table) : string => $this->withoutPublic(strtolower($table)), $matches[1]);
         }
 
         // COMMENT ON COLUMN <table>.<column>
-        if (preg_match_all('~\bON\s+COLUMN\s+"?((?:\w+"?\.)?"?\w+)"?\.\w+~', $code, $columns) > 0) {
+        if (preg_match_all('~\bON\s+COLUMN\s+((?:\w+\.)?\w+)\.\w+~', $code, $columns) > 0) {
             $tables = [...$tables, ...array_map(fn (string $table) : string => $this->withoutPublic(strtolower($table)), $columns[1])];
         }
 
@@ -591,6 +607,6 @@ class MigrationConventionsCest
 
     private function withoutPublic(string $table) : string
     {
-        return preg_replace('~^"?public"?\.~', '', $table);
+        return preg_replace('~^public\.~', '', $table);
     }
 }

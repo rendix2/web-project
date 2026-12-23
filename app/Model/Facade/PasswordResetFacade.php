@@ -46,6 +46,7 @@ class PasswordResetFacade
      * Whether the link is valid; the requests of a user whose link has expired are deleted (one expired link ends them all).
      *
      * @throws PasswordResetLinkException the link is unknown or expired
+     * @throws DbalException the requests of an expired link are deleted
      */
     public function check(string $userId, #[\SensitiveParameter] string $forgetKey) : void
     {
@@ -56,6 +57,7 @@ class PasswordResetFacade
      * Whether the user of a VALID link has used the password before.
      *
      * @throws PasswordResetLinkException the link is unknown or expired
+     * @throws DbalException the requests of an expired link are deleted
      */
     public function wasUsedBefore(string $userId, #[\SensitiveParameter] string $forgetKey, #[\SensitiveParameter] string $plain) : bool
     {
@@ -93,6 +95,7 @@ class PasswordResetFacade
      * requests of its user.
      *
      * @throws PasswordResetLinkException
+     * @throws DbalException
      */
     private function requestOfLink(string $userId, #[\SensitiveParameter] string $forgetKey) : UserPasswordRequestEntity
     {

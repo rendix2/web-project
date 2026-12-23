@@ -29,7 +29,10 @@ class SchemaTableCommentsCest
         foreach ($this->schema->entities() as $meta) {
             $table = $this->schema->tables()[$meta->getTableName()] ?? null;
 
+            // a table that is missing is a failure, not something to skip (the guard would watch nothing)
             if ($table === null) {
+                $wrong[] = $meta->getTableName() . ': the table does not exist in the database';
+
                 continue;
             }
 

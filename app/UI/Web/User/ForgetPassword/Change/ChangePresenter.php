@@ -77,6 +77,14 @@ class ChangePresenter extends Presenter
             $usedBefore = $this->passwordResetFacade->wasUsedBefore($this->linkUser(), $this->linkSecret(), $values->password);
         } catch (PasswordResetLinkException $exception) {
             $this->refuse($exception);
+        } catch (DbalException $exception) {
+            $this->logger->log($exception, ILogger::EXCEPTION);
+            $form->addError('web-user-forgetPassword-set.form.submit.error');
+            $this->redrawControl('editFormWrapper');
+            $this->redrawControl('editForm');
+            $this->redrawControl('flashes');
+
+            return;
         }
 
         if ($usedBefore) {

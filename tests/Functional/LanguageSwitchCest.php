@@ -27,12 +27,12 @@ class LanguageSwitchCest
         $I->seeElement(Locator::find('html', ['lang' => 'sk']));
     }
 
-    public function anUnknownLanguageFallsBackToCzech(FunctionalTester $I) : void
+    public function anUnknownLanguageIsRefused(FunctionalTester $I) : void
     {
+        // the routes know only the whitelist (RouterFactory::LOCALES): `csx` was taken as a language by contributte/translation
         $I->amOnPage('/web.user.login/?locale=xx');
 
-        $I->seeResponseCodeIs(200);
-        $I->see('Přihlášení', $this->navigation());
+        $I->seeRefused(404);
     }
 
     private function navigation() : string

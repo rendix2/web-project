@@ -23,12 +23,13 @@ suite-output = -o "paths: output: tests/_output/$(RUN)/$(1)"
 # /.docker-production-build only exists inside the image built by
 # .docker/web/prod.Dockerfile (`RUN touch /.docker-production-build`, baked in at build time -
 # unlike an ENV var, a `docker run -e` / compose `environment:` cannot undo it). Any target that
-# can delete/recreate the schema, run migrations or wipe vendor/node_modules/temp depends on this
-# guard, so it refuses to run inside a production container no matter how it is invoked.
+# can delete/recreate the schema, load fixtures or wipe vendor/node_modules/temp depends on this
+# guard, so it refuses to run inside a production container no matter how it is invoked. The ONE exception
+# is `make migrate` (decided by the user 2026-12-23): it only runs the migrations and runs on production too.
 guard-not-production:
 	@if [ -f /.docker-production-build ]; then \
 		echo "Refusing to run: this is the production image (/.docker-production-build exists)."; \
-		echo "Migrations, fixtures, and schema drop/recreate must never run this way in production."; \
+		echo "Fixtures, schema drop/recreate and deleting dependencies must never run this way in production."; \
 		exit 1; \
 	fi
 

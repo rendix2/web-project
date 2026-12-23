@@ -41,7 +41,7 @@ class MakefileGuardsDatabaseTargetsCest
 
         $I->assertContains('migrate', $changing);
         $I->assertContains('test-database', $changing, 'bin/create-test-database.php drops and creates a database.');
-        // the ONE target that may migrate the production database (a deploy runs it: , decided by the user 2026-12-23): everything else is refused in the production image
+        // the ONE target that may migrate the production database (a deploy runs it, decided by the user 2026-12-23): everything else is refused in the production image
         $productionTargets = ['migrate'];
         $I->assertSame([], array_values(array_diff($changing, $guarded, $productionTargets)));
     }

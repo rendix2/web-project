@@ -1,7 +1,7 @@
 # spaze/phpstan-disallowed-calls: what the application must not call. The presets of the package (dangerous, execution, insecure, loose and
 # non-timing-safe calls) and the rules of this project that are a call of a known class or function (not a pattern in a text).
-# Paths in `allowIn` are relative to this file. The preset of non-timing-safe calls is left out: it flags `bin2hex(random_bytes())`, how every
-# token here is made. The presets of dangerous and execution calls are written out below because the tests (workers, `putenv()` of the
+# Paths in `allowIn` are relative to this file. The preset of non-timing-safe calls is left out: it flags `bin2hex(random_bytes())`, which the
+# application does not call (a token is `Nette\Utils\Random::generate()`, `random_bytes()` itself is refused below). The presets of dangerous and execution calls are written out below because the tests (workers, `putenv()` of the
 # environment of a test) have to call some of them.
 includes:
     - vendor/spaze/phpstan-disallowed-calls/disallowed-insecure-calls.neon

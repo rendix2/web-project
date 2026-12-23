@@ -5,8 +5,10 @@ namespace App\UI\Grid;
 use Contributte\Datagrid\Column\ActionCallback;
 use Contributte\Datagrid\Datagrid;
 use Contributte\Datagrid\DataSource\DoctrineDataSource;
+use Contributte\Datagrid\DataSource\IDataSource;
 use Contributte\Datagrid\InlineEdit\InlineEdit;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query\Expr\OrderBy;
 use Nette\Http\IResponse;
 
 /**
@@ -46,6 +48,46 @@ class SecuredDatagrid extends Datagrid
         }
 
         parent::loadState($params);
+    }
+
+    /**
+     * Every sort of a grid with a Doctrine data source ends with the primary key (decided by the user 2026-12-23, from bb dd09250, where it
+     * was written in every sort callback): rows with the same value in the sorted column have no defined order in PostgreSQL, so the pages
+     * of the grid were not stable (a row on two pages or on none, and a row moved after an update). The data model of the datagrid asks
+     * `onAfterPaginated` after it sorted and limited the query: one place, no callback per column (Regression/Grid/RowsWithEqualValuesKeepTheirOrderCest).
+     */
+    public function setDataSource(mixed $source) : static
+    {
+        parent::setDataSource($source);
+
+        $this->getDataModel()->onAfterPaginated[] = function (IDataSource $dataSource) : void {
+            if (!$dataSource instanceof DoctrineDataSource) {
+                return;
+            }
+
+            $queryBuilder = $dataSource->getDataSource();
+            $aliases = $queryBuilder->getRootAliases();
+
+            if ($aliases === []) {
+                return;
+            }
+
+            $column = $aliases[0] . '.' . $this->getPrimaryKey();
+
+            $orders = $queryBuilder->getDQLPart('orderBy');
+
+            if (is_array($orders)) {
+                foreach ($orders as $order) {
+                    if ($order instanceof OrderBy && str_contains((string) $order, $column . ' ')) {
+                        return;
+                    }
+                }
+            }
+
+            $queryBuilder->addOrderBy($column, 'ASC');
+        };
+
+        return $this;
     }
 
     public function addInlineEdit(?string $primaryWhereColumn = null) : InlineEdit

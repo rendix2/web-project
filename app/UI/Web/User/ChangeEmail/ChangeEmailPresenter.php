@@ -13,13 +13,13 @@ use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Enum\FlashType;
+use App\Model\Rule\EmailChangeRule;
 use App\Service\CurrentPasswordCheckService;
 use App\Service\UserEmailChangeService;
 use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
-use Nette\Utils\Strings;
 use stdClass;
 use Throwable;
 use Tracy\Debugger;
@@ -41,6 +41,7 @@ class ChangeEmailPresenter extends Presenter
         private readonly UserEmailChangeService     $emailChangeService,
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
+        private readonly EmailChangeRule            $emailRule,
         private readonly ILogger                    $logger,
     )
     {
@@ -114,7 +115,7 @@ class ChangeEmailPresenter extends Presenter
             $this->error('user not found');
         }
 
-        if (Strings::lower($values->email) === Strings::lower($userEntity->email)) {
+        if ($this->emailRule->isSameAddress($values->email, $userEntity->email)) {
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = FlashType::Info;

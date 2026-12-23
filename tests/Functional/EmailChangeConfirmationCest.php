@@ -252,6 +252,21 @@ class EmailChangeConfirmationCest
         $I->assertNull($this->request($I, $user), 'A request for an address that belongs to another account was created.');
     }
 
+    public function theOwnAddressInAnotherCaseOrWithSpacesIsTheSameAddress(FunctionalTester $I) : void
+    {
+        $user = $this->createUserAndLogin($I, 'ecsame');
+
+        $variants = [strtoupper($user->email), ' ' . $user->email . ' '];
+
+        foreach ($variants as $variant) {
+            $this->submitChange($I, $variant, self::PASSWORD);
+
+            $I->see('Tento e-mail už váš účet používá.');
+            $I->assertNull($this->request($I, $user), 'A request for the own address "' . $variant . '" was created.');
+            $I->assertNull($this->mailTo($I, $user->email), 'A mail went to the own address.');
+        }
+    }
+
     private function submitChange(FunctionalTester $I, string $email, string $password) : void
     {
         $I->amOnPage('/web.user.change-email/');

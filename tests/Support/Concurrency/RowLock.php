@@ -11,7 +11,7 @@ use PDO;
  */
 final class RowLock
 {
-    private PDO $connection;
+    private readonly PDO $connection;
 
     private bool $released;
 

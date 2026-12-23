@@ -89,12 +89,6 @@ class NoDirectClockReadCest
      */
     private function isExempt(string $relative, array $exempt) : bool
     {
-        foreach ($exempt as $prefix) {
-            if (str_starts_with($relative, $prefix)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($exempt, fn (string $prefix) : bool => str_starts_with($relative, $prefix));
     }
 }

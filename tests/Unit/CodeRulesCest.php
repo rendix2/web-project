@@ -64,4 +64,38 @@ class CodeRulesCest
         $I->assertGreaterThan(5, count($expected), 'The fixture has no expectations.');
         $I->assertSame($expected, $reported, 'The rules do not report the marked lines (file:line => identifiers).');
     }
+
+    /**
+     * Every rule of the fixture config has at least one marked line for each identifier it reports: a deleted `// expect:` mark (or a
+     * fixture that was rewritten, e.g. by rector) would otherwise leave the rule unwatched and the test above green.
+     */
+    public function everyRuleHasMarkedLineForEachOfItsIdentifiers(UnitTester $I) : void
+    {
+        $directory = dirname(__DIR__) . '/Support/Data/code-rules';
+        $marked = [];
+
+        foreach (Finder::findFiles('*.php')->in($directory) as $file) {
+            foreach (Strings::matchAll(FileSystem::read($file->getPathname()), '~(?:/\*\* |// )expect: ([A-Za-z.]+)~') as $match) {
+                $marked[$match[1]] = true;
+            }
+        }
+
+        $rules = Strings::matchAll(FileSystem::read($directory . '/neon.neon'), '~App\\\\PHPStan\\\\Rules\\\\(\w+)~');
+        $I->assertNotSame([], $rules, 'The config names no rule.');
+        $missing = [];
+
+        foreach ($rules as $rule) {
+            $source = FileSystem::read(dirname(__DIR__, 2) . '/app/PHPStan/Rules/' . $rule[1] . '.php');
+            $identifiers = Strings::matchAll($source, "~->identifier\\('([A-Za-z.]+)'\\)~");
+            $I->assertNotSame([], $identifiers, $rule[1] . ' reports no identifier: the guard would watch nothing.');
+
+            foreach ($identifiers as $identifier) {
+                if (!isset($marked[$identifier[1]])) {
+                    $missing[] = $rule[1] . ': ' . $identifier[1];
+                }
+            }
+        }
+
+        $I->assertSame([], $missing, 'A rule without a marked line in tests/Support/Data/code-rules (// expect: <identifier>).');
+    }
 }

@@ -33,6 +33,7 @@ class AppSteps extends Module
      *
      * @var array<mixed, mixed>
      */
+    #[\Override]
     protected array $config = ['mailDir' => ''];
 
     /** the temp directory of the suite (its own for every suite) */

@@ -89,12 +89,6 @@ final class NoQueryInConditionRule implements Rule
     {
         $type = $scope->getType($call->var);
 
-        foreach (self::QUERY_TYPES as $class) {
-            if (new ObjectType($class)->isSuperTypeOf($type)->yes()) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::QUERY_TYPES, fn (string $class) : bool => new ObjectType($class)->isSuperTypeOf($type)->yes());
     }
 }

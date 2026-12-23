@@ -31,6 +31,6 @@ class SchedulerCest
         $jobs = $scheduler->getAll();
 
         $I->assertCount(1, $jobs);
-        $I->assertInstanceOf(CleanupJob::class, array_values($jobs)[0]);
+        $I->assertInstanceOf(CleanupJob::class, array_first($jobs));
     }
 }

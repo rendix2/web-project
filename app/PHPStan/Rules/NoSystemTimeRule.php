@@ -15,6 +15,7 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use PHPStan\Type\Constant\ConstantStringType;
 
 /**
  * The application asks the injected `Psr\Clock\ClockInterface` what time it is (AGENTS.md), never the system: no
@@ -105,12 +106,10 @@ final class NoSystemTimeRule implements Rule
             return preg_match(self::Relative, $argument->value) === 1;
         }
 
-        foreach ($scope->getType($argument)->getConstantStrings() as $string) {
-            if (preg_match(self::Relative, $string->getValue()) === 1) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(
+            $scope->getType($argument)
+                ->getConstantStrings(),
+            fn (ConstantStringType $string) : bool => preg_match(self::Relative, $string->getValue()) === 1,
+        );
     }
 }

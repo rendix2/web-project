@@ -14,6 +14,7 @@ return RectorConfig::configure()
         // fixtures of the tests of our PHPStan rules: they break the rules on purpose (a switch, a nested ternary ...); rector rewrote them
         // in family-tree and alfred, and the test of the rule then watched nothing
         __DIR__ . '/tests/Support/Data',
+        __DIR__ . '/tests/Unit/PHPStan/data',
         // properties are initialised in the constructor, never at the declaration (AGENTS.md)
         RestoreDefaultNullToNullableTypePropertyRector::class,
     ])

@@ -9,12 +9,12 @@ use PDO;
  * on a row with it and asks pg_stat_activity who waits. It is not the connection of the application, so what it holds is held
  * by "another process", exactly like a second request would.
  */
-final class DatabaseConnection
+final readonly class DatabaseConnection
 {
     /**
      * @param array<mixed> $parameters `Connection::getParams()` of the container of the test
      */
-    public function __construct(private readonly array $parameters)
+    public function __construct(private array $parameters)
     {
     }
 

@@ -11,15 +11,15 @@ use RuntimeException;
  */
 final class WorkerProcess
 {
-    private string $name;
+    private readonly string $name;
 
-    private PDO $monitor;
+    private readonly PDO $monitor;
 
-    private mixed $process;
+    private readonly mixed $process;
 
-    private mixed $stdout;
+    private readonly mixed $stdout;
 
-    private mixed $stderr;
+    private readonly mixed $stderr;
 
     private string $output;
 
@@ -123,7 +123,7 @@ final class WorkerProcess
         $answer = json_decode($last, true);
 
         if ($this->exitCode !== 0 || !is_array($answer)) {
-            throw new RuntimeException('The worker ' . $this->name . ' failed (' . (string) $this->exitCode . '): ' . $this->output . $this->errors);
+            throw new RuntimeException('The worker ' . $this->name . ' failed (' . ($this->exitCode ?? '') . '): ' . $this->output . $this->errors);
         }
 
         $strings = [];

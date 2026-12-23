@@ -22,7 +22,7 @@ class RouterFactoryCest
 
     public function aUuidIsMatchedAndBuilt(MutationTester $I) : void
     {
-        $router = $this->router($I);
+        $router = $this->router();
 
         $I->assertSame(
             [
@@ -61,7 +61,7 @@ class RouterFactoryCest
 
     public function aNumericIdIsMatchedAndBuilt(MutationTester $I) : void
     {
-        $router = $this->router($I);
+        $router = $this->router();
 
         $I->assertSame(
             [
@@ -87,7 +87,7 @@ class RouterFactoryCest
 
     public function thePlainRouteNeedsPresenterAndAction(MutationTester $I) : void
     {
-        $router = $this->router($I);
+        $router = $this->router();
 
         $I->assertSame(
             [
@@ -121,7 +121,7 @@ class RouterFactoryCest
         $I->assertNull($this->match($router, '/' . self::UUID));
     }
 
-    private function router(MutationTester $I) : Router
+    private function router() : Router
     {
         return new RouterFactory(new Request(new UrlScript('http://localhost/', '/')))->create();
     }

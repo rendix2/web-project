@@ -43,7 +43,7 @@ class AutoLoginServiceCookiesCest
         $user = $I->createUser('inremember');
         $identity = $I->grabService(IdentityFactory::class)->create($user);
         $cookies = $this->recorder();
-        $presenter = $this->presenter($I, $cookies, null, $this->signedInUser($identity));
+        $presenter = $this->presenter($cookies, null, $this->signedInUser($identity));
 
         $this->service($I, $this->response($cookies), $this->request(null), $this->userStub([false, null, null], $this->recorder()))
             ->remember(
@@ -71,13 +71,13 @@ class AutoLoginServiceCookiesCest
         $cookies = $this->recorder();
         $service = $this->service($I, $this->response($cookies), $this->request(null), $this->userStub([false, null, null], $this->recorder()));
 
-        $service->forget($this->presenter($I, $cookies, $token, null));
+        $service->forget($this->presenter($cookies, $token, null));
 
         $I->assertSame([[AutoLoginAuthenticator::COOKIE_NAME, 'deleted']], $cookies->getArrayCopy());
         $I->assertNull($tokens->find($token), 'The token of the logged out device still works.');
 
         $cookies->exchangeArray([]);
-        $service->forget($this->presenter($I, $cookies, null, null));
+        $service->forget($this->presenter($cookies, null, null));
 
         $I->assertSame([[AutoLoginAuthenticator::COOKIE_NAME, 'deleted']], $cookies->getArrayCopy(), 'A visitor without the cookie is not logged out.');
     }
@@ -89,7 +89,7 @@ class AutoLoginServiceCookiesCest
         $identity = $identities->create($user, 7);
         $user->password = 'a-new-hash-of-the-new-password';
         $regenerated = $this->recorder();
-        $presenter = $this->presenter($I, $this->recorder(), null, $this->signedInUser($identity), $regenerated);
+        $presenter = $this->presenter($this->recorder(), null, $this->signedInUser($identity), $regenerated);
         $I->assertFalse($identities->isCurrent($identity, $user), 'The password change is not seen by the identity.');
 
         $this->service($I, $this->response($this->recorder()), $this->request(null), $this->userStub([false, null, null], $this->recorder()))
@@ -113,7 +113,7 @@ class AutoLoginServiceCookiesCest
         $I->assertNotNull($remembered);
         $identity = $I->grabService(IdentityFactory::class)->create($user, $remembered->id);
         $cookies = $this->recorder();
-        $presenter = $this->presenter($I, $cookies, null, $this->signedInUser($identity));
+        $presenter = $this->presenter($cookies, null, $this->signedInUser($identity));
         $service = $this->service($I, $this->response($cookies), $this->request(null), $this->userStub([false, null, null], $this->recorder()));
 
         $service->keepSignedIn($presenter, $user, $remembered);
@@ -141,8 +141,8 @@ class AutoLoginServiceCookiesCest
         $regenerated = $this->recorder();
         $service = $this->service($I, $this->response($this->recorder()), $this->request(null), $this->userStub([false, null, null], $this->recorder()));
 
-        $service->keepSignedIn($this->presenter($I, $this->recorder(), null, $this->signedInUser($identity, false), $regenerated), $user, null);
-        $service->keepSignedIn($this->presenter($I, $this->recorder(), null, $this->signedInUser($identities->create($other)), $regenerated), $user, null);
+        $service->keepSignedIn($this->presenter($this->recorder(), null, $this->signedInUser($identity, false), $regenerated), $user, null);
+        $service->keepSignedIn($this->presenter($this->recorder(), null, $this->signedInUser($identities->create($other)), $regenerated), $user, null);
 
         $I->assertCount(0, $regenerated, 'The session of a visitor that is not this user was touched.');
         $I->assertFalse($identities->isCurrent($identity, $user));
@@ -276,7 +276,7 @@ class AutoLoginServiceCookiesCest
      * @param ArrayObject<int, array<int, mixed>> $cookies
      * @param ArrayObject<int, array<int, mixed>>|null $regenerated
      */
-    private function presenter(MutationTester $I, ArrayObject $cookies, ?string $cookie, ?User $user, ?ArrayObject $regenerated = null) : Presenter
+    private function presenter(ArrayObject $cookies, ?string $cookie, ?User $user, ?ArrayObject $regenerated = null) : Presenter
     {
         $regenerated ??= $this->recorder();
         $session = Stub::makeEmpty(

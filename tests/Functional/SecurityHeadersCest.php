@@ -4,8 +4,8 @@ namespace Tests\Functional;
 
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
-use Codeception\Util\Locator;
 use GuzzleHttp\Client;
+use Nette\Utils\Strings;
 use Psr\Http\Message\ResponseInterface;
 use Tests\Support\FunctionalTester;
 
@@ -50,7 +50,9 @@ class SecurityHeadersCest
 
         $I->amOnPage($page);
         // an inline script would be blocked by the policy
-        $I->dontSeeElement(Locator::firstElement('script:not([src]):not([nonce])'));
+        // why not dontSeeElement(): a selector with :not() is hand written CSS, which Locator::find() cannot express (from family-tree)
+        $source = $I->grabPageSource();
+        $I->assertSame([], Strings::matchAll($source, '#<script\b(?![^>]*\s(?:src|nonce)=)[^>]*>#i'));
     }
 
     public function theServerDoesNotTellItsVersion(FunctionalTester $I) : void

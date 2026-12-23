@@ -52,7 +52,6 @@ class AcceptancePathsUseLocatorCest
         'Functional/AdminNavigationCest.php' => 2,
         'Functional/DatagridTranslationsCest.php' => 1,
         'Functional/FormIconsCest.php' => 2,
-        'Functional/SecurityHeadersCest.php' => 1,
         'Integration/RegistrationSpamCest.php' => 1,
         'Integration/WebUserPagesCest.php' => 1,
         'Regression/Grid/FilterTextIsNotARegularExpressionCest.php' => 2,

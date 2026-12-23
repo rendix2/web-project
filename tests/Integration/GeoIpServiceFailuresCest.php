@@ -58,7 +58,7 @@ class GeoIpServiceFailuresCest
             ],
             $service->getInfo(self::IP),
         );
-        $I->assertCount(1, $logger->logged(), 'The failure of the network is logged as a warning.');
+        $I->assertSame(['warning: timeout'], $logger->logged(), 'The failure of the network is logged as a warning.');
         $I->assertNull($this->cacheRow(), 'Nothing was stored.');
     }
 
@@ -75,6 +75,7 @@ class GeoIpServiceFailuresCest
             $service->getInfo(self::IP),
         );
         $I->assertCount(1, $logger->logged());
+        $I->assertStringStartsWith('warning: ', $logger->logged()[0]);
         $I->assertNull($this->cacheRow());
     }
 
@@ -91,6 +92,18 @@ class GeoIpServiceFailuresCest
             $service->getInfo(self::IP),
         );
         $I->assertCount(1, $logger->logged());
+        $I->assertStringStartsWith('warning: ', $logger->logged()[0]);
+        $I->assertNull($this->cacheRow());
+    }
+
+    public function anAnswerOfAnotherShapeIsNotStored(IntegrationTester $I) : void
+    {
+        $logger = new CollectingLogger();
+        $service = $this->service([new Response(200, [], '["a","list"]'), new Response(200, [], '{"country_code":"CZ"}')], $logger);
+
+        $I->assertSame('??', $service->getInfo(self::IP)['country']);
+        $I->assertSame('??', $service->getInfo(self::IP)['country'], 'An answer without `success: true` is not believed.');
+        $I->assertSame([], $logger->logged());
         $I->assertNull($this->cacheRow());
     }
 
@@ -132,6 +145,7 @@ class GeoIpServiceFailuresCest
             'The stale answer is better than none.',
         );
         $I->assertCount(1, $logger->logged());
+        $I->assertStringStartsWith('warning: ', $logger->logged()[0]);
     }
 
     public function aGoodAnswerIsStoredAndTheNextLookupDoesNotAskAgain(IntegrationTester $I) : void

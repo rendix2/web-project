@@ -3,6 +3,8 @@
 namespace Tests\Regression\Grid;
 
 use App\Model\Entity\UserEntity;
+use Codeception\Attribute\DataProvider;
+use Codeception\Example;
 use Tests\Support\RegressionTester;
 
 /**
@@ -11,20 +13,26 @@ use Tests\Support\RegressionTester;
  * Symptom: after a sort by a column that is not unique (the state of the account) rows with the same value changed places, so a row could
  * be on two pages of the grid or on none, and an updated row moved after the others.
  * Cause: nothing decided between equal values; PostgreSQL returns them in the order it finds them, and an UPDATE moves a row.
- * Fix: `SecuredDatagrid::setDataSource()` ends every sort with the primary key (`onAfterPaginated`), one place for every grid.
+ * Second cause (found by alfred 2026-12-23): the first fix hung on `onAfterPaginated`, which the datagrid does not call without a
+ * paginator, so with "all" rows per page nothing decided between equal values.
+ * Fix: `TieBreakingDoctrineDataSource::sort()` ends every sort with the primary key, one place for every grid and both paths.
  * Found: 2026-12-23, from bb (dd09250), where the audit of the sorts found it.
  * Fails without the fix: the row that was listed first is listed last after its UPDATE.
  */
 class RowsWithEqualValuesKeepTheirOrderCest
 {
-    public function anUpdatedRowKeepsItsPlaceAmongTheEqualOnes(RegressionTester $I) : void
+    /**
+     * @param Example<int, int|string> $example
+     */
+    #[DataProvider('perPages')]
+    public function anUpdatedRowKeepsItsPlaceAmongTheEqualOnes(RegressionTester $I, Example $example) : void
     {
         $users = [$I->createUser('ordera'), $I->createUser('orderb'), $I->createUser('orderc')];
         $I->loginAsAdmin();
         $url = '/admin.user.list/?' . http_build_query(
             [
                 'grid-sort' => ['isActive' => 'ASC'],
-                'grid-perPage' => 100,
+                'grid-perPage' => $example[0],
             ],
         );
 
@@ -42,6 +50,19 @@ class RowsWithEqualValuesKeepTheirOrderCest
         $I->amOnPage($url);
 
         $I->assertSame($before, $this->order($I, $users));
+    }
+
+    /**
+     * With "all" the datagrid does not paginate, and sorts on another path than a page does.
+     *
+     * @return array<string, array{0: int|string}>
+     */
+    protected function perPages() : array
+    {
+        return [
+            'a page of 100' => [100],
+            'all' => ['all'],
+        ];
     }
 
     /**

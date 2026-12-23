@@ -7,3 +7,11 @@ parameters:
         default:
             database: "web-project_test"
             dsn: "pgsql:host=web-project-postgres;dbname=web-project_test"
+
+# The tests keep no metadata and no DQL between processes: config/ext/nettrine.neon keeps both in Redis for an hour under one prefix, so a
+# test read the mapping of the entities from before a change (and wrote its own over the one of the dev web). In memory: read again by
+# every process, shared with nobody. Integration/DoctrineResultCacheIsOffCest.
+nettrine.orm:
+    managers:
+        default:
+            defaultCache: Symfony\Component\Cache\Adapter\ArrayAdapter()

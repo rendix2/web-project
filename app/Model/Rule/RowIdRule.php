@@ -13,7 +13,7 @@ use Ramsey\Uuid\Uuid;
  * a signed value of a typed range, and the only common part is one expression; a third user of "a canonical whole number" is the time
  * to make it one rule.
  */
-final readonly class RowIdRule
+class RowIdRule
 {
     public function isValid(?string $type, string $id) : bool
     {

@@ -341,6 +341,7 @@ class EveryMailCest
         $I->em()->clear();
         $user = $I->em()->getRepository(UserEntity::class)->findOneByEmail($email);
         $I->assertNotNull($user, 'There is no account of ' . $email);
+        assert($user !== null);
 
         return $user;
     }

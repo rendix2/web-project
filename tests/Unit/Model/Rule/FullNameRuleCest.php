@@ -49,6 +49,59 @@ class FullNameRuleCest
     }
 
     /**
+     * @param Example<int, string|null> $example
+     */
+    #[DataProvider('editedNames')]
+    public function aStoredNameIsKeptUntilItsWordsChange(UnitTester $I, Example $example) : void
+    {
+        [$text, $name, $surname] = [$example[0], $example[1], $example[2]];
+        assert(is_string($text) && is_string($name) && is_string($surname));
+
+        $parts = new FullNameRule()->edited($text, $name, $surname);
+
+        if ($example[3] === null) {
+            $I->assertNull($parts, 'Accepted: "' . $text . '"');
+
+            return;
+        }
+
+        $I->assertSame(
+            [
+                'name' => $example[3],
+                'surname' => $example[4],
+            ],
+            $parts,
+            'Text: "' . $text . '"',
+        );
+    }
+
+    public function aTextThatIsNotValidUtfEightIsNoEdit(UnitTester $I) : void
+    {
+        $I->assertNull(new FullNameRule()->edited("\xff Jan Novák", 'Jan', 'Novák'));
+    }
+
+    /**
+     * text, stored name, stored surname, expected name (`null` = refused), expected surname
+     *
+     * @return array<string, array{0: string, 1: string, 2: string, 3: string|null, 4?: string}>
+     */
+    protected function editedNames() : array
+    {
+        return [
+            'two words of the name stay together' => ['Jan Maria Novák', 'Jan Maria', 'Novák', 'Jan Maria', 'Novák'],
+            'two words of the surname' => ['Jan van Dyk', 'Jan', 'van Dyk', 'Jan', 'van Dyk'],
+            'white space alone is no change' => ["  Jan\u{00A0} Maria\tNovák ", 'Jan Maria', 'Novák', 'Jan Maria', 'Novák'],
+            'the stored white space stays too' => ['Jan Maria Novák', 'Jan  Maria', 'Novák', 'Jan  Maria', 'Novák'],
+            'a stored empty surname' => ['Jan', 'Jan', '', 'Jan', ''],
+            'an added accent is a change' => ['Jan Maria Novák', 'Jan Maria', 'Novak', 'Jan', 'Maria Novák'],
+            'another case is a change' => ['jan Novák', 'Jan', 'Novák', 'jan', 'Novák'],
+            'another word is a change, split at the first space' => ['Jan Maria Nováková', 'Jan Maria', 'Novák', 'Jan', 'Maria Nováková'],
+            'one new word is refused' => ['Novák', 'Jan', 'Novák', null],
+            'words joined together are a change' => ['JanMaria Novák', 'Jan Maria', 'Novák', 'JanMaria', 'Novák'],
+        ];
+    }
+
+    /**
      * @return array<string, array{0: string, 1: string|null, 2?: string}>
      */
     protected function names() : array

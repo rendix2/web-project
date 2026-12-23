@@ -49,7 +49,7 @@ class UserInlineFormMapperCest
         $values->username = 'jan';
         $values->isActive = 1;
 
-        $edit = new UserInlineFormMapper(new FullNameRule())->edit($values);
+        $edit = new UserInlineFormMapper(new FullNameRule())->edit($values, $this->stored('Old', 'Name'));
 
         $I->assertNotNull($edit);
         $I->assertSame('Jan', $edit->name);
@@ -65,7 +65,7 @@ class UserInlineFormMapperCest
         $values->username = 'jan';
         $values->isActive = 1;
 
-        $I->assertNull(new UserInlineFormMapper(new FullNameRule())->edit($values));
+        $I->assertNull(new UserInlineFormMapper(new FullNameRule())->edit($values, $this->stored('Old', 'Name')));
     }
 
     public function zeroIsNotActive(UnitTester $I) : void
@@ -75,9 +75,32 @@ class UserInlineFormMapperCest
         $values->username = 'jan';
         $values->isActive = 0;
 
-        $edit = new UserInlineFormMapper(new FullNameRule())->edit($values);
+        $edit = new UserInlineFormMapper(new FullNameRule())->edit($values, $this->stored('Old', 'Name'));
 
         $I->assertNotNull($edit);
         $I->assertFalse($edit->isActive);
+    }
+
+    public function theStoredNameAndSurnameStayWhenTheTextDidNotChange(UnitTester $I) : void
+    {
+        $values = new UserInlineEditValues();
+        $values->fullName = 'Jan Maria Novák';
+        $values->username = 'jan';
+        $values->isActive = 0;
+
+        $edit = new UserInlineFormMapper(new FullNameRule())->edit($values, $this->stored('Jan Maria', 'Novák'));
+
+        $I->assertNotNull($edit);
+        $I->assertSame('Jan Maria', $edit->name);
+        $I->assertSame('Novák', $edit->surname);
+    }
+
+    private function stored(string $name, string $surname) : UserEntity
+    {
+        $user = new UserEntity(new DateTimeImmutable());
+        $user->name = $name;
+        $user->surname = $surname;
+
+        return $user;
     }
 }

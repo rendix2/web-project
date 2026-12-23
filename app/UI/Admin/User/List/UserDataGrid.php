@@ -246,7 +246,21 @@ class UserDataGrid
         };
 
         $onSubmitEdit = function (string $uuid, UserInlineEditValues $values) : void {
-            $edit = $this->mapper->edit($values);
+            $stored = $this->em
+                ->getRepository(UserEntity::class)
+                ->findOneBy(
+                    [
+                        'uuid' => $uuid,
+                    ]
+                );
+
+            if ($stored === null) {
+                $this->flash(FlashType::Danger, $this->translator->translate('messages.operationFailed'));
+
+                return;
+            }
+
+            $edit = $this->mapper->edit($values, $stored);
 
             if ($edit === null) {
                 $this->flash(FlashType::Danger, $this->translator->translate('admin-user-list.form.fullName.noSpace'));

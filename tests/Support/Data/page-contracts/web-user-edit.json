@@ -34,11 +34,18 @@
                     "tag": "input",
                     "type": "text",
                     "required": true
+                },
+                {
+                    "name": "language",
+                    "tag": "select",
+                    "type": "",
+                    "required": true
                 }
             ],
             "labels": [
                 "Jméno",
-                "Příjmení"
+                "Příjmení",
+                "Jazyk"
             ],
             "submit": [
                 "Uložit"

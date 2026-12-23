@@ -12,4 +12,6 @@ final class EditUserProfileValues
     public string $name;
 
     public string $surname;
+
+    public int|string|null $language;
 }

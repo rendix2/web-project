@@ -10,6 +10,8 @@ translation:
         - %appDir%
     returnOriginalMessage: true # to not translate undefined messages, default is true
     localeResolvers:
+        # the language in the address (?locale=) first, then the language of the settings of the signed in user, then the default one
         - Contributte\Translation\LocalesResolvers\Router
+        - App\Core\Translation\UserLocaleResolver
     loaders:
         json: Symfony\Component\Translation\Loader\JsonFileLoader

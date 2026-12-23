@@ -20,7 +20,7 @@ class PageQueryBudgetCest
             '/web.user.forget-password.request/' => 1,
         ],
         'user' => [
-            '/web.user.edit/' => 3,
+            '/web.user.edit/' => 5, // the user, the language of the interface (UserLocaleResolver), the user again, the languages of the select (measured 4 + 1)
             '/web.user.login-history/' => 4,
             '/web.user.devices/' => 4,
             '/web.user.change-email/' => 3,

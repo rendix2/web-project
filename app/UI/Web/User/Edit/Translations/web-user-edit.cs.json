@@ -4,6 +4,9 @@
   "form.subtitle": "Upravte své osobní údaje a nastavení účtu",
   "back": "Zpět bez uložení",
 
+  "form.language.label": "Jazyk",
+  "form.language.required": "Vyberte jazyk.",
+
   "form.submit.label": "Uložit",
   "form.submit.success": "Uživatel uložen."
 }

@@ -13,6 +13,13 @@ decorator:
             - '$onRequest[]' = [@App\Core\AutoLoginService, tryLogin]
             # #[RequiresRole] of the presenter
             - '$onPresenter[]' = [@App\Core\PresenterAccessService, check]
+            # the language of the signed in user (after the cookie login above)
+            - '$onPresenter[]' = [@App\Core\Translation\UserLocaleService, onPresenter]
+    Nette\Security\User:
+        setup:
+            # the page of the login form is answered in the same request: already in the language of the user
+            - '$onLoggedIn[]' = [@App\Core\Translation\UserLocaleService, onUserChanged]
+            - '$onLoggedOut[]' = [@App\Core\Translation\UserLocaleService, onUserChanged]
     Nette\Bridges\ApplicationLatte\TemplateFactory:
         setup:
             # the language and the signed in user for the layouts

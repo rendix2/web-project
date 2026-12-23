@@ -14,6 +14,7 @@ use App\Core\MailTemplateDirectories;
 use App\Core\PresenterAccessService;
 use App\Core\SessionIdentityService;
 use App\Core\SignedInUser;
+use App\Core\Translation\UserLocaleService;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\Mapper\RoleFormMapper;
 use App\Forms\Mapper\UserFormMapper;
@@ -246,6 +247,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('AdminUserPasswordFacade'), new ServiceDefinition()->setType(AdminUserPasswordFacade::class));
         $builder->addDefinition($this->prefix('BrowserNameService'), new ServiceDefinition()->setType(BrowserNameService::class));
         $builder->addDefinition($this->prefix('FormAttemptService'), new ServiceDefinition()->setType(FormAttemptService::class));
+        $builder->addDefinition($this->prefix('UserLocaleService'), new ServiceDefinition()->setType(UserLocaleService::class));
         $builder->addDefinition($this->prefix('DefaultLanguageService'), new ServiceDefinition()->setType(DefaultLanguageService::class));
         $builder->addDefinition($this->prefix('GeoIpService'), new ServiceDefinition()->setType(GeoIpService::class));
         $builder->addDefinition($this->prefix('UserEmailChangeService'), new ServiceDefinition()->setType(UserEmailChangeService::class));

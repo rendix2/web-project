@@ -27,6 +27,7 @@ class UnknownFieldsAreNotAppliedCest
                 '_do' => 'editForm-submit',
                 'name' => 'Changed',
                 'surname' => 'Person',
+                'language' => (string) $user->language->id,
                 'isActive' => '0',
                 'roles' => ['1', '2'],
                 'username' => 'hijacked' . $user->id,

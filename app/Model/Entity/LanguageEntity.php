@@ -2,6 +2,7 @@
 
 namespace App\Model\Entity;
 
+use App\Model\Repository\LanguageRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
@@ -14,7 +15,7 @@ use Doctrine\ORM\Mapping\UniqueConstraint;
 /**
  * A language of the interface: a locale of `translation.locales.whitelist` (cs, en, sk).
  */
-#[Entity()]
+#[Entity(repositoryClass: LanguageRepository::class)]
 #[Table(name: 'language', options: ['comment' => 'Languages of the interface'])]
 #[UniqueConstraint(name: 'UK__Language__Locale', columns: ['locale'])]
 class LanguageEntity

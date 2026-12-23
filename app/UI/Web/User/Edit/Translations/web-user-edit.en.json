@@ -4,6 +4,9 @@
   "form.subtitle": "Edit your personal details and account settings",
   "back": "Back without saving",
 
+  "form.language.label": "Language",
+  "form.language.required": "Choose a language.",
+
   "form.submit.label": "Save",
   "form.submit.success": "User saved."
 }

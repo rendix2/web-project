@@ -8,6 +8,7 @@ use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Mapper\UserProfileFormMapper;
 use App\Forms\Renderer\IconBootstrapRenderer;
+use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\UserProfileUpdateFacade;
@@ -15,6 +16,7 @@ use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
+use Nette\Utils\Html;
 use stdClass;
 use Tracy\ILogger;
 
@@ -102,6 +104,18 @@ class EditPresenter extends Presenter
             ->setRequired('admin-user-edit.form.surname.required')
             ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-id-card');
+
+        // the names of the languages are not translation keys: each is written in itself (Html is not translated)
+        $languages = [];
+
+        foreach ($this->em->getRepository(LanguageEntity::class)->findPairs() as $id => $name) {
+            $languages[$id] = Html::el()->setText($name);
+        }
+
+        $form->addSelect('language', 'web-user-edit.form.language.label')
+            ->setItems($languages)
+            ->setRequired('web-user-edit.form.language.required')
+            ->setOption(IconBootstrapRenderer::ICON, 'fas fa-language');
 
         $form->addSubmit('send', 'web-user-edit.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-save');

@@ -45,4 +45,18 @@ class MakefileGuardsDatabaseTargetsCest
         $productionTargets = ['migrate'];
         $I->assertSame([], array_values(array_diff($changing, $guarded, $productionTargets)));
     }
+
+    /**
+     * `make migrate` runs on production too (decided by the user 2026-12-23), so it ONLY runs the migrations: it never drops, creates,
+     * truncates or loads fixtures into a database, and it does not call another target.
+     */
+    public function migrateOnlyRunsTheMigrations(UnitTester $I) : void
+    {
+        $makefile = FileSystem::read(dirname(__DIR__, 2) . '/Makefile');
+        $recipe = Strings::match($makefile, '~^migrate:([^\n]*)\n((?:\t[^\n]*\n?)+)~m');
+
+        $I->assertNotNull($recipe, 'The Makefile has no target migrate.');
+        $I->assertSame('', trim($recipe[1]), 'migrate has no prerequisite (no other target runs before it).');
+        $I->assertSame("\t\$(PHP) bin/console migrations:migrate --no-interaction", rtrim($recipe[2]), 'migrate is the migrations and nothing else.');
+    }
 }

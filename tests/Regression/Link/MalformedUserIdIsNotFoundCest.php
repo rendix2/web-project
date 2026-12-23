@@ -14,7 +14,7 @@ use Tests\Support\RegressionTester;
  * (SQLSTATE 22P02 "invalid input syntax for type bigint", 22003 "out of range").
  * Cause: the text of the address was handed to Doctrine as the id; `ctype_digit()` of the e-mail services does not know the range of BIGINT,
  * the others checked nothing.
- * Fix: `Service/RecordIdService::parse()` (a whole positive number that fits BIGINT, else null) in front of every query by a text id.
+ * Fix: `Model/Rule/RecordIdRule::parse()` (a whole positive number that fits BIGINT, else null) in front of every query by a text id.
  * Found: 2026-12-18 by the Negative tests (LinksRefuseWrongSecretsCest).
  * Fails without the fix: the pages answer with a DriverException of PostgreSQL (the test fails with it).
  */

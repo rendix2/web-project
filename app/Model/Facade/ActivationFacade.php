@@ -7,8 +7,8 @@ use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\MailType;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\RecordIdRule;
 use App\Service\LinkTokenService;
-use App\Service\RecordIdService;
 use App\Service\RegistrationMailService;
 use Psr\Clock\ClockInterface;
 
@@ -20,7 +20,7 @@ class ActivationFacade
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly LinkTokenService $linkTokens,
-        private readonly RecordIdService $recordIds,
+        private readonly RecordIdRule $recordIdRule,
         private readonly RegistrationMailService $registrationMail,
         private readonly ClockInterface $clock,
         private readonly ExpiryRule $expiry,
@@ -33,7 +33,7 @@ class ActivationFacade
      */
     public function activate(string $userId, #[\SensitiveParameter] string $key) : bool
     {
-        $id = $this->recordIds->parse($userId);
+        $id = $this->recordIdRule->parse($userId);
         $activation = null;
 
         if ($id !== null) {

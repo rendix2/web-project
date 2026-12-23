@@ -9,11 +9,11 @@ use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\LinkState;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\LinkStateRule;
+use App\Model\Rule\RecordIdRule;
 use App\Service\LinkTokenService;
 use App\Service\PasswordChangedMailService;
 use App\Service\PasswordResetLinkException;
 use App\Service\PendingRequestsService;
-use App\Service\RecordIdService;
 use App\Service\UserLoginAttemptCheckService;
 use App\Service\UserPasswordService;
 use Doctrine\DBAL\Exception as DbalException;
@@ -33,7 +33,7 @@ class PasswordResetFacade
         private readonly PendingRequestsService $pendingRequests,
         private readonly PasswordChangedMailService $changedMail,
         private readonly LinkTokenService       $linkTokens,
-        private readonly RecordIdService        $recordIds,
+        private readonly RecordIdRule        $recordIdRule,
         private readonly ClockInterface $clock,
         private readonly ExpiryRule $expiry,
         private readonly LinkStateRule $linkStates,
@@ -117,7 +117,7 @@ class PasswordResetFacade
 
     private function findRequest(string $userId, #[\SensitiveParameter] string $forgetKey) : ?UserPasswordRequestEntity
     {
-        $id = $this->recordIds->parse($userId);
+        $id = $this->recordIdRule->parse($userId);
 
         if ($id === null || $forgetKey === '') {
             return null;

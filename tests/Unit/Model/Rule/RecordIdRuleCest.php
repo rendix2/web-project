@@ -1,16 +1,16 @@
 <?php declare(strict_types=1);
 
-namespace Tests\Unit\Service;
+namespace Tests\Unit\Model\Rule;
 
-use App\Service\RecordIdService;
+use App\Model\Rule\RecordIdRule;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
 use Tests\Support\UnitTester;
 
 /**
- * RecordIdService: the number of a record from an address is a whole positive number that fits BIGINT, anything else is null.
+ * RecordIdRule: the number of a record from an address is a whole positive number that fits BIGINT, anything else is null.
  */
-class RecordIdServiceCest
+class RecordIdRuleCest
 {
     /**
      * @param Example<int, string|int|null> $example
@@ -21,7 +21,7 @@ class RecordIdServiceCest
         $text = $example[0];
         assert(is_string($text));
 
-        $I->assertSame($example[1], new RecordIdService()->parse($text), '"' . $text . '"');
+        $I->assertSame($example[1], new RecordIdRule()->parse($text), '"' . $text . '"');
     }
 
     /**

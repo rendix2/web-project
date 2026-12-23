@@ -13,11 +13,11 @@ use App\Model\Facade\PasswordResetFacade;
 use App\Model\Rule\AttemptLimitRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\LinkStateRule;
+use App\Model\Rule\RecordIdRule;
 use App\Service\FormAttemptService;
 use App\Service\LinkTokenService;
 use App\Service\PasswordChangedMailService;
 use App\Service\PendingRequestsService;
-use App\Service\RecordIdService;
 use App\Service\UserLoginAttemptCheckService;
 use App\Service\UserPasswordService;
 use DateTimeImmutable;
@@ -121,7 +121,7 @@ class ClockDrivenExpiryCest
             $I->grabService(PendingRequestsService::class),
             $I->grabService(PasswordChangedMailService::class),
             $I->grabService(LinkTokenService::class),
-            $I->grabService(RecordIdService::class),
+            $I->grabService(RecordIdRule::class),
             $clock,
             new ExpiryRule(),
             new LinkStateRule(),

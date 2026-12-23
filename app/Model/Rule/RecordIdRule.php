@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace App\Service;
+namespace App\Model\Rule;
 
 /**
  * The number of a record from the address of a page (`?userId=...` of the links sent by e-mail): a whole positive number that fits the
@@ -8,7 +8,7 @@ namespace App\Service;
  * is an error of PostgreSQL ("invalid input syntax for type bigint", "out of range") and a 500 instead of a refusal
  * (Regression/Link/MalformedUserIdIsNotFoundCest).
  */
-class RecordIdService
+class RecordIdRule
 {
     public function parse(string $text) : ?int
     {

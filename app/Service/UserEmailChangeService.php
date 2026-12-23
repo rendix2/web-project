@@ -11,6 +11,7 @@ use App\Model\Enum\EmailChangeVerdict;
 use App\Model\Enum\MailType;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\RecordIdRule;
 use Contributte\Mailing\IMailBuilderFactory;
 use Exception;
 use Nette\Localization\Translator;
@@ -36,7 +37,7 @@ class UserEmailChangeService
         private readonly LinkTokenService        $linkTokens,
         private readonly PendingRequestsService  $pendingRequests,
         private readonly MailLogService          $mailLog,
-        private readonly RecordIdService         $recordIds,
+        private readonly RecordIdRule         $recordIdRule,
         private readonly ClockInterface $clock,
         private readonly ExpiryRule $expiry,
         private readonly EmailChangeRule $emailRule,
@@ -107,7 +108,7 @@ class UserEmailChangeService
      */
     public function confirm(string $userId, #[\SensitiveParameter] string $token) : UserEntity
     {
-        $id = $this->recordIds->parse($userId);
+        $id = $this->recordIdRule->parse($userId);
         $request = null;
 
         if ($id !== null && $this->emailRule->tokenHasTheRightShape($token)) {
@@ -205,7 +206,7 @@ class UserEmailChangeService
      */
     public function cancel(string $userId, #[\SensitiveParameter] string $cancelToken) : bool
     {
-        $id = $this->recordIds->parse($userId);
+        $id = $this->recordIdRule->parse($userId);
         $request = null;
 
         if ($id !== null) {

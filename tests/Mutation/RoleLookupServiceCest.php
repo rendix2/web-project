@@ -4,7 +4,7 @@ namespace Tests\Mutation;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
-use App\Service\RecordIdService;
+use App\Model\Rule\RecordIdRule;
 use App\Service\RoleLookupService;
 use Codeception\Stub;
 use RuntimeException;
@@ -30,7 +30,7 @@ class RoleLookupServiceCest
                 },
             ],
         );
-        $service = new RoleLookupService($em, new RecordIdService());
+        $service = new RoleLookupService($em, new RecordIdRule());
 
         $ids = ['abc', '0', '-1', '1.5', ' 1', '99999999999999999999', ''];
 

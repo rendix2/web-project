@@ -9,11 +9,11 @@ use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\RecordIdRule;
 use App\Service\EmailChangeException;
 use App\Service\LinkTokenService;
 use App\Service\MailLogService;
 use App\Service\PendingRequestsService;
-use App\Service\RecordIdService;
 use App\Service\UserEmailChangeService;
 use Codeception\Stub;
 use Contributte\Mailing\IMailBuilderFactory;
@@ -232,7 +232,7 @@ class UserEmailChangeServiceCest
             $I->grabService(LinkTokenService::class),
             $I->grabService(PendingRequestsService::class),
             $I->grabService(MailLogService::class),
-            $I->grabService(RecordIdService::class),
+            $I->grabService(RecordIdRule::class),
             $I->grabService(ClockInterface::class),
             $I->grabService(ExpiryRule::class),
             $I->grabService(EmailChangeRule::class),

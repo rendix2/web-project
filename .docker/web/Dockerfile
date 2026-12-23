@@ -73,4 +73,13 @@ COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 
+# the files the containers write belong to the owner of the project: www-data takes its UID / GID at the start (dev-entrypoint); `as-dev`
+# runs a command of `docker compose exec` (root) as www-data. Development only, prod.Dockerfile has none of it.
+COPY ./.docker/web/dev/dev-entrypoint ./.docker/web/dev/as-dev /usr/local/bin/
+RUN chmod 755 /usr/local/bin/dev-entrypoint /usr/local/bin/as-dev
+RUN mkdir -p /home/www-data && chown www-data:www-data /home/www-data
+ENTRYPOINT ["dev-entrypoint"]
+# an ENTRYPOINT of its own forgets the CMD of the base image
+CMD ["apache2-foreground"]
+
 WORKDIR /var/www/html

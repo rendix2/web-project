@@ -1,0 +1,25 @@
+#!/bin/sh
+# DEVELOPMENT image only (.docker/web/Dockerfile, never prod.Dockerfile). At the start of a container www-data takes the UID and GID of the
+# owner of the mounted project, so what Apache, the scheduler and `make` write belongs to the developer and nothing has to be configured.
+# A project owned by root (some CI, a volume of Docker itself) changes nothing. An id that the image already uses for another account is
+# shared with it (-o): only the number matters for the files.
+set -e
+
+project="${PROJECT_DIR:-/var/www/html}"
+uid="$(stat -c %u "$project")"
+gid="$(stat -c %g "$project")"
+
+if [ "$(id -u)" = 0 ] && [ "$uid" != 0 ]; then
+    if [ "$gid" != 0 ] && [ "$(id -g www-data)" != "$gid" ]; then
+        groupmod -o -g "$gid" www-data
+    fi
+
+    if [ "$(id -u www-data)" != "$uid" ]; then
+        usermod -o -u "$uid" www-data
+    fi
+
+    # HOME of the commands of as-dev (composer and npm keep their settings and caches there)
+    chown -R www-data:www-data /home/www-data
+fi
+
+exec docker-php-entrypoint "$@"

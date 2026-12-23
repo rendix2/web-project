@@ -1,0 +1,11 @@
+#!/bin/sh
+# DEVELOPMENT image only: runs a command as www-data, which is the owner of the project (dev-entrypoint). `docker compose exec` enters a
+# container as root and passes by the entrypoint: `docker compose exec web-project-web as-dev php bin/console`. The Makefile and the
+# scheduler use it too. Who is not root, or a project of root: the command runs as it is.
+project="${PROJECT_DIR:-/var/www/html}"
+
+if [ "$(id -u)" != 0 ] || [ "$(stat -c %u "$project")" = 0 ]; then
+    exec "$@"
+fi
+
+HOME=/home/www-data exec setpriv --reuid=www-data --regid=www-data --init-groups "$@"

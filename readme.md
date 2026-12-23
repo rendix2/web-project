@@ -25,8 +25,8 @@ Start
 
 The first time (the lock files are not in the repository):
 
-	docker compose exec web-project-web composer install
-	docker compose exec web-project-web sh -c 'npm install && npm run build'
+	docker compose exec web-project-web as-dev composer install
+	docker compose exec web-project-web as-dev sh -c 'npm install && npm run build'
 	docker compose exec web-project-web make db
 
 `make db` **drops the whole schema**, runs the migrations and loads the fixtures.
@@ -52,7 +52,8 @@ E-mails are not sent in development, they are written to `temp/web/mails/`.
 Development
 -----------
 
-Run the commands in the web container (`docker compose exec web-project-web <command>`):
+Run the commands in the web container. `make` writes as the owner of the project by itself; another command that writes files goes
+through `as-dev` (`docker compose exec web-project-web as-dev <command>`), otherwise the files belong to root:
 
 | Command | What it does |
 |---|---|
@@ -80,8 +81,8 @@ Create it without installing (the computer does not need PHP 8.5, the dependenci
 	composer create-project --no-install rendix2/web-project my-project
 	cd my-project
 	docker compose up -d --build
-	docker compose exec web-project-web composer install
-	docker compose exec web-project-web sh -c 'npm install && npm run build'
+	docker compose exec web-project-web as-dev composer install
+	docker compose exec web-project-web as-dev sh -c 'npm install && npm run build'
 	docker compose exec web-project-web make db
 	git init
 

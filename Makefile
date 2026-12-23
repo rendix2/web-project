@@ -1,5 +1,12 @@
 all: dirs-build git php js db
 
+# `docker compose exec` is root and passes by the entrypoint of the development image: every recipe line runs as www-data, the owner of the
+# project (.docker/web/dev/as-dev). Outside that image (production, the host) there is no as-dev and nothing changes.
+ifneq ($(wildcard /usr/local/bin/as-dev),)
+SHELL := /usr/local/bin/as-dev
+.SHELLFLAGS := /bin/sh -c
+endif
+
 # `docker compose exec` runs as root: with the default umask 022 the directories PHP creates in temp/, log/ and tests/_output are
 # closed to Apache (www-data: 500 "Permission denied" on the container lock) and to the user of the host (cannot delete them).
 # Every PHP / composer / npm command of this Makefile therefore runs with umask 000 (development only, never the production image).
@@ -79,9 +86,9 @@ create-dirs: guard-not-production
 	mkdir -p temp/codeception/integration temp/codeception/mutation temp/codeception/regression temp/codeception/security temp/codeception/concurrency temp/codeception/mail temp/codeception/negative temp/codeception/performance temp/codeception/smoke temp/codeception/functional temp/codeception/acceptance temp/codeception/e2e
 	mkdir -p log/codeception
 
+# only the own files: chmod of a file of somebody else (left by root from before as-dev) is refused, and it is open already (umask 000)
 chmod-dirs:
-	chmod 777 temp -R
-	chmod 777 log -R
+	find temp log -user "$$(id -u)" -exec chmod 777 {} +
 
 # the ONLY target that deletes vendor, node_modules and temp: a clean install, run it on purpose (no other target depends on it)
 reinstall: clean dirs-build git php js db

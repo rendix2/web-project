@@ -26,7 +26,7 @@ services:
       APP_TEST_DB: "1"
       NETTE_DEBUG: "1"
     # what the web server writes (temp/web-test) must be writable from the host too
-    command: ["sh", "-c", "umask 000 && exec docker-php-entrypoint apache2-foreground"]
+    command: ["sh", "-c", "umask 000 && exec apache2-foreground"]
     volumes:
       - ./:/var/www/html/
     depends_on:
@@ -39,7 +39,7 @@ services:
     build:
       context: ./
       dockerfile: ./.docker/web/Dockerfile
-    command: ["sh", "/var/www/html/bin/scheduler.sh"]
+    command: ["as-dev", "sh", "/var/www/html/bin/scheduler.sh"]
     environment:
       NETTE_DEBUG: "1"
     restart: unless-stopped

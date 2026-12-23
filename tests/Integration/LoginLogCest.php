@@ -3,10 +3,12 @@
 namespace Tests\Integration;
 
 use App\Model\Entity\UserEntity;
+use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Entity\UserLoginEntity;
 use App\Model\Enum\LoginMethod;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
+use Nette\Utils\Strings;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -41,6 +43,11 @@ class LoginLogCest
         );
 
         $I->assertSame(0, $I->em()->getRepository(UserLoginEntity::class)->count(['user' => $user->id]));
+
+        // it is counted for the limits, under the address it came from (the connector of the test sends 127.0.0.1)
+        $attempts = $I->em()->getRepository(UserLoginAttemptEntity::class)->findBy(['username' => Strings::lower($user->username)]);
+        $I->assertCount(1, $attempts);
+        $I->assertSame('127.0.0.1', $attempts[0]->ipAddress);
     }
 
     public function theHistoryShowsOnlyTheOwnSignInsInPages(IntegrationTester $I) : void

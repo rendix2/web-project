@@ -37,7 +37,7 @@ class UserEmailChangeService
         private readonly LinkTokenService        $linkTokens,
         private readonly PendingRequestsService  $pendingRequests,
         private readonly MailLogService          $mailLog,
-        private readonly RecordIdRule         $recordIdRule,
+        private readonly RecordIdRule $recordIdRule,
         private readonly ClockInterface $clock,
         private readonly ExpiryRule $expiry,
         private readonly EmailChangeRule $emailRule,

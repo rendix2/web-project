@@ -39,6 +39,8 @@ class RecordIdRuleCest
             'far beyond BIGINT' => ['99999999999999999999', null],
             'zero' => ['0', null],
             'zeros' => ['000', null],
+            'a leading zero' => ['007', null],
+            'one leading zero' => ['01', null],
             'negative' => ['-1', null],
             'a leading plus' => ['+1', null],
             'a leading space' => [' 1', null],

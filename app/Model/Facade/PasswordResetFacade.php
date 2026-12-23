@@ -33,7 +33,7 @@ class PasswordResetFacade
         private readonly PendingRequestsService $pendingRequests,
         private readonly PasswordChangedMailService $changedMail,
         private readonly LinkTokenService       $linkTokens,
-        private readonly RecordIdRule        $recordIdRule,
+        private readonly RecordIdRule $recordIdRule,
         private readonly ClockInterface $clock,
         private readonly ExpiryRule $expiry,
         private readonly LinkStateRule $linkStates,

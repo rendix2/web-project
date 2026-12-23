@@ -3,7 +3,9 @@
 namespace Tests\Integration\Schema;
 
 use App\Database\EntityManagerDecorator;
+use Doctrine\ORM\Mapping\InverseSideMapping;
 use Doctrine\ORM\Mapping\JoinColumn;
+use Doctrine\ORM\Mapping\OwningSideMapping;
 use ReflectionClass;
 use Tests\Support\IntegrationTester;
 use Tests\Support\Schema\SchemaSnapshot;
@@ -54,5 +56,52 @@ class SchemaAssociationsCest
         }
 
         $I->assertSame([], $missing, 'ManyToOne associations without cascade persist.');
+    }
+
+    /**
+     * Both sides of a bidirectional association name each other: `inversedBy` of the owning side is a field of the target entity whose
+     * `mappedBy` is the owning field, and the other way round (a typo is a silent one-sided association: the collection is never filled).
+     */
+    public function bothSidesOfAnAssociationNameEachOther(IntegrationTester $I) : void
+    {
+        $em = $I->grabService(EntityManagerDecorator::class);
+        $problems = [];
+        foreach ($this->schema->entities() as $meta) {
+            foreach ($meta->associationMappings as $field => $association) {
+                $label = $this->schema->label($meta, $field);
+                $inversedBy = $association instanceof OwningSideMapping ? $association->inversedBy : null;
+                $mappedBy = $association instanceof InverseSideMapping ? $association->mappedBy : null;
+                $other = $inversedBy ?? $mappedBy;
+
+                if ($other === null) {
+                    continue;
+                }
+
+                $targetMeta = $em->getClassMetadata($association->targetEntity);
+
+                if (!isset($targetMeta->associationMappings[$other])) {
+                    $problems[] = $label . ': ' . $association->targetEntity . ' has no association ' . $other;
+
+                    continue;
+                }
+
+                $back = $targetMeta->associationMappings[$other];
+                $backName = null;
+
+                if ($inversedBy !== null && $back instanceof InverseSideMapping) {
+                    $backName = $back->mappedBy;
+                }
+
+                if ($mappedBy !== null && $back instanceof OwningSideMapping) {
+                    $backName = $back->inversedBy;
+                }
+
+                if ($back->targetEntity !== $meta->getName() || $backName !== $field) {
+                    $problems[] = $label . ': ' . $association->targetEntity . '::' . $other . ' does not point back to ' . $field;
+                }
+            }
+        }
+
+        $I->assertSame([], $problems, 'Associations whose two sides do not name each other.');
     }
 }

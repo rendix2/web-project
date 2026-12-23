@@ -2,6 +2,8 @@
 
 namespace App\UI\Grid;
 
+use App\Model\Enum\GridRowVerdict;
+use App\Model\Rule\GridRowAccessRule;
 use App\Model\Rule\RowIdRule;
 use Contributte\Datagrid\Column\ActionCallback;
 use Contributte\Datagrid\Datagrid;
@@ -110,30 +112,21 @@ class SecuredDatagrid extends Datagrid
 
     private function assertRowAllowed(string $name, ?string $key, mixed $id) : void
     {
-        // a malformed id is a row that cannot be found
-        if (!is_scalar($id) || !$this->isValidRowId((string) $id)) {
-            $this->getPresenter()->error('Not Found', IResponse::S404_NotFound);
-        }
-
-        // missing or foreign: for this user the row does not exist (one answer for both, nothing is revealed)
-        if (!$this->isRowInDataSource((string) $id)) {
-            $this->getPresenter()->error('Not Found', IResponse::S404_NotFound);
-        }
-
+        $text = is_scalar($id) ? (string) $id : '';
         $condition = $this->getRowCondition($name, $key);
 
-        if (!is_callable($condition)) {
-            return; // no condition, everybody who reaches the page may do it
-        }
+        $verdict = new GridRowAccessRule()->verdict(
+            is_scalar($id) && $this->isValidRowId($text),
+            fn () : bool => $this->isRowInDataSource($text),
+            is_callable($condition) ? $condition : null,
+            fn () : ?object => $this->findRow($text),
+        );
 
-        $row = $this->findRow((string) $id);
-
-        if ($row === null) {
+        if ($verdict === GridRowVerdict::NotFound) {
             $this->getPresenter()->error('Not Found', IResponse::S404_NotFound);
         }
 
-        // the row is one of the grid's (the user sees it), only the action is not allowed
-        if (($condition)($row) !== true) {
+        if ($verdict === GridRowVerdict::Forbidden) {
             $this->getPresenter()->error('Forbidden', IResponse::S403_Forbidden);
         }
     }

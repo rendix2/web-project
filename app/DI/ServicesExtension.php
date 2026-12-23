@@ -50,6 +50,7 @@ use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\FullNameRule;
 use App\Model\Rule\GeoIpRule;
+use App\Model\Rule\GridRowAccessRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LanguageRemovalRule;
 use App\Model\Rule\LastAdministratorRule;
@@ -188,6 +189,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('RecordIdRule'), new ServiceDefinition()->setType(RecordIdRule::class));
         $builder->addDefinition($this->prefix('SystemClock'), new ServiceDefinition()->setType(SystemClock::class));
         $builder->addDefinition($this->prefix('RowIdRule'), new ServiceDefinition()->setType(RowIdRule::class));
+        $builder->addDefinition($this->prefix('GridRowAccessRule'), new ServiceDefinition()->setType(GridRowAccessRule::class));
         $builder->addDefinition($this->prefix('OwnAccountRule'), new ServiceDefinition()->setType(OwnAccountRule::class));
         $builder->addDefinition($this->prefix('DeviceRule'), new ServiceDefinition()->setType(DeviceRule::class));
         $builder->addDefinition($this->prefix('ExpiryRule'), new ServiceDefinition()->setType(ExpiryRule::class));

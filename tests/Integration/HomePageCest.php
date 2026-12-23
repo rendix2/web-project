@@ -17,7 +17,7 @@ class HomePageCest
         $I->amOnPage('/');
 
         $I->seeResponseCodeIs(200);
-        $I->dontSeeElement(Locator::firstElement('*[data-development]'));
+        $I->dontSeeElement(Locator::find('*', ['data-development']));
         $I->dontSee('TestUsername');
         $I->dontSee('secret');
     }

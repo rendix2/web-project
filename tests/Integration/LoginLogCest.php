@@ -59,14 +59,14 @@ class LoginLogCest
         $I->amOnPage('/web.user.login-history/');
         // 24 saved + the sign in of the test
         $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'login']), 20);
-        $I->see('198.51.100.1', Locator::firstElement('*[data-login-history] li:nth-child(2)'));
+        $I->see('198.51.100.1', Locator::elementAt(Locator::find('li', ['data-timeline' => 'login']), 2));
         $I->dontSee('203.0.113.200');
-        $I->dontSeeElement(Locator::firstElement('*[data-newer]'));
+        $I->dontSeeElement(Locator::find('*', ['data-newer']));
 
         $I->amOnPage('/web.user.login-history/?page=2');
         $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'login']), 5);
         $I->see('198.51.100.24');
-        $I->dontSeeElement(Locator::firstElement('*[data-older]'));
+        $I->dontSeeElement(Locator::find('*', ['data-older']));
     }
 
     public function theAdministratorFiltersTheSignInsOfEverybody(IntegrationTester $I) : void
@@ -119,9 +119,9 @@ class LoginLogCest
         $I->loginAsAdmin();
         $I->amOnPage('/admin.user.edit/default/' . $user->uuid->toString());
 
-        $I->see('203.0.113.11', Locator::firstElement('*[data-user-logins]'));
-        $I->see('16.01.2026 00:30:00', Locator::firstElement('*[data-user-logins]'));
-        $I->dontSee('203.0.113.22', Locator::firstElement('*[data-user-logins]'));
+        $I->see('203.0.113.11', Locator::find('*', ['data-user-logins']));
+        $I->see('16.01.2026 00:30:00', Locator::find('*', ['data-user-logins']));
+        $I->dontSee('203.0.113.22', Locator::find('*', ['data-user-logins']));
     }
 
     private function signIn(IntegrationTester $I, UserEntity $user, string $ipAddress, DateTimeImmutable $createdAt) : void

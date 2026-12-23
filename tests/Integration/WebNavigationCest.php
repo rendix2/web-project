@@ -75,9 +75,9 @@ class WebNavigationCest
 
         $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'password']), 3);
         $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'password-older']), 2);
-        $I->see('právě teď', Locator::firstElement('*[data-password-history] li:first-child'));
-        $I->see('současné', Locator::firstElement('*[data-password-history] li:first-child'));
-        $I->see('před dnem', Locator::firstElement('*[data-password-history] li:nth-child(2)'));
+        $I->see('právě teď', Locator::elementAt(Locator::find('li', ['data-timeline' => 'password']), 1));
+        $I->see('současné', Locator::elementAt(Locator::find('li', ['data-timeline' => 'password']), 1));
+        $I->see('před dnem', Locator::elementAt(Locator::find('li', ['data-timeline' => 'password']), 2));
         $I->see('Starší změny (2)');
     }
 
@@ -106,10 +106,10 @@ class WebNavigationCest
 
         $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'email']), 3);
         $I->seeNumberOfElements(Locator::find('li', ['data-timeline' => 'email-older']), 2);
-        $I->see($user->email, Locator::firstElement('*[data-email-history] li:first-child'));
-        $I->see('současný', Locator::firstElement('*[data-email-history] li:first-child'));
-        $I->see('third-' . $user->email, Locator::firstElement('*[data-email-history] li:nth-child(2)'));
-        $I->see('před dnem', Locator::firstElement('*[data-email-history] li:nth-child(2)'));
+        $I->see($user->email, Locator::elementAt(Locator::find('li', ['data-timeline' => 'email']), 1));
+        $I->see('současný', Locator::elementAt(Locator::find('li', ['data-timeline' => 'email']), 1));
+        $I->see('third-' . $user->email, Locator::elementAt(Locator::find('li', ['data-timeline' => 'email']), 2));
+        $I->see('před dnem', Locator::elementAt(Locator::find('li', ['data-timeline' => 'email']), 2));
         $I->dontSee('secret-' . $other->email);
     }
 
@@ -120,19 +120,19 @@ class WebNavigationCest
         $page = '/web.user.view/default/' . $owner->uuid->toString();
 
         $I->amOnPage($page);
-        $I->see('Členem od', Locator::firstElement('*[data-member-since]'));
-        $I->dontSeeElement(Locator::firstElement('*[data-my-account]'));
+        $I->see('Členem od', Locator::find('*', ['data-member-since']));
+        $I->dontSeeElement(Locator::find('*', ['data-my-account']));
         $I->dontSee($owner->email);
 
         $I->login($other->username, IntegrationTester::PASSWORD);
         $I->amOnPage($page);
-        $I->dontSeeElement(Locator::firstElement('*[data-my-account]'));
+        $I->dontSeeElement(Locator::find('*', ['data-my-account']));
         $I->dontSee($owner->email);
 
         $I->amOnPage('/web.user.view/default/' . $other->uuid->toString());
-        $I->see($other->email, Locator::firstElement('*[data-my-account]'));
-        $I->see('právě teď', Locator::firstElement('*[data-last-login]'));
-        $I->see('0', Locator::firstElement('*[data-devices-count]'));
+        $I->see($other->email, Locator::find('*', ['data-my-account']));
+        $I->see('právě teď', Locator::find('*', ['data-last-login']));
+        $I->see('0', Locator::find('*', ['data-devices-count']));
     }
 
     public function theEmailPageShowsTheCurrentEmail(IntegrationTester $I) : void
@@ -141,7 +141,7 @@ class WebNavigationCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.change-email/');
-        $I->see($user->email, Locator::firstElement('*[data-current-email]'));
+        $I->see($user->email, Locator::find('*', ['data-current-email']));
     }
 
     public function anAdminHasTheLinkToTheAdministration(IntegrationTester $I) : void

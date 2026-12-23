@@ -78,7 +78,7 @@ class AdminFormMappingCest
         $I->assertSame('MapSurname', $I->grabValueFrom(Locator::find('*', ['id' => 'frm-userDetails-form-surname'])));
         $I->assertSame($user->username, $I->grabValueFrom(Locator::find('*', ['id' => 'frm-userDetails-form-username'])));
         $I->seeCheckboxIsChecked(Locator::find('*', ['id' => 'frm-userDetails-form-isActive']));
-        $I->see($user->email, Locator::firstElement('*[data-current-email]'));
+        $I->see($user->email, Locator::find('*', ['data-current-email']));
         $I->assertSame('', $I->grabValueFrom(Locator::find('*', ['id' => 'frm-userEmail-form-email'])));
     }
 

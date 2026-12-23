@@ -6,7 +6,7 @@ use Tests\Support\UnitTester;
 
 /**
  * No hand written CSS selector either (`'#frm-loginForm'`, `'.card'`, `'table tr[data-id]'`): `Locator::find()`,
- * `Locator::firstElement()` ... build it (a CSS selector inside them is fine; JavaScript in executeJS() is not a path).
+ * `Locator::firstElement()` ... build it. A CSS selector inside `firstElement()` and the like is NOT the rule either (decided by the user 2026-12-23: `Locator::find()` everywhere); the places `find()` cannot express yet are converted when the open decision is made (JavaScript in executeJS() is not a path).
  *
  * A path in an Acceptance test (and in the suites Smoke, Negative, Security, Performance, written after it: the older Integration / Regression / Mutation tests are converted when they are touched) is written with `Codeception\Util\Locator` (`Locator::find('button', ['name' => 'login'])`,
  * `Locator::firstElement('table > tbody > tr')`, `Locator::combine(...)`), not as a raw XPath string (`'//button[@name="login"]'`):

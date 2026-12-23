@@ -7,6 +7,7 @@ use App\Core\AutoLoginService;
 use App\Core\SignedInUser;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\SignedInDevicesFacade;
+use App\Model\Rule\DeviceRule;
 use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
@@ -25,6 +26,7 @@ class DevicesPresenter extends Presenter
         private readonly Translator             $translator,
         private readonly SignedInDevicesFacade  $devicesFacade,
         private readonly AutoLoginService       $autoLoginService,
+        private readonly DeviceRule             $deviceRule,
     )
     {
         parent::__construct();
@@ -39,7 +41,9 @@ class DevicesPresenter extends Presenter
     public function handleSignOut(int $deviceId) : void
     {
         // this device signs out by the logout, not here
-        if ($deviceId === $this->autoLoginService->currentDeviceId($this) || !$this->devicesFacade->signOut($this->signedInUser->get(), $deviceId)) {
+        $isThisDevice = $this->deviceRule->isThisDevice($deviceId, $this->autoLoginService->currentDeviceId($this));
+
+        if ($isThisDevice || !$this->devicesFacade->signOut($this->signedInUser->get(), $deviceId)) {
             $this->error('Device not found', IResponse::S404_NotFound);
         }
 

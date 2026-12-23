@@ -45,6 +45,7 @@ use App\Model\Rule\AccountDeletionRule;
 use App\Model\Rule\AttemptLimitRule;
 use App\Model\Rule\AutoLoginRule;
 use App\Model\Rule\CurrentPasswordRule;
+use App\Model\Rule\DeviceRule;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\FullNameRule;
@@ -186,6 +187,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('RecordIdRule'), new ServiceDefinition()->setType(RecordIdRule::class));
         $builder->addDefinition($this->prefix('SystemClock'), new ServiceDefinition()->setType(SystemClock::class));
         $builder->addDefinition($this->prefix('RowIdRule'), new ServiceDefinition()->setType(RowIdRule::class));
+        $builder->addDefinition($this->prefix('DeviceRule'), new ServiceDefinition()->setType(DeviceRule::class));
         $builder->addDefinition($this->prefix('ExpiryRule'), new ServiceDefinition()->setType(ExpiryRule::class));
         $builder->addDefinition($this->prefix('LastAdministratorRule'), new ServiceDefinition()->setType(LastAdministratorRule::class));
         $builder->addDefinition($this->prefix('AttemptLimitRule'), new ServiceDefinition()->setType(AttemptLimitRule::class));

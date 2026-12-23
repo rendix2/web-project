@@ -5,6 +5,7 @@ namespace App\Model\Facade;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\DeviceRule;
 use Doctrine\DBAL\Exception as DbalException;
 use Psr\Clock\ClockInterface;
 
@@ -19,6 +20,7 @@ class SignedInDevicesFacade
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ClockInterface $clock,
+        private readonly DeviceRule $deviceRule,
     )
     {
     }
@@ -86,7 +88,7 @@ class SignedInDevicesFacade
     public function signOutOthers(UserEntity $user, ?int $keptDeviceId) : void
     {
         foreach ($this->em->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $user]) as $device) {
-            if ($device->id !== $keptDeviceId) {
+            if (!$this->deviceRule->isThisDevice($device->id, $keptDeviceId)) {
                 $user->autoLogins->removeElement($device);
                 $this->em->remove($device);
             }

@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
 use Rector\Php74\Rector\Property\RestoreDefaultNullToNullableTypePropertyRector;
 
 // `make rector` shows what it would change (dry run), `make rector-fix` changes it; then `make cs-fix`, PHPStan and the tests
@@ -17,6 +18,8 @@ return RectorConfig::configure()
         __DIR__ . '/tests/Unit/PHPStan/data',
         // properties are initialised in the constructor, never at the declaration (AGENTS.md)
         RestoreDefaultNullToNullableTypePropertyRector::class,
+        // `'a' . (string) $nullable` -> `'a' . $nullable`: shipmonk forbidNullInBinaryOperations needs the cast (or `?? ''`) where the value can be null
+        RemoveConcatAutocastRector::class,
     ])
     ->withCache(__DIR__ . '/temp/rector')
     // the version of PHP of composer.json

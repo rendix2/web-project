@@ -6,6 +6,7 @@ use App\Core\AutoLoginAuthenticator;
 use App\Core\AutoLoginTokenService;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Facade\SignedInDevicesFacade;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 class SignedInDevicesCest
@@ -21,7 +22,17 @@ class SignedInDevicesCest
 
         $I->see('OtherBrowser');
         $I->see('10.0.0.1 (CZ)');
-        $I->see('Toto zařízení');
+
+        // the badge is on the row of this device and on no other
+        foreach ($I->em()->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $user->id]) as $device) {
+            $row = Locator::find('tr', ['data-device' => (string) $device->id]);
+
+            if ($device->userAgent === 'ThisBrowser') {
+                $I->see('Toto zařízení', $row);
+            } else {
+                $I->dontSee('Toto zařízení', $row);
+            }
+        }
 
         $I->click('Odhlásit ostatní');
 

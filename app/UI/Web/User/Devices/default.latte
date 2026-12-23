@@ -32,7 +32,7 @@
                                 <td>{$device->createdAt|localDate:yMdjm}</td>
                                 <td>{($device->updatedAt ?? $device->createdAt)|localDate:yMdjm}</td>
                                 <td class="text-end">
-                                    {if $device->id === $currentDeviceId}
+                                    {if $thisDevice[$device->id]}
                                         <span class="badge text-bg-success">{_web-user-devices.thisDevice}</span>
                                     {else}
                                         <a class="btn btn-sm btn-outline-danger" n:href="signOut! $device->id">{_web-user-devices.signOut}</a>

@@ -34,8 +34,16 @@ class DevicesPresenter extends Presenter
 
     public function renderDefault() : void
     {
-        $this->getTemplate()->devices = $this->devicesFacade->devicesOf($this->signedInUser->get());
-        $this->getTemplate()->currentDeviceId = $this->autoLoginService->currentDeviceId($this);
+        $devices = $this->devicesFacade->devicesOf($this->signedInUser->get());
+        $currentDeviceId = $this->autoLoginService->currentDeviceId($this);
+        $thisDevice = [];
+
+        foreach ($devices as $device) {
+            $thisDevice[$device->id] = $this->deviceRule->isThisDevice($device->id, $currentDeviceId);
+        }
+
+        $this->getTemplate()->devices = $devices;
+        $this->getTemplate()->thisDevice = $thisDevice;
     }
 
     public function handleSignOut(int $deviceId) : void

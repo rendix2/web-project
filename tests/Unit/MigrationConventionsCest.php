@@ -115,6 +115,12 @@ class MigrationConventionsCest
         $prefixed = $this->checkSource('$this->addSql("COMMENT ON TABLE public.chat IS \'a\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
         $I->assertSame([], $prefixed[self::RULE_ONE_TABLE], 'public.chat is the table chat.');
 
+        $schemaApi = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $schema->getTable(\'public.chat\')->addColumn(\'x\', \'text\');');
+        $I->assertSame([], $schemaApi[self::RULE_ONE_TABLE], 'getTable(\'public.chat\') is the table chat.');
+
+        $other = $this->checkSource('$this->addSql("COMMENT ON TABLE audit.chat IS \'a\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
+        $I->assertNotSame([], $other[self::RULE_ONE_TABLE], 'audit.chat is not the table chat.');
+
         $column = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $this->addSql("COMMENT ON COLUMN chat.name IS \'b\'");');
         $I->assertSame([], $column[self::RULE_ONE_TABLE], 'A comment of a column is the table of the column.');
     }
@@ -253,7 +259,7 @@ class MigrationConventionsCest
                 if ($name === 'getTables') {
                     $tables[] = '?';
                 } elseif (in_array($name, self::SCHEMA_TABLE_METHODS, true)) {
-                    $tables[] = $this->stringValue($this->argument($call, 0, 'name')) ?? '?';
+                    $tables[] = $this->withoutPublic($this->stringValue($this->argument($call, 0, 'name')) ?? '?');
 
                     if ($name === 'renameTable') {
                         $tables[] = $this->stringValue($this->argument($call, 1, 'newName')) ?? '?';
@@ -336,15 +342,17 @@ class MigrationConventionsCest
 
         // the text of a string literal ('Messages on hold') is no table: only the code of the statement is read
         $code = preg_replace("~'(?:[^']|'')*'~", "''", $statement);
-        $schema = '(?:"?PUBLIC"?\.)?';
+        // the name with its schema as the Schema API writes it ("public.post"): `public.chat` and getTable('chat') are one table, another
+        // schema is another table
+        $pattern = '~\b(?:ON\s+TABLE|TABLE|ON(?!\s+COLUMN\b))\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*"?((?:\w+"?\.)?"?\w+)~';
 
-        if (preg_match_all('~\b(?:ON\s+TABLE|TABLE|ON(?!\s+COLUMN\b))\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*' . $schema . '"?(\w+)~', $code, $matches) > 0) {
-            $tables = array_map(strtolower(...), $matches[1]);
+        if (preg_match_all($pattern, $code, $matches) > 0) {
+            $tables = array_map(fn (string $table) : string => $this->withoutPublic(strtolower($table)), $matches[1]);
         }
 
         // COMMENT ON COLUMN <table>.<column>
-        if (preg_match_all('~\bON\s+COLUMN\s+' . $schema . '"?(\w+)"?\.~', $code, $columns) > 0) {
-            $tables = [...$tables, ...array_map(strtolower(...), $columns[1])];
+        if (preg_match_all('~\bON\s+COLUMN\s+"?((?:\w+"?\.)?"?\w+)"?\.\w+~', $code, $columns) > 0) {
+            $tables = [...$tables, ...array_map(fn (string $table) : string => $this->withoutPublic(strtolower($table)), $columns[1])];
         }
 
         // DROP INDEX names no table, the name of the convention does (UK__<Table>__<Columns>)
@@ -579,5 +587,10 @@ class MigrationConventionsCest
         }
 
         return null;
+    }
+
+    private function withoutPublic(string $table) : string
+    {
+        return preg_replace('~^"?public"?\.~', '', $table);
     }
 }

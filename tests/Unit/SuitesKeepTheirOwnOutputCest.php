@@ -27,12 +27,25 @@ class SuitesKeepTheirOwnOutputCest
         $shared = [];
 
         foreach ($runs as $run) {
-            if (!str_contains($run[0], 'suite-output') && !str_contains($run[0], 'paths: output')) {
+            // the output is the directory of THIS run (`$(RUN)`, `tests/_output/latest`), never the shared `tests/_output` itself
+            $ownOutput = Strings::match($run[0], '~paths: output: (?:tests/_output/(?:\$\(RUN\)|latest)/|\$\(CURDIR\)/\$\(INFECTION_COVERAGE\))~');
+
+            if (!str_contains($run[0], 'suite-output') && $ownOutput === null) {
                 $shared[] = Strings::trim($run[0]);
             }
         }
 
         $I->assertNotSame([], $runs);
         $I->assertSame([], $shared);
+    }
+
+    public function onlyCleanOutputDeletesOldRunsAndKeepsTheNewestTen(UnitTester $I) : void
+    {
+        $makefile = FileSystem::read(dirname(__DIR__, 2) . '/Makefile');
+        $deleting = Strings::matchAll($makefile, '~^\t.*(?:\brm\b.*tests/_output|tests/_output.*\brm\b).*$~m');
+
+        $I->assertCount(1, $deleting);
+        $I->assertStringContainsString('head -n -$(or $(KEEP),10)', $deleting[0][0]);
+        $I->assertNotNull(Strings::match($makefile, '~^clean-output:.*\n\t@ls -1d tests/_output/~m'));
     }
 }

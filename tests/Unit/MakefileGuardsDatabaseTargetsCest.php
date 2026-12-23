@@ -27,12 +27,20 @@ class MakefileGuardsDatabaseTargetsCest
                 if (str_contains($rule[2], 'guard-not-production')) {
                     $guarded[] = $target;
                 }
-            } elseif (Strings::match($line, '~^\t.*(?:database:create|schema-tool:|migrations:migrate|fixtures:load)~') !== null) {
-                $changing[] = $target;
+            } else {
+                $changesDatabase = Strings::match(
+                    $line,
+                    '~^\t.*(?:database:create|database:drop|schema-tool:|migrations:migrate|fixtures:load|create-test-database\.php)~',
+                );
+
+                if ($changesDatabase !== null) {
+                    $changing[] = $target;
+                }
             }
         }
 
         $I->assertContains('migrate', $changing);
+        $I->assertContains('test-database', $changing, 'bin/create-test-database.php drops and creates a database.');
         $I->assertSame([], array_values(array_diff($changing, $guarded)));
     }
 }

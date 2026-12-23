@@ -121,6 +121,11 @@ class AutoLoginServicesCest
 
         $cookie = $response->sentCookie(AutoLoginAuthenticator::COOKIE_NAME);
         $I->assertNotNull($cookie, 'The login set no cookie.');
+        // nothing of the protection of Nette's defaults (httpOnly, SameSite=Lax, secure by the configuration) is switched off
+        $I->assertSame(
+            [null, null, null, null, null],
+            [$cookie['path'], $cookie['domain'], $cookie['secure'], $cookie['httpOnly'], $cookie['sameSite']],
+        );
         $I->assertSame(UserAutoLoginEntity::LIFETIME_DAYS . ' days', $cookie['time']);
         $I->assertNotNull($I->grabService(AutoLoginTokenService::class)->find($cookie['value']));
 

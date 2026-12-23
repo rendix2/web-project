@@ -39,14 +39,19 @@ class LoginHistoryPresenter extends Presenter
         $paginator->setPage($page);
 
         $this->getTemplate()->paginator = $paginator;
-        $this->getTemplate()->logins = $logins->findBy(
-            $own,
-            [
-                'createdAt' => 'DESC',
-                'id' => 'DESC',
-            ],
-            $paginator->getLength(),
-            $paginator->getOffset(),
-        );
+        $this->getTemplate()->logins = $logins
+            ->createQueryBuilder('_login')
+            ->where('_login.user = :user')
+            ->setParameter(
+                'user',
+                $this->signedInUser
+                    ->id(),
+            )
+            ->orderBy('_login.createdAt', 'DESC')
+            ->addOrderBy('_login.id', 'DESC')
+            ->setFirstResult($paginator->getOffset())
+            ->setMaxResults($paginator->getLength())
+            ->getQuery()
+            ->getResult();
     }
 }

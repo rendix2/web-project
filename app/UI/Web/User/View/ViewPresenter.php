@@ -46,16 +46,31 @@ class ViewPresenter extends Presenter
         $this->getTemplate()->isOwner = $isOwner;
 
         if ($isOwner) {
-            $newest = [
-                'createdAt' => 'DESC',
-                'id' => 'DESC',
-            ];
-            $password = $this->em->getRepository(UserPasswordEntity::class)->findOneBy(['user' => $userEntity], $newest);
+            /** @var ?UserPasswordEntity $password */
+            $password = $this->em
+                ->getRepository(UserPasswordEntity::class)
+                ->createQueryBuilder('_password')
+                ->where('_password.user = :user')
+                ->setParameter('user', $userEntity)
+                ->orderBy('_password.createdAt', 'DESC')
+                ->addOrderBy('_password.id', 'DESC')
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getOneOrNullResult();
 
             // an account without a history has the password it was created with
             $this->getTemplate()->passwordChangedAt = $password === null ? $userEntity->createdAt : $password->createdAt;
             $this->getTemplate()->deviceCount = count($this->devices->devicesOf($userEntity));
-            $this->getTemplate()->lastLogin = $this->em->getRepository(UserLoginEntity::class)->findOneBy(['user' => $userEntity], $newest);
+            $this->getTemplate()->lastLogin = $this->em
+                ->getRepository(UserLoginEntity::class)
+                ->createQueryBuilder('_login')
+                ->where('_login.user = :user')
+                ->setParameter('user', $userEntity)
+                ->orderBy('_login.createdAt', 'DESC')
+                ->addOrderBy('_login.id', 'DESC')
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getOneOrNullResult();
         }
     }
 }

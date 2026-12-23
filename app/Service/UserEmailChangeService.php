@@ -111,14 +111,20 @@ class UserEmailChangeService
         $request = null;
 
         if ($id !== null && $this->emailRule->tokenHasTheRightShape($token)) {
+            /** @var ?UserEmailChangeRequestEntity $request */
             $request = $this->em
                 ->getRepository(UserEmailChangeRequestEntity::class)
-                ->findOneBy(
-                    [
-                        'user' => $id,
-                        'tokenHash' => $this->linkTokens->hash($token),
-                    ],
-                );
+                ->createQueryBuilder('_request')
+                ->where('_request.user = :user')
+                ->setParameter('user', $id)
+                ->andWhere('_request.tokenHash = :hash')
+                ->setParameter(
+                    'hash',
+                    $this->linkTokens
+                        ->hash($token),
+                )
+                ->getQuery()
+                ->getOneOrNullResult();
         }
 
         $expired = $request !== null && $this->expiry->isExpired($request->validUntil, $this->clock->now());
@@ -203,14 +209,20 @@ class UserEmailChangeService
         $request = null;
 
         if ($id !== null) {
+            /** @var ?UserEmailChangeRequestEntity $request */
             $request = $this->em
                 ->getRepository(UserEmailChangeRequestEntity::class)
-                ->findOneBy(
-                    [
-                        'user' => $id,
-                        'cancelTokenHash' => $this->linkTokens->hash($cancelToken),
-                    ],
-                );
+                ->createQueryBuilder('_request')
+                ->where('_request.user = :user')
+                ->setParameter('user', $id)
+                ->andWhere('_request.cancelTokenHash = :hash')
+                ->setParameter(
+                    'hash',
+                    $this->linkTokens
+                        ->hash($cancelToken),
+                )
+                ->getQuery()
+                ->getOneOrNullResult();
         }
 
         if ($request === null) {

@@ -56,14 +56,16 @@ class SignedInDevicesFacade
      */
     public function signOut(UserEntity $user, int $deviceId) : bool
     {
+        /** @var ?UserAutoLoginEntity $device */
         $device = $this->em
             ->getRepository(UserAutoLoginEntity::class)
-            ->findOneBy(
-                [
-                    'id' => $deviceId,
-                    'user' => $user,
-                ],
-            );
+            ->createQueryBuilder('_device')
+            ->where('_device.id = :id')
+            ->setParameter('id', $deviceId)
+            ->andWhere('_device.user = :user')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getOneOrNullResult();
 
         if ($device === null) {
             return false;

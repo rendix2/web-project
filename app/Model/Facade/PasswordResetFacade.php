@@ -123,14 +123,22 @@ class PasswordResetFacade
             return null;
         }
 
-        return $this->em
+        /** @var ?UserPasswordRequestEntity $request */
+        $request = $this->em
             ->getRepository(UserPasswordRequestEntity::class)
-            ->findOneBy(
-                [
-                    'forgetKeyHash' => $this->linkTokens->hash($forgetKey),
-                    'user' => $id,
-                ],
-            );
+            ->createQueryBuilder('_request')
+            ->where('_request.forgetKeyHash = :hash')
+            ->setParameter(
+                'hash',
+                $this->linkTokens
+                    ->hash($forgetKey),
+            )
+            ->andWhere('_request.user = :user')
+            ->setParameter('user', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $request;
     }
 
     private function forgetRequests(UserEntity $user) : void

@@ -37,14 +37,20 @@ class ActivationFacade
         $activation = null;
 
         if ($id !== null) {
+            /** @var ?UserActivationEntity $activation */
             $activation = $this->em
                 ->getRepository(UserActivationEntity::class)
-                ->findOneBy(
-                    [
-                        'activationKeyHash' => $this->linkTokens->hash($key),
-                        'user' => $id,
-                    ]
-                );
+                ->createQueryBuilder('_activation')
+                ->where('_activation.activationKeyHash = :hash')
+                ->setParameter(
+                    'hash',
+                    $this->linkTokens
+                        ->hash($key),
+                )
+                ->andWhere('_activation.user = :user')
+                ->setParameter('user', $id)
+                ->getQuery()
+                ->getOneOrNullResult();
         }
 
         if ($activation === null || $this->expiry->isExpired($activation->validUntil, $this->clock->now())) {

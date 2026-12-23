@@ -44,14 +44,21 @@ class SessionIdentityService
                 $user !== null && $this->identities->isCurrent($identity, $user),
                 is_int($deviceId) ? $deviceId : null,
                 function (int $id) use ($user) : bool {
-                    return $user !== null && $this->em
+                    if ($user === null) {
+                        return false;
+                    }
+
+                    $device = $this->em
                         ->getRepository(UserAutoLoginEntity::class)
-                        ->findOneBy(
-                            [
-                                'id' => $id,
-                                'user' => $user,
-                            ],
-                        ) !== null;
+                        ->createQueryBuilder('_device')
+                        ->where('_device.id = :id')
+                        ->setParameter('id', $id)
+                        ->andWhere('_device.user = :user')
+                        ->setParameter('user', $user)
+                        ->getQuery()
+                        ->getOneOrNullResult();
+
+                    return $device !== null;
                 },
             );
 

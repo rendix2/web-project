@@ -3,6 +3,7 @@
 namespace App\UI\Admin\Role\List;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\Mapper\RoleFormMapper;
 use App\Model\Entity\RoleEntity;
 use App\Model\Enum\AdminRoleResult;
 use App\Model\Enum\FlashType;
@@ -10,7 +11,6 @@ use App\Model\Facade\AdminRoleDeleteFacade;
 use App\Model\Facade\AdminRoleRenameFacade;
 use App\Model\Rule\ProtectedRoleRule;
 use App\Service\RoleLookupService;
-use App\UI\Admin\Role\Edit\EditRoleValues;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
@@ -41,6 +41,7 @@ class RoleDataGrid
         private readonly AdminRoleDeleteFacade      $deleteFacade,
         private readonly AdminRoleRenameFacade      $renameFacade,
         private readonly ProtectedRoleRule          $protectedRoles,
+        private readonly RoleFormMapper             $mapper,
     )
     {
         $this->grid = new SecuredDatagrid();
@@ -169,11 +170,7 @@ class RoleDataGrid
             ->setTitle('admin-role-list.edit.inline.title');
 
         $setDefaultsCallback = function (Container $container, RoleEntity $roleEntity) : void {
-            $container->setDefaults(
-                [
-                    'name' => $roleEntity->name,
-                ]
-            );
+            $this->mapper->fill($container, $roleEntity);
         };
 
         $onSubmitEdit = function (string $id, RoleInlineEditValues $values) : void {
@@ -183,8 +180,7 @@ class RoleDataGrid
                 $this->grid->getPresenter()->error('Role not found');
             }
 
-            $edit = new EditRoleValues();
-            $edit->name = $values->name;
+            $edit = $this->mapper->edit($values);
 
             try {
                 $result = $this->renameFacade->rename($roleEntity, $edit);

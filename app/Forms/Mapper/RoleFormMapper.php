@@ -5,11 +5,12 @@ namespace App\Forms\Mapper;
 use App\Model\Entity\RoleEntity;
 use App\UI\Admin\Role\Create\CreateRoleValues;
 use App\UI\Admin\Role\Edit\EditRoleValues;
+use App\UI\Admin\Role\List\RoleInlineEditValues;
 use Nette\Forms\Container;
 use Psr\Clock\ClockInterface;
 
 /**
- * The admin role forms (create + edit) <-> RoleEntity, written out field by field.
+ * The admin role forms (create + edit + the inline edit of the list, which has the same field) <-> RoleEntity, written out field by field.
  */
 class RoleFormMapper
 {
@@ -26,6 +27,17 @@ class RoleFormMapper
                 'name' => $role->name,
             ],
         );
+    }
+
+    /**
+     * The inline edit of the list has the same one field as the edit form: its values as the values of the edit form (the facade renames).
+     */
+    public function edit(RoleInlineEditValues $values) : EditRoleValues
+    {
+        $edit = new EditRoleValues();
+        $edit->name = $values->name;
+
+        return $edit;
     }
 
     /**

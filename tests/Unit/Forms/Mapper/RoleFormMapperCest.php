@@ -7,6 +7,7 @@ use App\Model\Entity\RoleEntity;
 use App\Service\SystemClock;
 use App\UI\Admin\Role\Create\CreateRoleValues;
 use App\UI\Admin\Role\Edit\EditRoleValues;
+use App\UI\Admin\Role\List\RoleInlineEditValues;
 use DateTimeImmutable;
 use Tests\Support\Unit\DefaultsContainer;
 use Tests\Support\UnitTester;
@@ -51,5 +52,16 @@ class RoleFormMapperCest
         $I->assertSame('Editor', $role->name);
         // the column is NOT NULL and the form has no description: the create form used to fail on it
         $I->assertSame('', $role->description);
+    }
+
+    public function theInlineEditIsTheEditFormOfTheSameName(UnitTester $I) : void
+    {
+        $inline = new RoleInlineEditValues();
+        $inline->name = 'Editor';
+
+        $edit = new RoleFormMapper(new SystemClock())->edit($inline);
+
+        $I->assertInstanceOf(EditRoleValues::class, $edit);
+        $I->assertSame('Editor', $edit->name);
     }
 }

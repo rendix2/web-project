@@ -4,6 +4,7 @@ namespace App\UI\Admin\User\List;
 
 use App\Core\SignedInUser;
 use App\Database\EntityManagerDecorator;
+use App\Forms\Mapper\UserInlineFormMapper;
 use App\Forms\UsernameFormControl;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEntity;
@@ -12,8 +13,6 @@ use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\AdminUserUpdateFacade;
-use App\Model\Rule\FullNameRule;
-use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Grid\IdFilterCondition;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
@@ -41,7 +40,7 @@ class UserDataGrid
         private readonly ILogger                    $logger,
         private readonly AdminUserUpdateFacade      $updateFacade,
         private readonly AccountDeletionFacade      $accountDeletion,
-        private readonly FullNameRule               $fullNames,
+        private readonly UserInlineFormMapper       $mapper,
     )
     {
         $this->grid = new SecuredDatagrid();
@@ -241,29 +240,17 @@ class UserDataGrid
                 $usernameControl->setExcludeUserId($userEntity->id);
             }
 
-            $container->setDefaults(
-                [
-                    'fullName' => $userEntity->name . ' ' . $userEntity->surname,
-                    'username' => $userEntity->username,
-                    'isActive' => (int) $userEntity->isActive,
-                ]
-            );
+            $this->mapper->fill($container, $userEntity);
         };
 
         $onSubmitEdit = function (string $uuid, UserInlineEditValues $values) : void {
-            $fullName = $this->fullNames->split($values->fullName);
+            $edit = $this->mapper->edit($values);
 
-            if ($fullName === null) {
+            if ($edit === null) {
                 $this->flash(FlashType::Danger, $this->translator->translate('admin-user-list.form.fullName.noSpace'));
 
                 return;
             }
-
-            $edit = new EditUserValues();
-            $edit->name = $fullName['name'];
-            $edit->surname = $fullName['surname'];
-            $edit->username = $values->username;
-            $edit->isActive = (bool) $values->isActive;
 
             try {
                 $result = $this->updateFacade->update($uuid, $edit);

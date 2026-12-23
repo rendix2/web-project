@@ -31,13 +31,14 @@ class FormMappingConventionCest
     {
         $violations = [];
 
-        $files = glob(__DIR__ . '/../../app/UI/{Admin,Web}/{*,*/*}/*Presenter.php', GLOB_BRACE);
+        // the presenters and the grids (the inline edit of a grid is a form too: `$container->setDefaults(` in `onSetDefaults`)
+        $files = glob(__DIR__ . '/../../app/UI/{Admin,Web}/{*,*/*}/*{Presenter,Grid}.php', GLOB_BRACE);
 
         foreach ($files as $file) {
             $source = (string) file_get_contents($file);
 
             // `$this['editForm']->setDefaults(` = the entity's fields copied into the form by hand
-            if (preg_match('~\$this\[\'\w+Form\'\]->setDefaults\(~', $source) === 1) {
+            if (preg_match('~\$this\[\'\w+Form\'\]->setDefaults\(|\$container->setDefaults\(~', $source) === 1) {
                 $violations[] = str_replace(__DIR__ . '/../../', '', $file);
             }
         }

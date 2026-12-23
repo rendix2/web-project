@@ -17,6 +17,7 @@ use App\Core\SignedInUser;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\Mapper\RoleFormMapper;
 use App\Forms\Mapper\UserFormMapper;
+use App\Forms\Mapper\UserInlineFormMapper;
 use App\Forms\Mapper\UserProfileFormMapper;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\UsernameFormControlFactory;
@@ -222,6 +223,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('IdentityFactory'), new ServiceDefinition()->setType(IdentityFactory::class));
         $builder->addDefinition($this->prefix('RoleFormMapper'), new ServiceDefinition()->setType(RoleFormMapper::class));
         $builder->addDefinition($this->prefix('UserFormMapper'), new ServiceDefinition()->setType(UserFormMapper::class));
+        $builder->addDefinition($this->prefix('UserInlineFormMapper'), new ServiceDefinition()->setType(UserInlineFormMapper::class));
         $builder->addDefinition($this->prefix('UserProfileFormMapper'), new ServiceDefinition()->setType(UserProfileFormMapper::class));
         $builder->addDefinition($this->prefix('RegistrationFacade'), new ServiceDefinition()->setType(RegistrationFacade::class));
         $builder->addDefinition($this->prefix('ActivationFacade'), new ServiceDefinition()->setType(ActivationFacade::class));

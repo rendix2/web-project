@@ -5,8 +5,11 @@ namespace Tests\Integration;
 use App\Core\AutoLoginAuthenticator;
 use App\Core\AutoLoginTokenService;
 use App\Model\Entity\UserAutoLoginEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
+use Nette\Http\IResponse;
 use Nette\Security\AuthenticationException;
+use Tests\Support\Http\Response;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -76,9 +79,12 @@ class AutoLoginServicesCest
         $user = $I->createUser('intrylogin');
         $token = $I->grabService(AutoLoginTokenService::class)->issue($user, '127.0.0.1', null, null);
 
+        $response = $this->response($I);
+
         $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, 'not-a-token');
         $I->amOnPage('/web.user.login/');
         $I->dontSee('Již jste přihlášeni.');
+        $I->assertTrue($response->isCookieDeleted(AutoLoginAuthenticator::COOKIE_NAME), 'A cookie that does not work stayed.');
 
         $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $token);
         $I->amOnPage('/web.user.login/');
@@ -90,5 +96,47 @@ class AutoLoginServicesCest
         $I->amOnPage('/web.user.login/');
         $I->dontSee('Již jste přihlášeni.');
         $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]));
+    }
+
+    /**
+     * The cookie itself, seen through Tests\Support\Http\Response (the response of contributte/codeception drops the cookies; from bb ecafe6b,
+     * approved by the user 2026-12-23): the sign in with "stay logged in" sets it for the whole lifetime, the sign out deletes it and the token.
+     */
+    public function theLoginFormSetsTheCookieAndTheLogoutDeletesIt(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('inremembercookie');
+        $response = $this->response($I);
+
+        // redirects are not followed: the next request would forget the cookies of this one
+        $I->stopFollowingRedirects();
+        $I->amOnPage('/web.user.login/');
+        $I->submitForm(
+            Locator::find('form', ['id' => 'frm-loginForm']),
+            [
+                'username' => $user->username,
+                'password' => IntegrationTester::PASSWORD,
+                'stayLoggedIn' => true,
+            ],
+        );
+
+        $cookie = $response->sentCookie(AutoLoginAuthenticator::COOKIE_NAME);
+        $I->assertNotNull($cookie, 'The login set no cookie.');
+        $I->assertSame(UserAutoLoginEntity::LIFETIME_DAYS . ' days', $cookie['time']);
+        $I->assertNotNull($I->grabService(AutoLoginTokenService::class)->find($cookie['value']));
+
+        $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $cookie['value']);
+        $I->amOnPage('/web.user.logout/');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-logoutForm']), [], 'logout');
+
+        $I->assertTrue($response->isCookieDeleted(AutoLoginAuthenticator::COOKIE_NAME), 'The logout left the cookie.');
+        $I->assertNull($I->grabService(AutoLoginTokenService::class)->find($cookie['value']));
+    }
+
+    private function response(IntegrationTester $I) : Response
+    {
+        $response = $I->grabService(IResponse::class);
+        $I->assertInstanceOf(Response::class, $response);
+
+        return $response;
     }
 }

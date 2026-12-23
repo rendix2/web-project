@@ -24,6 +24,7 @@ composer.lock
 # docker
 .docker/postgres
 .docker/redis
+.docker/mysql/data
 
 # temp
 temp

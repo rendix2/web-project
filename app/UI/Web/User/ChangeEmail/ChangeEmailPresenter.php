@@ -41,7 +41,7 @@ class ChangeEmailPresenter extends Presenter
         private readonly UserEmailChangeService     $emailChangeService,
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
-        private readonly EmailChangeRule $emailRule,
+        private readonly EmailChangeRule            $emailRule,
         private readonly ILogger                    $logger,
     )
     {

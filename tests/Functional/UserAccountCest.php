@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -43,6 +44,7 @@ class UserAccountCest
         $tag = 'activate' . random_int(100000, 999999);
 
         $userEntity = new UserEntity(new DateTimeImmutable());
+        $userEntity->language = new DefaultLanguage()->of($em);
         $userEntity->name = 'Activation';
         $userEntity->surname = 'Test';
         $userEntity->username = $tag;

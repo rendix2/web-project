@@ -10,6 +10,7 @@ use App\Model\Entity\UserPasswordEntity;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -259,6 +260,7 @@ class AdminFormMappingCest
         $tag = $label . random_int(100000, 999999);
 
         $user = new UserEntity(new DateTimeImmutable());
+        $user->language = new DefaultLanguage()->of($em);
         $user->name = 'MapName';
         $user->surname = 'MapSurname';
         $user->username = 'map' . $tag;

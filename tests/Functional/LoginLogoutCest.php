@@ -9,6 +9,7 @@ use App\Model\Entity\UserEntity;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -166,6 +167,7 @@ class LoginLogoutCest
         $em = $I->grabService(EntityManagerDecorator::class);
 
         $userEntity = new UserEntity(new DateTimeImmutable());
+        $userEntity->language = new DefaultLanguage()->of($em);
         $userEntity->name = 'Login';
         $userEntity->surname = 'Test';
         $userEntity->username = $tag;

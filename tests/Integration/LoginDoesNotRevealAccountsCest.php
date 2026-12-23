@@ -9,6 +9,7 @@ use App\Model\Entity\UserLoginAttemptEntity;
 use DateTimeImmutable;
 use Nette\Security\AuthenticationException;
 use Nette\Security\Passwords;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -40,6 +41,7 @@ class LoginDoesNotRevealAccountsCest
         $user->password = $passwords->hash(self::PASSWORD);
 
         $em = $this->em($I);
+        $user->language = new DefaultLanguage()->of($em);
         $em->persist($user);
         $em->flush();
     }

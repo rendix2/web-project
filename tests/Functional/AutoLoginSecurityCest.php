@@ -11,6 +11,7 @@ use App\UI\Admin\User\Edit\EditUserValues;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -209,6 +210,7 @@ class AutoLoginSecurityCest
         $em = $this->em($I);
 
         $user = new UserEntity(new DateTimeImmutable());
+        $user->language = new DefaultLanguage()->of($em);
         $user->name = 'Auto';
         $user->surname = 'Login';
         $user->username = $tag;

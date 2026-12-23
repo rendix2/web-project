@@ -2,6 +2,7 @@
 
 namespace App\Database\Fixtures;
 
+use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEmailEntity;
@@ -82,6 +83,7 @@ class DemoUserFixture implements FixtureInterface, OrderedFixtureInterface, Cont
 
         $user = new UserEntity(new DateTimeImmutable());
         $user->isActive = true;
+        $user->language = $manager->getRepository(LanguageEntity::class)->findOneBy(['locale' => 'cs']) ?? throw new EntityNotFoundException();
         $user->name = 'Jana';
         $user->surname = 'Demová';
         $user->username = self::USERNAME;

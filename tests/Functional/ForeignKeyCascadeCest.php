@@ -12,6 +12,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use DateTimeImmutable;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -28,6 +29,7 @@ class ForeignKeyCascadeCest
         $tag = 'cascade' . random_int(100000, 999999);
 
         $user = new UserEntity(new DateTimeImmutable());
+        $user->language = new DefaultLanguage()->of($em);
         $user->name = 'Cascade';
         $user->surname = 'Test';
         $user->username = $tag;

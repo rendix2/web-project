@@ -9,6 +9,7 @@ use App\Model\Entity\UserEntity;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -112,6 +113,7 @@ class PasswordChangeSignsOutOtherDevicesCest
         $tag = 'devices' . random_int(100000, 999999);
 
         $user = new UserEntity(new DateTimeImmutable());
+        $user->language = new DefaultLanguage()->of($this->em($I));
         $user->name = 'Two';
         $user->surname = 'Devices';
         $user->username = $tag;

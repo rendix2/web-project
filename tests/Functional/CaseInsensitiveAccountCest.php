@@ -9,6 +9,7 @@ use App\Model\Entity\UserPasswordRequestEntity;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -156,6 +157,7 @@ class CaseInsensitiveAccountCest
         $em = $this->em($I);
 
         $user = new UserEntity(new DateTimeImmutable());
+        $user->language = new DefaultLanguage()->of($em);
         $user->name = 'Case';
         $user->surname = 'Test';
         $user->username = $tag;

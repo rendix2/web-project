@@ -15,6 +15,7 @@ use DateTimeImmutable;
 use Nette\Application\BadRequestException;
 use Nette\Security\Passwords;
 use PHPUnit\Framework\Assert;
+use Tests\Support\Data\DefaultLanguage;
 
 /**
  * The steps of the application every suite with the container and the database shares (Integration, Mutation): an account for a
@@ -89,6 +90,7 @@ class AppSteps extends Module
         $tag = $label . random_int(100000, 999999);
 
         $user = new UserEntity(new DateTimeImmutable());
+        $user->language = new DefaultLanguage()->of($em);
         $user->name = 'In';
         $user->surname = 'Process';
         $user->username = $tag;

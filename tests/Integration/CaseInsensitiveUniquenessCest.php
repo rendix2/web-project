@@ -7,6 +7,7 @@ use Codeception\Attribute\DataProvider;
 use Codeception\Example;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -26,6 +27,7 @@ class CaseInsensitiveUniquenessCest
         $first = $I->createUser('incase');
 
         $second = new UserEntity(new DateTimeImmutable());
+        $second->language = new DefaultLanguage()->of($I->em());
         $second->name = 'In';
         $second->surname = 'Case';
         $second->username = $column === 'username' ? strtoupper($first->username) : $first->username . 'x';

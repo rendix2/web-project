@@ -12,6 +12,7 @@ use Codeception\Attribute\Group;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -365,6 +366,7 @@ class EmailChangeConfirmationCest
         $em = $this->em($I);
 
         $user = new UserEntity(new DateTimeImmutable());
+        $user->language = new DefaultLanguage()->of($em);
         $user->name = 'Mail';
         $user->surname = 'Change';
         $user->username = $tag;

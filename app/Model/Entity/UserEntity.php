@@ -11,7 +11,10 @@ use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
+use Doctrine\ORM\Mapping\Index;
+use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToMany;
+use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToMany;
 use Doctrine\ORM\Mapping\Table;
 use Ramsey\Uuid\Doctrine\UuidType;
@@ -25,6 +28,7 @@ use Ramsey\Uuid\UuidInterface;
  */
 #[Entity(repositoryClass: UserRepository::class)]
 #[Table(name: 'users', options: ['comment' => 'Users'])]
+#[Index(name: 'K__Users__Language_id', columns: ['language_id'])]
 class UserEntity
 {
     #[Id()]
@@ -58,6 +62,10 @@ class UserEntity
 
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
+
+    #[ManyToOne(targetEntity: LanguageEntity::class, cascade: ['persist'])]
+    #[JoinColumn(name: 'language_id', referencedColumnName: 'id', nullable: false, options: ['comment' => 'Language of the interface'])]
+    public LanguageEntity $language;
 
     /** @var Collection<int, UserPasswordEntity> $passwords */
     #[OneToMany(targetEntity: UserPasswordEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]

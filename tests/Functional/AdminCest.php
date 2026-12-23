@@ -7,6 +7,7 @@ use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -97,6 +98,7 @@ class AdminCest
         $passwords = $I->grabService(Passwords::class);
 
         $userEntity = new UserEntity(new DateTimeImmutable());
+        $userEntity->language = new DefaultLanguage()->of($em);
         $userEntity->name = 'Cascade';
         $userEntity->surname = 'Test';
         $userEntity->username = $tag;

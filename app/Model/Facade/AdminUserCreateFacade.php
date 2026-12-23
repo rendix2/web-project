@@ -5,6 +5,7 @@ namespace App\Model\Facade;
 use App\Database\EntityManagerDecorator;
 use App\Forms\Mapper\UserFormMapper;
 use App\Model\Entity\UserEntity;
+use App\Service\DefaultLanguageService;
 use App\UI\Admin\User\Create\CreateUserValues;
 use Doctrine\DBAL\Exception;
 use Nette\Security\Passwords;
@@ -23,6 +24,7 @@ class AdminUserCreateFacade
         private readonly ClockInterface $clock,
         private readonly UserFormMapper $userFormMapper,
         private readonly Passwords $passwords,
+        private readonly DefaultLanguageService $defaultLanguage,
     )
     {
     }
@@ -36,6 +38,7 @@ class AdminUserCreateFacade
             ->wrapInTransaction(
                 function () use ($values) : UserEntity {
                     $userEntity = $this->userFormMapper->apply($values);
+                    $userEntity->language = $this->defaultLanguage->get();
 
                     // both remember themselves in the history
                     $userEntity->changePassword($this->passwords->hash($values->password), $this->clock->now());

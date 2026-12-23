@@ -9,6 +9,7 @@ use Codeception\Actor;
 use DateTimeImmutable;
 use Nette\Application\BadRequestException;
 use Nette\Security\Passwords;
+use Tests\Support\Data\DefaultLanguage;
 
 /**
  * Inherited Methods
@@ -121,6 +122,7 @@ class FunctionalTester extends Actor
         $tag = 'plainuser' . random_int(100000, 999999);
 
         $user = new UserEntity(new DateTimeImmutable());
+        $user->language = new DefaultLanguage()->of($em);
         $user->name = 'Plain';
         $user->surname = 'User';
         $user->username = $tag;

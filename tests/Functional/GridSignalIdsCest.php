@@ -9,6 +9,7 @@ use Codeception\Attribute\Group;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Ramsey\Uuid\Uuid;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -201,6 +202,7 @@ class GridSignalIdsCest
         $em = $this->em($I);
 
         $user = new UserEntity(new DateTimeImmutable());
+        $user->language = new DefaultLanguage()->of($em);
         $user->name = 'Grid';
         $user->surname = 'Signal';
         $user->username = $tag;

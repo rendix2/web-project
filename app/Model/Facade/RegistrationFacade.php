@@ -8,6 +8,7 @@ use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Enum\MailType;
+use App\Service\DefaultLanguageService;
 use App\Service\LinkTokenService;
 use App\Service\RegistrationMailService;
 use App\UI\Web\User\Registration\RegistrationValues;
@@ -25,6 +26,7 @@ class RegistrationFacade
         private readonly Passwords $passwords,
         private readonly LinkTokenService $linkTokens,
         private readonly RegistrationMailService $registrationMail,
+        private readonly DefaultLanguageService $defaultLanguage,
     )
     {
     }
@@ -52,6 +54,7 @@ class RegistrationFacade
         $userEntity->email = $values->email;
         $userEntity->password = $password;
         $userEntity->isActive = false;
+        $userEntity->language = $this->defaultLanguage->get();
 
         $userPasswordEntity = new UserPasswordEntity($this->clock->now());
         $userPasswordEntity->user = $userEntity;

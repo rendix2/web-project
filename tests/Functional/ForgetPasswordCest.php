@@ -10,6 +10,7 @@ use Codeception\Attribute\Group;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
+use Tests\Support\Data\DefaultLanguage;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -171,6 +172,7 @@ class ForgetPasswordCest
         $passwords = $I->grabService(Passwords::class);
 
         $userEntity = new UserEntity(new DateTimeImmutable());
+        $userEntity->language = new DefaultLanguage()->of($em);
         $userEntity->name = 'Reset';
         $userEntity->surname = 'Test';
         $userEntity->username = $tag;

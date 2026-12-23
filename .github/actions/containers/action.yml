@@ -24,6 +24,9 @@ runs:
           .github/docker-compose.codeception.yml
         targets: web-project-web
         load: true
+        # the base image is always the newest php:8.5-apache: a cached layer of an older PHP (8.5.13) made `composer install` fail on the
+        # roave/security-advisories conflict with that PHP version (2026-12-23)
+        pull: true
         set: |
           web-project-web.cache-from=type=gha,scope=web-project-web
           web-project-web.cache-to=type=gha,scope=web-project-web,mode=max

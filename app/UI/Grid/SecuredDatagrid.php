@@ -79,7 +79,14 @@ class SecuredDatagrid extends Datagrid
         $containers = ['inline_edit', 'inline_add'];
 
         foreach ($containers as $name) {
-            $this->flashRefusedRow($form, $name);
+            $row = $form->getComponent($name, false);
+            $submit = $row instanceof Container ? $row->getComponent('submit', false) : null;
+
+            // only the save button of a row: a cancel or a filter has nothing to say
+            if ($row instanceof Container && $submit instanceof SubmitButton && $submit->isSubmittedBy()) {
+                $this->refuseRowWithFormErrors($form, $submit);
+                $this->flashRefusedRow($row);
+            }
         }
 
         parent::filterSucceeded($form);
@@ -137,28 +144,35 @@ class SecuredDatagrid extends Datagrid
     }
 
     /**
-     * One flash with every error of the submitted row, each after the header of its column (the fields of a row have no labels).
+     * The datagrid asks only the fields of the row for errors: with an error on the FORM (`$form->addError()` of a validation across
+     * fields) it SAVED the row and nobody saw the error. Handed to the save button of the row, the row is refused and the error shown.
      */
-    private function flashRefusedRow(NetteForm $form, string $name) : void
+    private function refuseRowWithFormErrors(NetteForm $form, SubmitButton $submit) : void
     {
-        $container = $form->getComponent($name, false);
-        $submit = $container instanceof Container ? $container->getComponent('submit', false) : null;
-
-        if (!$container instanceof Container || !$submit instanceof SubmitButton || !$submit->isSubmittedBy()) {
-            return;
+        foreach ($form->getOwnErrors() as $error) {
+            $submit->addError($error, false);
         }
+    }
 
+    /**
+     * One flash with every error of the submitted row, each after the header of its column (the fields of a row have no labels). A column
+     * may hold several fields in a container of its own (`inline_edit[town][name]`): the header is the one of the top level key.
+     */
+    private function flashRefusedRow(Container $row) : void
+    {
         $messages = [];
 
-        foreach ($container->getComponents() as $field => $control) {
-            if (!$control instanceof BaseControl) {
-                continue;
-            }
-
+        foreach ($row->getComponents() as $field => $component) {
             $column = $this->columns[$field] ?? null;
             $header = $column === null ? null : $column->getName();
+            $errors = [];
 
-            foreach ($control->getErrors() as $error) {
+            // a container answers with the errors of all its fields, however deep
+            if ($component instanceof BaseControl || $component instanceof Container) {
+                $errors = $component->getErrors();
+            }
+
+            foreach ($errors as $error) {
                 $text = (string) $error;
 
                 if (is_string($header)) {

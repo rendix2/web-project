@@ -4,8 +4,12 @@ namespace Tests\Integration;
 
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use Contributte\Translation\Translator;
 use DateTimeImmutable;
+use Nette\Application\Request;
+use Nette\DI\Container;
 use Nette\Utils\Random;
+use Tests\Support\Grid\NestedRowPresenter;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -89,6 +93,61 @@ class GridInlineEditErrorsCest
         $I->see('byl upraven');
         $I->dontSee('Toto pole je povinné.');
         $I->assertSame('Valid', $I->reload(UserEntity::class, $user->id)?->name);
+    }
+
+    public function theErrorsOfFieldsInContainerAreSaidUnderItsColumn(IntegrationTester $I) : void
+    {
+        $presenter = $this->submitNestedRow($I, '', 'too long a street');
+
+        $I->assertSame(['Jméno: Toto pole je povinné. Jméno: Text může mít nejvýše 5 znaků.'], $presenter->messages);
+        $I->assertSame(0, $presenter->saved);
+    }
+
+    public function anErrorOfTheFormRefusesTheRowAndIsSaid(IntegrationTester $I) : void
+    {
+        $presenter = $this->submitNestedRow($I, 'nowhere', 'short');
+
+        $I->assertSame(['There is no such town.'], $presenter->messages);
+        $I->assertSame(0, $presenter->saved, 'A row with an error of the form was saved.');
+    }
+
+    public function validNestedRowIsSavedInSilence(IntegrationTester $I) : void
+    {
+        $presenter = $this->submitNestedRow($I, 'Brno', 'short');
+
+        $I->assertSame([], $presenter->messages);
+        $I->assertSame(1, $presenter->saved);
+    }
+
+    private function submitNestedRow(IntegrationTester $I, string $town, string $street) : NestedRowPresenter
+    {
+        $presenter = new NestedRowPresenter($I->grabService(Translator::class));
+        $I->grabService(Container::class)->callInjects($presenter);
+        $presenter->autoCanonicalize = false;
+
+        $presenter->run(
+            new Request(
+                'Web:Home',
+                'POST',
+                [
+                    'action' => 'default',
+                    'do' => 'grid-filter-submit',
+                ],
+                [
+                    'inline_edit' => [
+                        '_id' => '1',
+                        '_primary_where_column' => 'id',
+                        'name' => [
+                            'town' => $town,
+                            'street' => $street,
+                        ],
+                        'submit' => 'x',
+                    ],
+                ],
+            ),
+        );
+
+        return $presenter;
     }
 
     /**

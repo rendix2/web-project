@@ -111,6 +111,14 @@ class GridInlineEditErrorsCest
         $I->assertSame(0, $presenter->saved, 'A row with an error of the form was saved.');
     }
 
+    public function theMessageOfControlWithoutTranslatorIsTranslated(IntegrationTester $I) : void
+    {
+        $presenter = $this->submitNestedRow($I, 'Brno', 'short', 'castle');
+
+        $I->assertSame(['Jméno: Vyberte platnou hodnotu.'], $presenter->messages);
+        $I->assertSame(0, $presenter->saved);
+    }
+
     public function validNestedRowIsSavedInSilence(IntegrationTester $I) : void
     {
         $presenter = $this->submitNestedRow($I, 'Brno', 'short');
@@ -119,7 +127,7 @@ class GridInlineEditErrorsCest
         $I->assertSame(1, $presenter->saved);
     }
 
-    private function submitNestedRow(IntegrationTester $I, string $town, string $street) : NestedRowPresenter
+    private function submitNestedRow(IntegrationTester $I, string $town, string $street, string $kind = 'house') : NestedRowPresenter
     {
         $presenter = new NestedRowPresenter($I->grabService(Translator::class));
         $I->grabService(Container::class)->callInjects($presenter);
@@ -140,6 +148,7 @@ class GridInlineEditErrorsCest
                         'name' => [
                             'town' => $town,
                             'street' => $street,
+                            'kind' => $kind,
                         ],
                         'submit' => 'x',
                     ],

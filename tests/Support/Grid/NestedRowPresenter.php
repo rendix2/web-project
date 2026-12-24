@@ -71,6 +71,9 @@ class NestedRowPresenter extends Presenter
                 ->addRule(Form::MaxLength, 'forms.error.maxLength', 512);
             $place->addText('street')
                 ->addRule(Form::MaxLength, 'forms.error.maxLength', 5);
+            // the items of the select are not translated, so its translator is off - and with it the one of its messages
+            $place->addSelect('kind', null, ['house' => 'a house'])
+                ->setTranslator(null);
 
             $row->onValidate[] = function (Container $row) : void {
                 $form = $row->getForm();

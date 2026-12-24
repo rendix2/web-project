@@ -33,6 +33,16 @@ class StaticCallFixture extends OwnHelper
         return Strings::lower('A');
     }
 
+    public function inheritedVendorStaticApiIsFine() : string
+    {
+        return VendorChildHelper::lower('A');
+    }
+
+    public function ownStaticCallOnVendorChild() : int
+    {
+        return VendorChildHelper::own(); // expect: staticCall.own
+    }
+
     public function newIsFine() : int
     {
         return new OwnHelper()->instance();

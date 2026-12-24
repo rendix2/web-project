@@ -11,11 +11,12 @@ use Tests\Support\UnitTester;
 /**
  * "Now" comes from the injected `Psr\Clock\ClockInterface` (`App\Service\SystemClock`), never from `new DateTimeImmutable()`, `time()` or
  * `date()`: a service that reads the clock itself cannot be tested at another time. Exempt are the places that cannot ask for a service:
- * the fixtures, the migrations and the clock itself. An entity takes the moment as a constructor argument.
+ * the fixtures, the migrations and the clock itself. An entity takes the moment as a constructor argument. `hrtime()` is fine (as for
+ * the rule NoSystemTimeRule): it measures a duration, not the calendar time.
  */
 class NoDirectClockReadCest
 {
-    private const string PATTERN = '~new\s+\\\\?DateTime(?:Immutable)?\s*\(|(?<![\w>:$])(?:time|date|gmdate|strtotime|microtime|hrtime|date_create)\s*\(~';
+    private const string PATTERN = '~new\s+\\\\?DateTime(?:Immutable)?\s*\(|(?<![\w>:$])(?:time|date|gmdate|strtotime|microtime|date_create)\s*\(~';
 
     /** a path (relative to app/) that is allowed to read the clock */
     private const array EXEMPT = ['Database/Fixtures/', 'Database/Migrations/', 'Service/SystemClock.php'];
@@ -72,6 +73,7 @@ class NoDirectClockReadCest
             '$a = $user->createdAt;',
             '$a = $this->datetime(1);',
             '$lifetime(1);',
+            '$start = hrtime(true);',
         ];
 
         foreach ($reads as $line) {

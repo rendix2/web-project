@@ -40,7 +40,7 @@
     "contributte/translation": "^2.0",
     "donatj/phpuseragentparser": "^1.11",
     "jgxvx/cilician": "^6.1",
-    "latte/latte": "^3.1",
+    "latte/latte": "^3.1.11",
     "nette/application": "^3.2",
     "nette/assets": "^1.0",
     "nette/bootstrap": "^3.2",
@@ -62,7 +62,7 @@
     "ramsey/uuid-doctrine": "^2.1",
     "symfony/cache": "^8.2",
     "tracy/tracy": "^v2.11",
-    "ublaboo/datagrid": "^7.2"
+    "ublaboo/datagrid": "^7.3"
   },
   "require-dev": {
     "psr/log": "^3.0",
@@ -94,8 +94,7 @@
   },
   "conflict": {
     "contributte/codeception": "1.6.1",
-    "guzzlehttp/guzzle": "<7.19.1 || >=8.0.0 <8.8.1",
-    "latte/latte": ">=3.1.8"
+    "guzzlehttp/guzzle": "<7.19.1 || >=8.0.0 <8.8.1"
   },
   "autoload": {
     "psr-4": {

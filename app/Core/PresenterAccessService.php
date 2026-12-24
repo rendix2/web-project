@@ -41,7 +41,7 @@ class PresenterAccessService
         }
     }
 
-    public function guard(Presenter $presenter) : void
+    private function guard(Presenter $presenter) : void
     {
         $reflection = $presenter::getReflection();
         $permissions = $reflection->getAttributes(RequiresPermission::class);

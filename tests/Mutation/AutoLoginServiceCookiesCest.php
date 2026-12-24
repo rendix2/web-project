@@ -94,6 +94,20 @@ class AutoLoginServiceCookiesCest
         $I->assertSame([AutoLoginAuthenticator::COOKIE_NAME, 'deleted'], $cookies[0]);
     }
 
+    public function theNoticeOfChangedPasswordIsSaidOnce(MutationTester $I) : void
+    {
+        $section = $I->grabService(Session::class)->getSection(AutoLoginService::NOTICE_SECTION);
+        $section->remove(AutoLoginService::PASSWORD_CHANGED);
+        $service = $I->grabService(AutoLoginService::class);
+
+        $I->assertFalse($service->pullPasswordChangedNotice(), 'A notice that nobody left.');
+
+        $section->set(AutoLoginService::PASSWORD_CHANGED, true);
+
+        $I->assertTrue($service->pullPasswordChangedNotice());
+        $I->assertFalse($service->pullPasswordChangedNotice(), 'The notice is said twice.');
+    }
+
     public function forgetRevokesTheTokenAndDeletesTheCookie(MutationTester $I) : void
     {
         $user = $I->createUser('inforget');

@@ -76,6 +76,24 @@ class SessionIdentityServiceCest
         $I->assertTrue($session->getSection(AutoLoginService::NOTICE_SECTION)->get(AutoLoginService::PASSWORD_CHANGED), 'The visitor is not told why.');
     }
 
+    public function onlyChangedPasswordLeavesNotice(MutationTester $I) : void
+    {
+        $section = $I->grabService(Session::class)->getSection(AutoLoginService::NOTICE_SECTION);
+        $section->remove(AutoLoginService::PASSWORD_CHANGED);
+        $service = $I->grabService(SessionIdentityService::class);
+        $factory = $I->grabService(IdentityFactory::class);
+        $user = $I->createUser('insessquiet');
+
+        $I->assertNotNull($service->wakeup($factory->create($user)));
+        $I->assertNull($section->get(AutoLoginService::PASSWORD_CHANGED), 'A living session says that the password changed.');
+
+        $user->isActive = false;
+        $I->em()->flush();
+
+        $I->assertNull($service->wakeup($factory->create($user)));
+        $I->assertNull($section->get(AutoLoginService::PASSWORD_CHANGED), 'A deactivated account says that the password changed.');
+    }
+
     public function aDeviceSignedOutEndsItsSessionEvenWhenTheUserHasOtherDevices(MutationTester $I) : void
     {
         $user = $I->createUser('insessdev');

@@ -121,6 +121,17 @@ class RouterFactoryCest
         $I->assertNull($this->match($router, '/' . self::UUID));
     }
 
+    public function anUnknownLocaleInTheAddressIsNobodysPage(MutationTester $I) : void
+    {
+        $router = $this->router();
+        $paths = ['/admin.user.edit/default/' . self::UUID, '/admin.role.edit/default/42', '/web.user.login/default'];
+
+        foreach ($paths as $path) {
+            $I->assertNotNull($this->match($router, $path . '?locale=en'), $path);
+            $I->assertNull($this->match($router, $path . '?locale=csx'), $path . ' took a locale that is not in the list.');
+        }
+    }
+
     private function router() : Router
     {
         return new RouterFactory(new Request(new UrlScript('http://localhost/', '/')))->create();

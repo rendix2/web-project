@@ -61,6 +61,12 @@ RUN sed -i 's|DocumentRoot /var/www/html$|DocumentRoot /var/www/html/www|' /etc/
 COPY ./.docker/web/config/apache-hide-version.conf /etc/apache2/conf-available/zz-hide-version.conf
 RUN a2enconf zz-hide-version
 
+# the token of an e-mail link is not written to the logs: a request that carries one is logged without its query string
+COPY ./.docker/web/config/apache-secrets-out-of-logs.conf /etc/apache2/conf-available/zz-secrets-out-of-logs.conf
+RUN a2enconf zz-secrets-out-of-logs
+RUN sed -i 's|^\(\s*\)CustomLog ${APACHE_LOG_DIR}/access.log combined$|\1CustomLog ${APACHE_LOG_DIR}/access.log combined env=!secret_in_log\n\1CustomLog ${APACHE_LOG_DIR}/access.log without_query env=secret_in_log|' /etc/apache2/sites-available/000-default.conf \
+    && grep -q 'without_query env=secret_in_log$' /etc/apache2/sites-available/000-default.conf
+
 # Installation of Composer
 RUN apt install git zip libzip-dev -y --fix-missing
 COPY --from=composer /usr/bin/composer /usr/bin/composer

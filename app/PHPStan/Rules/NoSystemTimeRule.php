@@ -41,8 +41,18 @@ final class NoSystemTimeRule implements Rule
         'date_create_immutable' => 1,
     ];
 
+    /** the units of a relative time ("30 days", "2 weeks") */
+    private const string Unit = '(?:sec|second|min|minute|hour|day|weekday|week|fortnight|forthnight|month|year)s?\b';
+
+    /** a time of day alone is today's, a name of a day is the next one; a date after it makes the whole absolute */
+    private const string Today = '(?:\\d{1,2}:\\d{2}|(?:mon|tues|wednes|thurs|fri|satur|sun)day\\b)(?!.*\\d{4})';
+
     /** how a time relative to now begins */
-    private const string Relative = '~^\s*(?:[+-]|now|today|tomorrow|yesterday|midnight|noon|first |last |next |previous |this )~i';
+    private const string Relative = '~^\s*(?:[+-]|\d+\s*' . self::Unit . '|' . self::Today
+        . '|now|today|tomorrow|yesterday|midnight|noon|first |last |next |previous |this )~i';
+
+    /** the end of a relative time whose number is in a variable: $days . ' days' */
+    private const string UnitAfterNumber = '~^\s*' . self::Unit . '~i';
 
     public function getNodeType() : string
     {
@@ -94,6 +104,17 @@ final class NoSystemTimeRule implements Rule
 
     private function isRelative(Expr $argument, Scope $scope) : bool
     {
+        // self::DAYS . ' days': PHPStan knows the whole string
+        $known = array_any(
+            $scope->getType($argument)
+                ->getConstantStrings(),
+            fn (ConstantStringType $string) : bool => preg_match(self::Relative, $string->getValue()) === 1,
+        );
+
+        if ($known || $this->endsWithUnit($argument)) {
+            return true;
+        }
+
         // "-{$seconds} seconds", '-' . $seconds . ' seconds': the type is just a string, the beginning is written out
         while ($argument instanceof Concat) {
             $argument = $argument->left;
@@ -105,14 +126,27 @@ final class NoSystemTimeRule implements Rule
             return $first instanceof InterpolatedStringPart && preg_match(self::Relative, $first->value) === 1;
         }
 
-        if ($argument instanceof String_) {
-            return preg_match(self::Relative, $argument->value) === 1;
+        return $argument instanceof String_ && preg_match(self::Relative, $argument->value) === 1;
+    }
+
+    /** $days . ' days', "{$days} days ago": the number is a variable, the unit is written out right after it */
+    private function endsWithUnit(Expr $argument) : bool
+    {
+        if ($argument instanceof Concat) {
+            $last = $argument->right;
+
+            return $last instanceof String_ && preg_match(self::UnitAfterNumber, $last->value) === 1;
         }
 
-        return array_any(
-            $scope->getType($argument)
-                ->getConstantStrings(),
-            fn (ConstantStringType $string) : bool => preg_match(self::Relative, $string->getValue()) === 1,
-        );
+        if ($argument instanceof InterpolatedString && count($argument->parts) === 2) {
+            [$first, $last] = $argument->parts;
+
+            return !$first instanceof InterpolatedStringPart && $last instanceof InterpolatedStringPart && preg_match(
+                self::UnitAfterNumber,
+                $last->value
+            ) === 1;
+        }
+
+        return false;
     }
 }

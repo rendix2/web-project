@@ -20,6 +20,8 @@ class SystemTimeFixture
         $values[] = new DateTimeImmutable('-' . $seconds . ' seconds'); // expect: time.system
         $values[] = new DateTimeImmutable('first day of this month'); // expect: time.system
         $values[] = time(); // expect: time.system
+        $values[] = microtime(); // expect: time.system
+        $values[] = microtime(true); // expect: time.system
         $values[] = date('Y'); // expect: time.system
         $values[] = strtotime('+1 day'); // expect: time.system
 
@@ -36,6 +38,7 @@ class SystemTimeFixture
         $values[] = date('Y', $timestamp);
         $values[] = strtotime('+1 day', $timestamp);
         $values[] = $now->modify('+1 day');
+        $values[] = hrtime(true);
 
         return $values;
     }

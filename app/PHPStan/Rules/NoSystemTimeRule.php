@@ -19,8 +19,9 @@ use PHPStan\Type\Constant\ConstantStringType;
 
 /**
  * The application asks the injected `Psr\Clock\ClockInterface` what time it is (AGENTS.md), never the system: no
- * `new DateTime(Immutable)` without an argument or with a time relative to now, no `time()`, `date()`, `strtotime()` without a
- * base. An entity gets the moment as a constructor argument. Tests, fixtures and migrations may use the system time, and so may
+ * `new DateTime(Immutable)` without an argument or with a time relative to now, no `time()`, `microtime()`, `date()`,
+ * `strtotime()` without a base (`hrtime()` is fine: it measures a duration, not the calendar time). An entity gets the moment as a
+ * constructor argument. Tests, fixtures and migrations may use the system time, and so may
  * `Service\SystemClock` (the one class that reads it, the implementation of the interface).
  *
  * @implements Rule<Expr>
@@ -32,6 +33,8 @@ final class NoSystemTimeRule implements Rule
     /** function => the number of arguments from which it no longer reads the clock */
     private const array Functions = [
         'time' => 1,
+        // with or without the argument it is the calendar time
+        'microtime' => 2,
         'date' => 2,
         'strtotime' => 2,
         'date_create' => 1,

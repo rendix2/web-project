@@ -18,12 +18,13 @@ use Tests\Support\UnitTester;
  *   and for what the Schema API cannot express (`CREATE / DROP EXTENSION`, `FUNCTION`, `TRIGGER`, an expression or partial index, an
  *   `ALTER ... TYPE ... USING` conversion), such a statement with a comment saying why;
  * - indexes and foreign keys have an explicit name `K__<Table>__<Columns>` (`K__User_password_request_attempt__Email_created_at`),
- *   `UK__...` (unique), `FK__...`;
+ *   `UK__...` (unique), `FK__...`; the one exception: the `down()` that creates again a table its `up()` dropped gives it back the
+ *   names it had - they are history, and "down() reverts up()" (Integration/MigrationsDownUpCest) fails on any other;
  * - `down()` is not empty: it reverts the tables `up()` changed, or calls `throwIrreversibleMigrationException()`;
  * - one migration changes the structure of at most one table.
  *
  * Every migration is checked (ported from alfred 2026-11-18): web-project is not deployed anywhere, so a migration that breaks a
- * rule is fixed, not excused (AGENTS.md "Migrations use the Schema API").
+ * rule is fixed, not excused (AGENTS.md "Migrations use the Schema API"). The exception of the old names is from family-tree.
  */
 class MigrationConventionsCest
 {
@@ -58,6 +59,9 @@ class MigrationConventionsCest
     private const array SCHEMA_TABLE_METHODS = ['createTable', 'getTable', 'dropTable', 'renameTable'];
 
     private const string NAME_PATTERN = '~^(?:K|UK|FK)__[A-Z][a-z0-9_]*?(?:__[A-Z][a-z0-9_]*?)+$~';
+
+    /** @var list<string> the tables the up() of the checked migration drops, while its down() is read: their old names are restored */
+    private array $restoredTables;
 
     /** @var array<string, list<string>> rule => violations of the migration checkMigration() is checking */
     private array $migrationViolations;
@@ -140,6 +144,36 @@ class MigrationConventionsCest
         $I->assertSame([], $column[self::RULE_ONE_TABLE], 'A comment of a column is the table of the column.');
     }
 
+    public function oldNamesPassOnlyWhereDownRestoresDroppedTable(UnitTester $I) : void
+    {
+        $restoring = <<<'PHP'
+            <?php
+            class Restoring
+            {
+                public function up($schema) : void
+                {
+                    $schema->dropTable('old');
+                }
+
+                public function down($schema) : void
+                {
+                    $table = $schema->createTable('old');
+                    $table->addIndex(['personId'], 'K_Old_Person');
+                }
+            }
+            PHP;
+
+        $I->assertSame([], $this->namingViolations($restoring));
+
+        // the same name in up(), and in the down() of a migration that did not drop the table
+        $adding = str_replace('$schema->dropTable(\'old\');', '$schema->getTable(\'old\')->addIndex([\'personId\'], \'K_Old_Person\');', $restoring);
+        $I->assertCount(2, $this->namingViolations($adding));
+
+        // a table that up() did not drop gets no exception
+        $other = str_replace('$schema->createTable(\'old\')', '$schema->getTable(\'other\')', $restoring);
+        $I->assertCount(1, $this->namingViolations($other));
+    }
+
     /**
      * @return array<string, list<string>> rule => violations of a migration with this body of up() and of down()
      */
@@ -150,6 +184,18 @@ class MigrationConventionsCest
         $source = '<?php class Version { public function up($schema) {' . $body . '} public function down($schema) {' . $body . '} }';
 
         return $this->checkMigration(new ParserFactory()->createForHostVersion()->parse($source) ?? []);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function namingViolations(string $source) : array
+    {
+        $statements = new ParserFactory()
+            ->createForHostVersion()
+            ->parse($source) ?? [];
+
+        return $this->checkMigration($statements)[self::RULE_NAMING];
     }
 
     private function assertRule(UnitTester $I, string $rule, string $hint) : void
@@ -217,6 +263,7 @@ class MigrationConventionsCest
         ];
 
         $names = ['up', 'down'];
+        $this->restoredTables = [];
 
         foreach ($names as $name) {
             if (!isset($methods[$name])) {
@@ -226,6 +273,7 @@ class MigrationConventionsCest
             }
 
             $tables[$name] = $this->checkMethod($methods[$name]);
+            $this->restoredTables = $name === 'up' ? $this->droppedTables($methods[$name]) : [];
         }
 
         // preUp() / postUp() (postUp: what must run after the Schema API SQL, e.g. an expression index of the new table) and
@@ -302,8 +350,33 @@ class MigrationConventionsCest
         return array_values(array_unique($tables));
     }
 
+    /**
+     * @return list<string>
+     */
+    private function droppedTables(ClassMethod $method) : array
+    {
+        $tables = [];
+
+        foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
+            if ($call->name instanceof Node\Identifier && $call->name->toString() === 'dropTable' && $this->isVariable($call->var, 'schema')) {
+                $table = $this->stringValue($this->argument($call, 0, 'name'));
+
+                if ($table !== null) {
+                    $tables[] = $table;
+                }
+            }
+        }
+
+        return $tables;
+    }
+
     private function checkName(MethodCall $call, string $method, ?string $table, string $line) : void
     {
+        // down() of a dropped table: the names it had before (see the class)
+        if (in_array($table, $this->restoredTables, true)) {
+            return;
+        }
+
         [$columnsPosition, $columnsName, $namePosition, $nameName] = self::NAMED_ARGUMENTS[$method];
         $name = $this->stringValue($this->argument($call, $namePosition, $nameName));
         $columns = $this->stringList($this->argument($call, $columnsPosition, $columnsName));

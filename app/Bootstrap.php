@@ -102,6 +102,13 @@ final readonly class Bootstrap
         $configurator->setDebugMode(!$this->isProduction() && getenv('NETTE_DEBUG') === '1');
 
         $configurator->enableTracy($logDir);
+        // the arguments of a failed call go into the report of the exception, and with them the token of a link, the body of a mail or a
+        // password (Regression/Mail/TokenOfFailedMailStaysOutOfTheLogCest). Tracy switches them on in enable(), so php.ini cannot do
+        // this: it has to be said here, after it. A development container keeps them.
+        if (!$configurator->isDebugMode()) {
+            ini_set('zend.exception_ignore_args', '1');
+        }
+
         $configurator->setTempDirectory($tempDir);
 
         $configurator->createRobotLoader()

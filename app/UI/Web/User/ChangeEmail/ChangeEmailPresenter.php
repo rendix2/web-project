@@ -22,7 +22,6 @@ use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use stdClass;
 use Throwable;
-use Tracy\Debugger;
 use Tracy\ILogger;
 
 /**
@@ -143,7 +142,6 @@ class ChangeEmailPresenter extends Presenter
             throw $exception;
         } catch (Throwable $exception) {
             $this->logger->log($exception, ILogger::EXCEPTION);
-            Debugger::log($exception, ILogger::EXCEPTION);
 
             $flash = new stdClass();
             $flash->place = 'general';

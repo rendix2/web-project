@@ -18,7 +18,6 @@ use Nette\Localization\Translator;
 use Psr\Clock\ClockInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Throwable;
-use Tracy\Debugger;
 use Tracy\ILogger;
 
 /**
@@ -41,6 +40,7 @@ class UserEmailChangeService
         private readonly ClockInterface $clock,
         private readonly ExpiryRule $expiry,
         private readonly EmailChangeRule $emailRule,
+        private readonly ILogger $logger,
     )
     {
     }
@@ -174,7 +174,7 @@ class UserEmailChangeService
             );
         } catch (Throwable $exception) {
             // the e-mail IS changed, only the notice failed
-            Debugger::log($exception, ILogger::EXCEPTION);
+            $this->logger->log($exception, ILogger::EXCEPTION);
         }
 
         return $user;
@@ -197,7 +197,7 @@ class UserEmailChangeService
                 ],
             );
         } catch (Throwable $exception) {
-            Debugger::log($exception, ILogger::EXCEPTION);
+            $this->logger->log($exception, ILogger::EXCEPTION);
         }
     }
 

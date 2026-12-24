@@ -15,13 +15,19 @@ use App\Service\LinkTokenService;
 use App\Service\MailLogService;
 use App\Service\PendingRequestsService;
 use App\Service\UserEmailChangeService;
+use ArrayObject;
+use Codeception\Attribute\DataProvider;
+use Codeception\Example;
 use Codeception\Stub;
 use Contributte\Mailing\IMailBuilderFactory;
+use Contributte\Mailing\MailBuilder;
 use DateTimeImmutable;
 use Nette\Localization\Translator;
 use Psr\Clock\ClockInterface;
 use RuntimeException;
+use Tests\Support\Logger\CollectingLogger;
 use Tests\Support\MutationTester;
+use Tracy\ILogger;
 
 /**
  * The confirmation of a new e-mail: a link that cannot be used (expired, or the address is taken meanwhile) is used up, and the mails
@@ -206,8 +212,9 @@ class UserEmailChangeServiceCest
             $I->grabService(Translator::class)->translate('web-user-changeEmail.mail.changedByAdmin.subject'),
             $I->mailSubject($told)
         );
-        $I->assertStringContainsString($user->username, $told);
-        $I->assertStringContainsString($user->email, $told);
+        // the whole element: the user name is also the beginning of the address
+        $I->assertStringContainsString('<strong>' . $user->username . '</strong>', $told);
+        $I->assertStringContainsString('<strong>' . $user->email . '</strong>', $told);
     }
 
     public function theChangeStaysSavedWhenTheNoticeToTheOldAddressCannotBeSent(MutationTester $I) : void
@@ -217,16 +224,83 @@ class UserEmailChangeServiceCest
         $service = $I->grabService(UserEmailChangeService::class);
         $service->request($user, $new);
         $token = $I->mailSecret($I->sentMail($new));
-        $failing = new UserEmailChangeService(
-            $I->grabService(EntityManagerDecorator::class),
-            Stub::makeEmpty(
-                IMailBuilderFactory::class,
-                [
-                    'create' => static function () : never {
+        $logger = new CollectingLogger();
+        $failing = $this->serviceWithoutMailServer($I, $logger);
+
+        $failing->confirm((string) $user->id, $token);
+
+        // the notice failed, it is logged, the e-mail IS changed and the request is used up
+        $I->assertSame([ILogger::EXCEPTION . ': The mail server is down.'], $logger->logged());
+        $I->assertSame($new, $I->reload(UserEntity::class, $user->id)?->email);
+        $I->assertSame(0, $I->em()->getRepository(UserEmailChangeRequestEntity::class)->count(['user' => $user->id]));
+    }
+
+    /**
+     * The first mail (the confirmation) and the second (the warning): the request is already saved when the second one fails.
+     *
+     * @param Example<int, int> $example
+     */
+    #[DataProvider('mailsSentBeforeTheFailure')]
+    public function aRequestWhoseMailCannotBeSentLeavesNothingWaiting(MutationTester $I, Example $example) : void
+    {
+        $sent = $example[0];
+        assert(is_int($sent));
+        $user = $I->createUser('echrequestfail');
+        $service = $this->serviceWithoutMailServer($I, new CollectingLogger(), $sent);
+
+        $I->expectThrowable(
+            new RuntimeException('The mail server is down.'),
+            static fn () => $service->request($user, 'new-' . $user->email)
+        );
+
+        $I->em()->clear();
+        $I->assertSame(0, $I->em()->getRepository(UserEmailChangeRequestEntity::class)->count(['user' => $user->id]));
+    }
+
+    public function aNoticeOfAnAdministratorChangeThatCannotBeSentIsLogged(MutationTester $I) : void
+    {
+        $user = $I->createUser('echadminfail');
+        $logger = new CollectingLogger();
+
+        $this->serviceWithoutMailServer($I, $logger)
+            ->tellAboutChangeByAdministrator($user, 'old-' . $user->email);
+
+        $I->assertSame([ILogger::EXCEPTION . ': The mail server is down.'], $logger->logged());
+    }
+
+    /**
+     * @return list<array{int}>
+     */
+    protected function mailsSentBeforeTheFailure() : array
+    {
+        return [[0], [1]];
+    }
+
+    /**
+     * @param int $sent how many mails go out before the server is down
+     */
+    private function serviceWithoutMailServer(MutationTester $I, ILogger $logger, int $sent = 0) : UserEmailChangeService
+    {
+        $working = $I->grabService(IMailBuilderFactory::class);
+        $asked = new ArrayObject();
+        $builder = Stub::makeEmpty(
+            IMailBuilderFactory::class,
+            [
+                'create' => static function () use ($working, $asked, $sent) : MailBuilder {
+                    if ($asked->count() === $sent) {
                         throw new RuntimeException('The mail server is down.');
-                    },
-                ],
-            ),
+                    }
+
+                    $asked->append(true);
+
+                    return $working->create();
+                },
+            ],
+        );
+
+        return new UserEmailChangeService(
+            $I->grabService(EntityManagerDecorator::class),
+            $builder,
             $I->grabService(Translator::class),
             $I->grabService(MailTemplateDirectories::class),
             $I->grabService(LinkTokenService::class),
@@ -236,13 +310,8 @@ class UserEmailChangeServiceCest
             $I->grabService(ClockInterface::class),
             $I->grabService(ExpiryRule::class),
             $I->grabService(EmailChangeRule::class),
+            $logger,
         );
-
-        $failing->confirm((string) $user->id, $token);
-
-        // the notice failed (logged), the e-mail IS changed and the request is used up
-        $I->assertSame($new, $I->reload(UserEntity::class, $user->id)?->email);
-        $I->assertSame(0, $I->em()->getRepository(UserEmailChangeRequestEntity::class)->count(['user' => $user->id]));
     }
 
     private function refusal(UserEmailChangeService $service, string $userId, string $token) : string

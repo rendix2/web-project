@@ -18,7 +18,6 @@ use Nette\Http\IResponse;
 use Nette\Http\Session;
 use Nette\Security\AuthenticationException;
 use Nette\Security\User;
-use Tracy\Debugger;
 use Tracy\ILogger;
 
 /**
@@ -55,6 +54,7 @@ class AutoLoginService
         private readonly Session                $session,
         private readonly LoginLogService        $loginLog,
         private readonly AutoLoginRule          $rule,
+        private readonly ILogger                $logger,
     )
     {
     }
@@ -85,7 +85,7 @@ class AutoLoginService
             try {
                 $this->tokens->revoke($cookie);
             } catch (DbalException $exception) {
-                Debugger::log($exception, ILogger::EXCEPTION);
+                $this->logger->log($exception, ILogger::EXCEPTION);
             }
         }
 

@@ -13,6 +13,7 @@ use App\Service\BrowserNameService;
 use App\Service\LoginLogService;
 use ArrayObject;
 use Codeception\Stub;
+use Doctrine\DBAL\Exception\InvalidArgumentException;
 use Nette\Application\Application;
 use Nette\Application\Request;
 use Nette\Application\UI\Presenter;
@@ -24,7 +25,9 @@ use Nette\Security\IIdentity;
 use Nette\Security\SimpleIdentity;
 use Nette\Security\User;
 use Nette\Security\UserStorage;
+use Tests\Support\Logger\CollectingLogger;
 use Tests\Support\MutationTester;
+use Tracy\ILogger;
 
 /**
  * What AutoLoginService does to the cookie and the identity: it is the only place that touches the "stay logged in" cookie
@@ -61,6 +64,34 @@ class AutoLoginServiceCookiesCest
         $I->assertNotNull($entity, 'The cookie does not hold a token of the database.');
         $I->assertSame($user->id, $entity->user->id);
         $I->assertSame($entity->id, $this->device($identity), 'The identity is not tied to its record.');
+    }
+
+    public function aTokenThatCannotBeRevokedIsLoggedAndTheCookieIsDeletedAnyway(MutationTester $I) : void
+    {
+        $tokens = Stub::make(
+            AutoLoginTokenService::class,
+            [
+                'revoke' => static function () : never {
+                    throw new InvalidArgumentException('The database is gone.');
+                },
+            ],
+        );
+        $logger = new CollectingLogger();
+        $cookies = $this->recorder();
+        $service = $this->service(
+            $I,
+            $this->response($cookies),
+            $this->request(null),
+            $this->userStub([false, null, null], $this->recorder()),
+            $tokens,
+            $logger,
+        );
+
+        $service->forget($this->presenter($cookies, 'a-token', null));
+
+        $I->assertSame([ILogger::EXCEPTION . ': The database is gone.'], $logger->logged());
+        $I->assertCount(1, $cookies);
+        $I->assertSame([AutoLoginAuthenticator::COOKIE_NAME, 'deleted'], $cookies[0]);
     }
 
     public function forgetRevokesTheTokenAndDeletesTheCookie(MutationTester $I) : void
@@ -229,11 +260,18 @@ class AutoLoginServiceCookiesCest
         return $identity->getData()[IdentityFactory::DEVICE] ?? null;
     }
 
-    private function service(MutationTester $I, IResponse $response, IRequest $request, User $user) : AutoLoginService
+    private function service(
+        MutationTester $I,
+        IResponse $response,
+        IRequest $request,
+        User $user,
+        ?AutoLoginTokenService $tokens = null,
+        ?ILogger $logger = null,
+    ) : AutoLoginService
     {
         return new AutoLoginService(
             $I->grabService(AutoLoginAuthenticator::class),
-            $I->grabService(AutoLoginTokenService::class),
+            $tokens ?? $I->grabService(AutoLoginTokenService::class),
             $I->grabService(BrowserNameService::class),
             $I->grabService(IdentityFactory::class),
             $user,
@@ -242,6 +280,7 @@ class AutoLoginServiceCookiesCest
             $I->grabService(Session::class),
             $I->grabService(LoginLogService::class),
             $I->grabService(AutoLoginRule::class),
+            $logger ?? $I->grabService(ILogger::class),
         );
     }
 

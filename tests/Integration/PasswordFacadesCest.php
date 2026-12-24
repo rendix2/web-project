@@ -141,10 +141,15 @@ class PasswordFacadesCest
         $I->assertSame(LinkState::Unknown, $I->linkStateOf(static fn () => $facade->reset((string) $user->id, '', self::NEW_PASSWORD)));
         $I->assertSame(LinkState::Unknown, $I->linkStateOf(static fn () => $facade->reset((string) $user->id, 'other-secret', self::NEW_PASSWORD)));
         $I->assertSame(LinkState::Unknown, $I->linkStateOf(static fn () => $facade->reset('not-a-number', 'other-secret', self::NEW_PASSWORD)));
-        $I->expectThrowable(
-            PasswordResetLinkException::class,
-            static fn () => $facade->wasUsedBefore((string) $user->id, 'wrong-secret', IntegrationTester::PASSWORD)
-        );
+        $refusal = null;
+
+        try {
+            $facade->wasUsedBefore((string) $user->id, 'wrong-secret', IntegrationTester::PASSWORD);
+        } catch (PasswordResetLinkException $exception) {
+            $refusal = $exception->getMessage();
+        }
+
+        $I->assertSame('The link of the forgotten password is not valid: Unknown', $refusal);
         $I->assertSame(LinkState::Expired, $I->linkStateOf(static fn () => $facade->reset((string) $user->id, 'expired-secret', self::NEW_PASSWORD)));
 
         $saved = $I->reload($user::class, $user->id);

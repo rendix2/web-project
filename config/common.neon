@@ -67,6 +67,12 @@ routing:
     cache: false
 
 tracy:
+    # never shown nor logged by Tracy (a report of an exception in log/), also a parameter of a URL. Exact names only: the first line is the
+    # list common to the projects, the second one the names of this application (Integration/TracyHidesSecretsCest)
+    keysToHide: [
+        password, pass, key, forgetKey, apiKey, apiToken, token, secret, x-api-token, authcode, PHPSESSID, passwordFingerprint,
+        password2, currentPassword, activationKey, cancelToken, autoLogin,
+    ]
     maxLength: 500
     maxDepth: 10
     showLocation: true

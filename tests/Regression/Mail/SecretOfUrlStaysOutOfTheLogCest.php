@@ -9,6 +9,7 @@ use Nette\Utils\Finder;
 use Nette\Utils\Json;
 use Nette\Utils\Process;
 use Nette\Utils\Random;
+use Nette\Utils\Strings;
 use Tests\Support\RegressionTester;
 
 /**
@@ -32,6 +33,12 @@ class SecretOfUrlStaysOutOfTheLogCest
         FileSystem::createDir($directory);
         $first = Random::generate(64, '0-9a-f');
         $second = Random::generate(64, '0-9a-f');
+        // what a request carries in its headers: $_SERVER of the report names them HTTP_..., not as the header
+        $inHeaders = [
+            'X-Api-Token' => Random::generate(32, '0-9a-f'),
+            'Authorization' => 'Bearer ' . Random::generate(32, '0-9a-f'),
+            'Cookie' => AutoLoginAuthenticator::COOKIE_NAME . '=' . Random::generate(32, '0-9a-f') . '; PHPSESSID=' . Random::generate(32, '0-9a-f'),
+        ];
         // a free port: the one the system gives out to a socket that is closed again
         $socket = stream_socket_server('tcp://127.0.0.1:0');
         assert($socket !== false);
@@ -52,11 +59,18 @@ class SecretOfUrlStaysOutOfTheLogCest
         try {
             $url = 'http://' . $address . '/web.user.forget-password.change/?userId=1&forgetKey=' . $first . '&key=' . $second;
             $answer = false;
+            $headers = [];
+
+            foreach ($inHeaders as $name => $value) {
+                $headers[] = $name . ': ' . $value;
+            }
+
+            $context = stream_context_create(['http' => ['header' => $headers]]);
             $deadline = microtime(true) + 20.0;
 
             while ($answer === false && microtime(true) < $deadline) {
                 // refused until the server listens
-                $answer = @file_get_contents($url);
+                $answer = @file_get_contents($url, context: $context);
 
                 if ($answer === false) {
                     usleep(50000);
@@ -75,9 +89,18 @@ class SecretOfUrlStaysOutOfTheLogCest
             $I->assertNotSame('', $reports);
             $secrets = [$first, $second];
 
+            foreach ($inHeaders as $value) {
+                $parts = Strings::split($value, '~[ ;=]+~');
+                $secrets[] = $parts[count($parts) - 1];
+                // the first cookie of the two
+                if (str_contains($value, ';')) {
+                    $secrets[] = Strings::split($parts[1], '~;~')[0];
+                }
+            }
+
             foreach ($secrets as $secret) {
                 $I->assertStringNotContainsString($secret, $line);
-                $I->assertStringNotContainsString($secret, $reports);
+                $I->assertStringNotContainsString($secret, $reports, 'secret #' . array_search($secret, $secrets, true));
             }
 
             $hidden = Json::decode($answer, forceArrays: true);

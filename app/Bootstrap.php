@@ -14,8 +14,9 @@ final readonly class Bootstrap
     public const string PRODUCTION_MARKER = '/.docker-production-build';
 
     /**
-     * Never shown nor logged by Tracy under these names, also a parameter of a URL (exact names only). The first line is the list common
-     * to the projects, the second one the names of this application.
+     * Never shown nor logged by Tracy under these names, also a parameter of a URL (exact names only): the list common to the projects
+     * and the names of this application. A secret header needs the name of $_SERVER too (`http_x_api_token`); Authorization and Cookie
+     * are hidden by Tracy itself (Regression/Mail/SecretOfUrlStaysOutOfTheLogCest).
      */
     public const array HIDDEN_KEYS = [
         'password',
@@ -27,6 +28,7 @@ final readonly class Bootstrap
         'token',
         'secret',
         'x-api-token',
+        'http_x_api_token',
         'authcode',
         'PHPSESSID',
         'passwordFingerprint',

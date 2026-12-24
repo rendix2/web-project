@@ -11,3 +11,11 @@ log
 backup
 tests
 www/assets
+
+# local settings and secrets that are not in git (tests/Unit/NothingLocalGoesIntoTheImageCest); config/env/prod.neon stays, CI
+# writes it for the image
+config/local.neon
+**/.env
+**/.env.*
+.claude
+.deptrac.cache

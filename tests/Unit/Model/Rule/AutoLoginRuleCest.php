@@ -14,6 +14,14 @@ use Tests\Support\UnitTester;
  */
 class AutoLoginRuleCest
 {
+    public function theRecordOfTheDeviceIsRenewedOnlyForItsOwnAccount(UnitTester $I) : void
+    {
+        $rule = new AutoLoginRule();
+
+        $I->assertTrue($rule->isRecordOfTheChangedUser(7, 7));
+        $I->assertFalse($rule->isRecordOfTheChangedUser(8, 7));
+    }
+
     /**
      * @param Example<int, bool|string> $example
      */

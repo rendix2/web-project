@@ -35,4 +35,13 @@ class AutoLoginRule
     {
         return $signedIn && $signedInId === $changedUserId;
     }
+
+    /**
+     * The "stay logged in" record of the device is renewed after a password change only for the account it belongs to: the cookie of
+     * one user must not remember the device for another (an administrator changing their own password under a foreign cookie).
+     */
+    public function isRecordOfTheChangedUser(int $recordUserId, int $changedUserId) : bool
+    {
+        return $recordUserId === $changedUserId;
+    }
 }

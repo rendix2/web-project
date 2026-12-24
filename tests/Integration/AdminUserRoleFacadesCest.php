@@ -72,6 +72,29 @@ class AdminUserRoleFacadesCest
         }
     }
 
+    public function anotherRoleIsTakenFromTheLastActiveAdministrator(IntegrationTester $I) : void
+    {
+        $testUser = $I->em()->getRepository(UserEntity::class)->findOneByUsername('TestUsername');
+        $I->assertNotNull($testUser);
+        $id = $testUser->id;
+
+        // the account of all tests: rolled back at the end
+        $I->em()->getConnection()->beginTransaction();
+
+        try {
+            $normal = $this->role($I, BuiltInRole::Normal->value);
+            $I->grabService(AdminUserRoleAddFacade::class)->add($testUser, $normal);
+
+            $result = $I->grabService(AdminUserRoleRemoveFacade::class)->remove($testUser, $normal);
+
+            $I->assertSame(AdminUserRoleResult::Changed, $result);
+            $I->assertSame([BuiltInRole::Admin->value], $this->roleNames($I, $id));
+        } finally {
+            $I->em()->getConnection()->rollBack();
+            $I->em()->clear();
+        }
+    }
+
     private function role(IntegrationTester $I, string $name) : RoleEntity
     {
         $role = $I->em()->getRepository(RoleEntity::class)->findOneBy(['name' => $name]);

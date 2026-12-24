@@ -6,7 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\AdminUserRoleResult;
-use App\Model\Enum\BuiltInRole;
+use App\Model\Rule\LastAdministratorRule;
 use App\Service\LastAdministratorService;
 use Doctrine\DBAL\Exception as DbalException;
 use Psr\Clock\ClockInterface;
@@ -21,6 +21,7 @@ class AdminUserRoleRemoveFacade
         private readonly EntityManagerDecorator $em,
         private readonly ClockInterface $clock,
         private readonly LastAdministratorService $administrators,
+        private readonly LastAdministratorRule $rule,
     )
     {
     }
@@ -33,7 +34,7 @@ class AdminUserRoleRemoveFacade
         return $this->em
             ->wrapInTransaction(
                 function () use ($userEntity, $roleEntity) : AdminUserRoleResult {
-                    if ($roleEntity->name === BuiltInRole::Admin->value && $this->administrators->isLast($userEntity)) {
+                    if ($this->rule->isAdministrator([$roleEntity->name]) && $this->administrators->isLast($userEntity)) {
                         return AdminUserRoleResult::LastAdministrator;
                     }
 

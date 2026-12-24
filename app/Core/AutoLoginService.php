@@ -135,7 +135,7 @@ class AutoLoginService
         $this->identities->bindDevice($identity, null);
         $presenter->getSession()->regenerateId();
 
-        if ($remembered !== null && $remembered->user->id === $user->id) {
+        if ($remembered !== null && $this->rule->isRecordOfTheChangedUser($remembered->user->id, $user->id)) {
             $this->remember($presenter, $user, $remembered->ipAddress, $remembered->countryCode);
         }
     }

@@ -55,6 +55,22 @@ class ResendActivationCest
         $I->assertSame(0, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $user->email]));
     }
 
+    public function anActiveAccountWithWaitingActivationKeepsItAsItWas(IntegrationTester $I) : void
+    {
+        $user = $this->waitingUser($I, new DateTimeImmutable('+1 hour'));
+        $user->isActive = true;
+        $I->em()->flush();
+
+        $this->request($I, $user->email);
+        $I->see(self::SENT);
+
+        $activation = $this->activation($I, $user->id);
+        $I->assertNotNull($activation);
+        $I->assertSame(hash('sha256', 'oldkey' . $user->id), $activation->activationKeyHash);
+        $I->assertLessThan(new DateTimeImmutable('+2 hours'), $activation->validUntil);
+        $I->assertSame(0, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $user->email]));
+    }
+
     public function theAccountWithoutWaitingActivationStaysDeactivated(IntegrationTester $I) : void
     {
         $user = $I->createUser('inresendoff', false);

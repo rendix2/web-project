@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\MailType;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\RecordIdRule;
+use App\Model\Rule\ResendActivationRule;
 use App\Service\LinkTokenService;
 use App\Service\RegistrationMailService;
 use Psr\Clock\ClockInterface;
@@ -24,6 +25,7 @@ class ActivationFacade
         private readonly RegistrationMailService $registrationMail,
         private readonly ClockInterface $clock,
         private readonly ExpiryRule $expiry,
+        private readonly ResendActivationRule $resendRule,
     )
     {
     }
@@ -78,11 +80,17 @@ class ActivationFacade
                 function () use ($email) : void {
                     $userEntity = $this->em->getRepository(UserEntity::class)->findOneByEmail($email);
 
-                    if ($userEntity === null || $userEntity->isActive) {
+                    if ($userEntity === null) {
                         return;
                     }
 
-                    $activation = $this->em->getRepository(UserActivationEntity::class)->findOneBy(['user' => $userEntity]);
+                    $activation = $this->resendRule
+                        ->activationToRenew(
+                            $userEntity->isActive,
+                            function () use ($userEntity) : ?UserActivationEntity {
+                                return $this->em->getRepository(UserActivationEntity::class)->findOneBy(['user' => $userEntity]);
+                            },
+                        );
 
                     if ($activation === null) {
                         return;

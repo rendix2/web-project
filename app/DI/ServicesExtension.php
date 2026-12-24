@@ -62,6 +62,7 @@ use App\Model\Rule\PasswordRequestAttemptRule;
 use App\Model\Rule\PresenterAccessRule;
 use App\Model\Rule\ProtectedRoleRule;
 use App\Model\Rule\RecordIdRule;
+use App\Model\Rule\ResendActivationRule;
 use App\Model\Rule\RetentionRule;
 use App\Model\Rule\RowIdRule;
 use App\Model\Rule\SessionRule;
@@ -209,6 +210,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('GeoIpRule'), new ServiceDefinition()->setType(GeoIpRule::class));
         $builder->addDefinition($this->prefix('EmailChangeRule'), new ServiceDefinition()->setType(EmailChangeRule::class));
         $builder->addDefinition($this->prefix('LinkStateRule'), new ServiceDefinition()->setType(LinkStateRule::class));
+        $builder->addDefinition($this->prefix('ResendActivationRule'), new ServiceDefinition()->setType(ResendActivationRule::class));
         $builder->addDefinition($this->prefix('SessionRule'), new ServiceDefinition()->setType(SessionRule::class));
         $builder->addDefinition($this->prefix('CurrentPasswordRule'), new ServiceDefinition()->setType(CurrentPasswordRule::class));
         $builder->addDefinition($this->prefix('RetentionRule'), new ServiceDefinition()->setType(RetentionRule::class));

@@ -102,11 +102,17 @@ class SecuredDatagrid extends Datagrid
     }
 
     /**
-     * The datagrid passes the column of the submitted inline edit straight from the request
-     * (inline_edit[_primary_where_column]) and it ends up in DQL: a forged one was a 500. Only the configured column is used.
+     * The datagrid passes the id and the column of the submitted inline edit straight from the request (inline_edit[_id],
+     * inline_edit[_primary_where_column]) into DQL: a forged column was a 500, and so was a forged id of a row that is NOT saved
+     * (invalid or cancelled, so no `onSubmit` checks it) - a word for a number, or no id at all (a TypeError, hence `mixed`). Only the
+     * configured column and an id that fits it are used (Regression/Grid/MalformedIdOfAnInvalidQuickEditIsNotFoundCest).
      */
-    public function redrawItem(string|int $id, mixed $primaryWhereColumn = null) : void
+    public function redrawItem(mixed $id, mixed $primaryWhereColumn = null) : void
     {
+        if ((!is_string($id) && !is_int($id)) || !$this->isValidRowId((string) $id)) {
+            $this->getPresenter()->error('Not Found', IResponse::S404_NotFound);
+        }
+
         parent::redrawItem($id, $this->inlineEdit?->getPrimaryWhereColumn());
     }
 

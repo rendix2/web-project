@@ -7,7 +7,6 @@ use App\Core\SignedInUser;
 use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
-use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
@@ -38,7 +37,6 @@ class ChangeEmailPresenter extends Presenter
         private readonly Translator                 $translator,
         private readonly CurrentPasswordCheckService $currentPasswords,
         private readonly UserEmailChangeService     $emailChangeService,
-        private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly EmailChangeRule            $emailRule,
         private readonly ILogger                    $logger,
@@ -62,10 +60,11 @@ class ChangeEmailPresenter extends Presenter
 
         $form->setTranslator($this->translator);
 
-        $form->addComponent(
-            $this->passwordFormControlFactory->create('web-user-changePassword.form.currentPassword.label'),
-            'currentPassword',
-        );
+        // the current password is only compared with the account: the rules of a NEW password would lock out a weaker one
+        $form->addPassword('currentPassword', 'web-user-changePassword.form.currentPassword.label')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
+            ->setRequired('admin-user-edit.form.password.required')
+            ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock');
 
         $emailControl = $this->emailFormControlFactory->create('admin-user-edit.form.email.label');
         $emailControl->setExcludeUserId($this->signedInUser->id());

@@ -47,7 +47,8 @@ class MakefileGuardsDatabaseTargetsCest
     }
 
     /**
-     * `make migrate` runs on production too (decided by the user 2026-12-23), so it ONLY runs the migrations: it never drops, creates,
+     * `make migrate` runs on production too (decided by the user 2026-12-23), so it ONLY runs the migrations and then deletes the
+     * Doctrine cache of the old mapping (decided by the user 2026-12-24): it never drops, creates,
      * truncates or loads fixtures into a database, and it does not call another target.
      */
     public function migrateOnlyRunsTheMigrations(UnitTester $I) : void
@@ -57,6 +58,11 @@ class MakefileGuardsDatabaseTargetsCest
 
         $I->assertNotNull($recipe, 'The Makefile has no target migrate.');
         $I->assertSame('', trim($recipe[1]), 'migrate has no prerequisite (no other target runs before it).');
-        $I->assertSame("\t\$(PHP) bin/console migrations:migrate --no-interaction", rtrim($recipe[2]), 'migrate is the migrations and nothing else.');
+        $expected = [
+            "\t\$(PHP) bin/console migrations:migrate --no-interaction",
+            "\t\$(PHP) bin/console orm:clear-cache:metadata",
+            "\t\$(PHP) bin/console orm:clear-cache:query",
+        ];
+        $I->assertSame(implode("\n", $expected), rtrim($recipe[2]), 'migrate is the migrations, the clearing of the Doctrine cache and nothing else.');
     }
 }

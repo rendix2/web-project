@@ -108,8 +108,11 @@ cached:
 migration:
 	$(PHP) bin/console migrations:generate
 
+# then the keys `doctrine:*` of Redis (the cached mapping and DQL, config/ext/nettrine.neon) go: they survive a deploy
 migrate:
 	$(PHP) bin/console migrations:migrate --no-interaction
+	$(PHP) bin/console orm:clear-cache:metadata
+	$(PHP) bin/console orm:clear-cache:query
 
 update:
 	git config --global --add safe.directory /var/www/html

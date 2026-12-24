@@ -100,6 +100,7 @@ use App\UI\Grid\GridTimeFormatter;
 use App\UI\TemplateVariablesService;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
+use Doctrine\ORM\Tools\Console\Command\ClearCache\QueryCommand;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\FactoryDefinition;
 use Nette\DI\Definitions\ServiceDefinition;
@@ -151,6 +152,13 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition(
             $this->prefix('CreateDatabaseCommand'),
             new ServiceDefinition()->setType(CreateDatabaseCommand::class)->setArguments([$database['default']])
+        );
+        // Nettrine registers only orm:clear-cache:metadata; `make migrate` clears the query cache too
+        $builder->addDefinition(
+            $this->prefix('ClearQueryCacheCommand'),
+            new ServiceDefinition()->setType(QueryCommand::class)
+                ->addTag('console.command', 'orm:clear-cache:query')
+                ->setAutowired(false),
         );
     }
 

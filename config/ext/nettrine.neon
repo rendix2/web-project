@@ -45,7 +45,8 @@ nettrine.orm:
             # an entity that is not loaded yet is a lazy object of PHP itself: no proxy classes, no LazyGhost of var-exporter
             lazyNativeObjects: true
             # the metadata and the query cache (the mapping of the entities and DQL -> SQL, no data) are in Redis (database 0, keys `doctrine:*`,
-            # shared by the web, the console and the scheduler); delete them at a deploy
+            # shared by the web, the console and the scheduler). They survive a deploy, so `make migrate` deletes them (orm:clear-cache:metadata and :query);
+            # only the keys of this prefix go, never the cache of the application (nette.cache:*) or the sessions
             defaultCache: Symfony\Component\Cache\Adapter\RedisAdapter(Symfony\Component\Cache\Adapter\RedisAdapter::createConnection('redis://web-project-redis/0'), 'doctrine', 3600)
             # NO result cache (decided by the user 2026-12-18: a stale result of a query is dangerous - limits, roles, sessions): the null adapter
             # keeps nothing even if a query asked for `enableResultCache()` (`NoResultCacheCest` forbids the call too)

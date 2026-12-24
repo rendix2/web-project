@@ -18,12 +18,22 @@ if (!isset($argv[1]) || !is_file($argv[1])) {
     exit(1);
 }
 
+// A report that cannot be read must stop `make infection`: DOMDocument only warns and save() would leave an EMPTY document behind.
+libxml_use_internal_errors(true);
 $document = new DOMDocument();
-$document->load($argv[1]);
+
+if (!$document->load($argv[1])) {
+    $error = libxml_get_last_error();
+    $where = $error === false ? 'unknown error' : 'line ' . $error->line . ': ' . trim($error->message);
+    fwrite(STDERR, 'The report ' . $argv[1] . ' is not valid XML (' . $where . ').' . "\n");
+    fwrite(STDERR, "Look for a data provider whose example puts raw bytes into the name of the test.\n");
+    exit(1);
+}
+
 $cases = (new DOMXPath($document))->query('//testcase');
 
-if ($cases === false) {
-    fwrite(STDERR, "No testcase in the report.\n");
+if ($cases === false || $cases->length === 0) {
+    fwrite(STDERR, 'No testcase in the report ' . $argv[1] . '.' . "\n");
     exit(1);
 }
 

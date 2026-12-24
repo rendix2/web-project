@@ -29,7 +29,8 @@ use PHPStan\Type\ObjectType;
  * - a query starts at a repository with an alias, not at `$em->createQueryBuilder()->from()`
  * - `select()` / `addSelect()` takes ONE alias; every join has its `addSelect()` directly in front of it (a query that selects
  *   scalars / aggregates is exempt: nothing is hydrated)
- * - a parameter is set directly after the condition that uses it, not collected at the end of the chain
+ * - a parameter is set directly after the condition that uses it, not collected at the end of the chain (a sub-query put into another
+ *   builder by getDQL() takes its parameters from that one: EmbeddedSubQueryVisitor)
  * - a condition is one comparison: a compound one (AND / OR outside of a subquery) is built with `$qb->expr()->andX()` / `orX()` /
  *   `in()`, and no variable is ever concatenated or interpolated into the DQL (a value is a parameter)
  *
@@ -164,6 +165,10 @@ final class QueryBuilderStyleRule implements Rule
      */
     private function parameterErrors(MethodCall $call) : array
     {
+        if ($call->getAttribute(EmbeddedSubQueryVisitor::ATTRIBUTE) === true) {
+            return [];
+        }
+
         if ($call->name instanceof Node\Identifier && $call->name->toString() === 'setParameter') {
             return [];
         }

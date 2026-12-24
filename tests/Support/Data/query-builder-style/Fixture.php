@@ -157,4 +157,87 @@ class Fixture
             ->getQuery()
             ->getResult();
     }
+
+    public function subQueryPutIntoAnotherNeedsNoParameters(string $name) : mixed
+    {
+        $sub = $this->em
+            ->getRepository(Subject::class)
+            ->createQueryBuilder('_child')
+            ->select('_child.id')
+            ->where('_child.name = :name')
+            ->andWhere('_child.father = _person');
+
+        return $this->em
+            ->getRepository(Subject::class)
+            ->createQueryBuilder('_person')
+            ->select('_person')
+            ->where(
+                $this->em
+                    ->getExpressionBuilder()
+                    ->exists($sub->getDQL()),
+            )
+            ->setParameter('name', $name)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function inlineSubQueryNeedsNoParameters(string $name) : mixed
+    {
+        return $this->em
+            ->getRepository(Subject::class)
+            ->createQueryBuilder('_person')
+            ->select('_person')
+            ->where(
+                $this->em
+                    ->getExpressionBuilder()
+                    ->exists(
+                        $this->em
+                            ->getRepository(Subject::class)
+                            ->createQueryBuilder('_child')
+                            ->select('_child.id')
+                            ->where('_child.name = :name')
+                            ->andWhere('_child.father = _person')
+                            ->getDQL(),
+                    ),
+            )
+            ->setParameter('name', $name)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function subQueryPutNowhereStillNeedsItsParameter() : string
+    {
+        $sub = $this->em
+            ->getRepository(Subject::class)
+            ->createQueryBuilder('_child')
+            ->select('_child.id')
+            ->where('_child.name = :name')
+            ->andWhere('_child.father = _person'); // expect: queryBuilder.parameterNotAfterCondition
+
+        return $sub->getDQL();
+    }
+
+    public function outerQueryStillNeedsItsParameter(string $name) : mixed
+    {
+        $sub = $this->em
+            ->getRepository(Subject::class)
+            ->createQueryBuilder('_child')
+            ->select('_child.id')
+            ->where('_child.name = :name')
+            ->andWhere('_child.father = _person');
+
+        return $this->em
+            ->getRepository(Subject::class)
+            ->createQueryBuilder('_person')
+            ->select('_person')
+            ->where('_person.name = :name')
+            ->andWhere( // expect: queryBuilder.parameterNotAfterCondition
+                $this->em
+                    ->getExpressionBuilder()
+                    ->exists($sub->getDQL()),
+            )
+            ->setParameter('name', $name)
+            ->getQuery()
+            ->getResult();
+    }
 }

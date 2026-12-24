@@ -6,3 +6,8 @@ includes:
 
 rules:
     - App\PHPStan\Rules\QueryBuilderStyleRule
+
+services:
+    -
+        class: App\PHPStan\Rules\EmbeddedSubQueryVisitor
+        tags: [phpstan.parser.richParserNodeVisitor]

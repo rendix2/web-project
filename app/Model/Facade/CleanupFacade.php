@@ -120,6 +120,9 @@ class CleanupFacade
 
     private function count(mixed $deleted) : int
     {
-        return is_int($deleted) ? $deleted : 0;
+        // a DELETE answers the number of the rows, Query::execute() only does not say so
+        assert(is_int($deleted));
+
+        return $deleted;
     }
 }

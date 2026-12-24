@@ -52,6 +52,18 @@
         },
         // `$id !== null && shape` -> `||` in confirm(): the shape check only spares a query; an id of null or a text that is not a token
         // finds no request by itself (`user IS NULL`, a hash that no token has), so the answer is the same.
+        // PasswordResetFacade::findRequest, `$id === null || $forgetKey === ''` -> `&&` and its `return null` removed: the guard only
+        // spares a query (`user = NULL` and the hash of an empty text find no request).
+        "LogicalOr": {
+            "ignore": [
+                "App\\Model\\Facade\\PasswordResetFacade::findRequest::122"
+            ]
+        },
+        "ReturnRemoval": {
+            "ignore": [
+                "App\\Model\\Facade\\PasswordResetFacade::findRequest::123"
+            ]
+        },
         "LogicalAnd": {
             "ignore": [
                 "App\\Service\\UserEmailChangeService::confirm"
@@ -60,12 +72,20 @@
         // `$mail->setSubject($subject)` removed: Nette\Mail\Message takes the subject from the <title> of the HTML body when none is set, and
         // the layout of the mails prints the same translated text there, so the mail is the same.
         // `$this->em->persist($entity)` removed where the entity was loaded by the entity manager itself (AdminRoleRenameFacade::rename, the
-        // account in PasswordResetRequestFacade::request, line 76): it is managed already, the flush at the end of the transaction saves its
-        // changes and cascades the persist to the new children (`cascade: ['persist']`), so the call changes nothing.
+        // account in PasswordResetRequestFacade::request, line 78): it is managed already, the flush at the end of the transaction saves its
+        // changes and cascades the persist to the new children (`cascade: ['persist']`), so the call changes nothing. The same in
+        // AdminUserRoleAddFacade, AdminUserRoleRemoveFacade and UserProfileUpdateFacade (the account comes loaded).
+        // `$user->autoLogins->removeElement($device)` removed (SignedInDevicesFacade): the flush takes a deleted entity out of the
+        // collection in memory by itself (checked by hand 2026-12-24, Doctrine ORM 3.8; SignedInDevicesFacadeCest asserts the list).
         "MethodCallRemoval": {
             "ignore": [
+                "App\\Model\\Facade\\AdminUserRoleAddFacade::add::35",
+                "App\\Model\\Facade\\AdminUserRoleRemoveFacade::remove::44",
+                "App\\Model\\Facade\\SignedInDevicesFacade::signOut::76",
+                "App\\Model\\Facade\\SignedInDevicesFacade::signOutOthers::92",
+                "App\\Model\\Facade\\UserProfileUpdateFacade::update::43",
                 "App\\Model\\Facade\\AdminRoleRenameFacade::rename",
-                "App\\Model\\Facade\\PasswordResetRequestFacade::request::76",
+                "App\\Model\\Facade\\PasswordResetRequestFacade::request::78",
                 "App\\Service\\RegistrationMailService::send",
                 "App\\Service\\UserEmailChangeService::send"
             ]

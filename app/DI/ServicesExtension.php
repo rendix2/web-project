@@ -107,6 +107,7 @@ use Nette\Forms\Form;
 use Nette\Forms\Validator;
 use Nette\PhpGenerator\ClassType;
 use Nette\PhpGenerator\Literal;
+use Psr\Clock\ClockInterface;
 
 class ServicesExtension extends CompilerExtension
 {
@@ -191,7 +192,8 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('UserLookupService'), new ServiceDefinition()->setType(UserLookupService::class));
         $builder->addDefinition($this->prefix('RegistrationMailService'), new ServiceDefinition()->setType(RegistrationMailService::class));
         $builder->addDefinition($this->prefix('RecordIdRule'), new ServiceDefinition()->setType(RecordIdRule::class));
-        $builder->addDefinition($this->prefix('SystemClock'), new ServiceDefinition()->setType(SystemClock::class));
+        // typed by the interface: a test puts a FixedClock in its place (Integration/SystemClockCest)
+        $builder->addDefinition($this->prefix('SystemClock'), new ServiceDefinition()->setType(ClockInterface::class)->setFactory(SystemClock::class));
         $builder->addDefinition($this->prefix('RowIdRule'), new ServiceDefinition()->setType(RowIdRule::class));
         $builder->addDefinition($this->prefix('GridRowAccessRule'), new ServiceDefinition()->setType(GridRowAccessRule::class));
         $builder->addDefinition($this->prefix('OwnAccountRule'), new ServiceDefinition()->setType(OwnAccountRule::class));

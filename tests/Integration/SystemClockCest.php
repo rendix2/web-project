@@ -3,7 +3,10 @@
 namespace Tests\Integration;
 
 use App\Service\SystemClock;
+use DateTimeImmutable;
+use Nette\DI\Container;
 use Psr\Clock\ClockInterface;
+use Tests\Support\Clock\FixedClock;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -16,6 +19,19 @@ class SystemClockCest
         $clock = $I->grabService(ClockInterface::class);
 
         $I->assertInstanceOf(SystemClock::class, $clock);
+    }
+
+    public function testCanPutFixedClockInItsPlace(IntegrationTester $I) : void
+    {
+        $container = $I->grabService(Container::class);
+        $fixed = new FixedClock(new DateTimeImmutable('2031-03-15 12:00:00'));
+        $names = $container->findByType(ClockInterface::class);
+        $I->assertCount(1, $names);
+
+        $container->removeService($names[0]);
+        $container->addService($names[0], $fixed);
+
+        $I->assertSame($fixed, $container->getByType(ClockInterface::class));
     }
 
     public function itTellsTheRealTimeInTheZoneOfTheApplication(IntegrationTester $I) : void

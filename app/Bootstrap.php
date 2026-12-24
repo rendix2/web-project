@@ -6,11 +6,36 @@ use Contributte\Console\Application as ConsoleApplication;
 use Nette\Application\Application as WebApplication;
 use Nette\Bootstrap\Configurator;
 use Nette\Utils\FileSystem;
+use Tracy\Debugger;
 
 final readonly class Bootstrap
 {
     /** Written at build time by .docker/web/prod.Dockerfile, exists only inside the production image. */
     public const string PRODUCTION_MARKER = '/.docker-production-build';
+
+    /**
+     * Never shown nor logged by Tracy under these names, also a parameter of a URL (exact names only). The first line is the list common
+     * to the projects, the second one the names of this application.
+     */
+    public const array HIDDEN_KEYS = [
+        'password',
+        'pass',
+        'key',
+        'forgetKey',
+        'apiKey',
+        'apiToken',
+        'token',
+        'secret',
+        'x-api-token',
+        'authcode',
+        'PHPSESSID',
+        'passwordFingerprint',
+        'password2',
+        'currentPassword',
+        'activationKey',
+        'cancelToken',
+        'autoLogin',
+    ];
 
     public function __construct(private string $productionMarker = self::PRODUCTION_MARKER)
     {
@@ -102,6 +127,10 @@ final readonly class Bootstrap
         $configurator->setDebugMode(!$this->isProduction() && getenv('NETTE_DEBUG') === '1');
 
         $configurator->enableTracy($logDir);
+        // here and not in a neon file: those are read when the container is made, and what fails before that is logged too
+        // (Regression/Mail/SecretOfUrlStaysOutOfTheLogCest)
+        array_push(Debugger::$keysToHide, ...self::HIDDEN_KEYS);
+        array_push(Debugger::getBlueScreen()->keysToHide, ...self::HIDDEN_KEYS);
         // the arguments of a failed call go into the report of the exception, and with them the token of a link, the body of a mail or a
         // password (Regression/Mail/TokenOfFailedMailStaysOutOfTheLogCest). Tracy switches them on in enable(), so php.ini cannot do
         // this: it has to be said here, after it. A development container keeps them.

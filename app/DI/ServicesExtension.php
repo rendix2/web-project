@@ -103,6 +103,7 @@ use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\FactoryDefinition;
 use Nette\DI\Definitions\ServiceDefinition;
 use Nette\Forms\Controls\SelectBox;
+use Nette\Forms\Form;
 use Nette\Forms\Validator;
 use Nette\PhpGenerator\ClassType;
 use Nette\PhpGenerator\Literal;
@@ -124,8 +125,12 @@ class ServicesExtension extends CompilerExtension
     {
         $class->getMethod('initialize')
             ->addBody('?::switchBootstrapVersion(?);', [new Literal('\\' . BootstrapForm::class), BootstrapVersion::V5])
-            // the built-in English message of a select that got a value it does not offer (a forged request, a filter of a datagrid):
-            // the key is translated like every other text (Negative/EveryFormRefusesGarbageCest)
+            // the built-in English messages a field has without a message of its own: of a required field (the quick edit of the grids) and of
+            // a select that got a value it does not offer (a forged request, a filter of a datagrid): keys, translated like every other text
+            ->addBody(
+                '?::$messages[?] = ?;',
+                [new Literal('\\' . Validator::class), new Literal('\\' . Form::class . '::Filled'), 'forms.error.required']
+            )
             ->addBody(
                 '?::$messages[?] = ?;',
                 [new Literal('\\' . Validator::class), new Literal('\\' . SelectBox::class . '::Valid'), 'forms.error.selectValid']

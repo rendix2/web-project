@@ -2,6 +2,7 @@
 
 namespace App\UI\Grid;
 
+use App\Model\Enum\FlashType;
 use App\Model\Enum\GridRowVerdict;
 use App\Model\Rule\GridRowAccessRule;
 use App\Model\Rule\RowIdRule;
@@ -11,7 +12,12 @@ use Contributte\Datagrid\DataSource\DoctrineDataSource;
 use Contributte\Datagrid\InlineEdit\InlineEdit;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Nette\Forms\Container;
+use Nette\Forms\Controls\BaseControl;
+use Nette\Forms\Controls\SubmitButton;
+use Nette\Forms\Form as NetteForm;
 use Nette\Http\IResponse;
+use stdClass;
 
 /**
  * A datagrid whose row conditions (`allowRowsAction()`, `allowRowsInlineEdit()`) are enforced on the server. Every grid of the
@@ -65,6 +71,20 @@ class SecuredDatagrid extends Datagrid
         return $this;
     }
 
+    /**
+     * The datagrid drops an inline edit / add that is not valid without a word: the row only closes. The user is told why.
+     */
+    public function filterSucceeded(NetteForm $form) : void
+    {
+        $containers = ['inline_edit', 'inline_add'];
+
+        foreach ($containers as $name) {
+            $this->flashRefusedRow($form, $name);
+        }
+
+        parent::filterSucceeded($form);
+    }
+
     public function addInlineEdit(?string $primaryWhereColumn = null) : InlineEdit
     {
         $inlineEdit = parent::addInlineEdit($primaryWhereColumn);
@@ -114,6 +134,52 @@ class SecuredDatagrid extends Datagrid
         }
 
         parent::redrawItem($id, $this->inlineEdit?->getPrimaryWhereColumn());
+    }
+
+    /**
+     * One flash with every error of the submitted row, each after the header of its column (the fields of a row have no labels).
+     */
+    private function flashRefusedRow(NetteForm $form, string $name) : void
+    {
+        $container = $form->getComponent($name, false);
+        $submit = $container instanceof Container ? $container->getComponent('submit', false) : null;
+
+        if (!$container instanceof Container || !$submit instanceof SubmitButton || !$submit->isSubmittedBy()) {
+            return;
+        }
+
+        $messages = [];
+
+        foreach ($container->getComponents() as $field => $control) {
+            if (!$control instanceof BaseControl) {
+                continue;
+            }
+
+            $column = $this->columns[$field] ?? null;
+            $header = $column === null ? null : $column->getName();
+
+            foreach ($control->getErrors() as $error) {
+                $text = (string) $error;
+
+                if (is_string($header)) {
+                    $text = $this->getTranslator()->translate($header) . ': ' . $text;
+                }
+
+                $messages[] = $text;
+            }
+        }
+
+        if ($messages === []) {
+            return;
+        }
+
+        $flash = new stdClass();
+        $flash->place = 'general';
+        $flash->type = FlashType::Danger;
+        $flash->message = implode(' ', $messages);
+
+        $this->getPresenter()->flashMessage($flash);
+        $this->getPresenter()->redrawControl('flashes');
     }
 
     private function assertRowAllowed(string $name, ?string $key, mixed $id) : void

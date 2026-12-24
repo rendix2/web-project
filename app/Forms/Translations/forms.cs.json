@@ -1,4 +1,5 @@
 {
   "error.maxLength": "Text může mít nejvýše %d znaků.",
+  "error.required": "Toto pole je povinné.",
   "error.selectValid": "Vyberte platnou hodnotu."
 }

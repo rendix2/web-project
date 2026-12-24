@@ -9,6 +9,7 @@ use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\LinkState;
 use App\Service\PasswordResetLinkException;
 use Codeception\Module;
+use Codeception\TestInterface;
 use Contributte\Codeception\Module\NetteApplicationModule;
 use Contributte\Codeception\Module\NetteDIModule;
 use DateTimeImmutable;
@@ -27,6 +28,9 @@ class AppSteps extends Module
 {
     /** the password of the users made by createUser() */
     public const string PASSWORD = 'Abcdefgh1234!x';
+
+    /** no way through the application is this long: more redirects are a loop */
+    private const int MAX_REDIRECTS = 10;
 
     /**
      * `mailDir`: the directory of the mails when the application runs outside the test process (the E2E suite: the web server writes
@@ -56,6 +60,18 @@ class AppSteps extends Module
         $configured = $this->config['mailDir'];
         assert(is_string($configured));
         $this->mailDir = $configured === '' ? $this->tempDir . '/mails' : rtrim($suiteDir, '/') . '/' . $configured;
+    }
+
+    /**
+     * The browser of the test process follows redirects without a limit: a page that redirects to itself would hang the run
+     * instead of failing the test (`make infection` then only reports a timeout).
+     */
+    #[\Override]
+    public function _before(TestInterface $test) : void
+    {
+        if ($this->hasModule(NetteApplicationModule::class)) {
+            $this->browser()->client->setMaxRedirects(self::MAX_REDIRECTS);
+        }
     }
 
     /**

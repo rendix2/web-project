@@ -14,6 +14,16 @@ use Tests\Support\IntegrationTester;
  */
 class RedirectLoopFailsTheTestCest
 {
+    public function limitKeepsFollowingOff(IntegrationTester $I) : void
+    {
+        $I->followRedirects(false);
+
+        $I->limitRedirects();
+        $I->amOnPage('/web.user.edit/');
+
+        $I->seeResponseCodeIs(302);
+    }
+
     public function loopOfRedirectsIsFailure(IntegrationTester $I) : void
     {
         // the loop ends by itself after 50 requests, so that without the limit this test fails instead of running for ever

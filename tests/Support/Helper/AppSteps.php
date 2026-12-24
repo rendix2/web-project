@@ -70,8 +70,17 @@ class AppSteps extends Module
     public function _before(TestInterface $test) : void
     {
         if ($this->hasModule(NetteApplicationModule::class)) {
-            $this->browser()->client->setMaxRedirects(self::MAX_REDIRECTS);
+            $this->limitRedirects();
         }
+    }
+
+    public function limitRedirects() : void
+    {
+        $client = $this->browser()->client;
+        // setMaxRedirects() turns following ON as well: a test or a suite that has it off keeps it off
+        $following = $client->isFollowingRedirects();
+        $client->setMaxRedirects(self::MAX_REDIRECTS);
+        $client->followRedirects($following);
     }
 
     /**

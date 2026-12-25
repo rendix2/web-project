@@ -15,14 +15,14 @@ class SessionRuleCest
 {
     public function aMissingAccountEndsTheSessionWhateverTheRest(UnitTester $I) : void
     {
-        $verdict = new SessionRule()->decide(false, true, true, 5, static fn () : bool => true);
+        $verdict = new SessionRule()->decide(false, true, true, true, 5, static fn () : bool => true);
 
         $I->assertSame(SessionVerdict::UserGone, $verdict);
     }
 
     public function aDeactivatedAccountEndsItBeforeThePasswordIsLookedAt(UnitTester $I) : void
     {
-        $verdict = new SessionRule()->decide(true, false, false, 5, static fn () : bool => false);
+        $verdict = new SessionRule()->decide(true, false, false, false, 5, static fn () : bool => false);
 
         $I->assertSame(SessionVerdict::Deactivated, $verdict);
     }
@@ -35,6 +35,7 @@ class SessionRuleCest
             true,
             true,
             false,
+            true,
             5,
             static function (int $id) use ($asked) : bool {
                 $asked->append($id);
@@ -52,6 +53,7 @@ class SessionRuleCest
         $asked = new ArrayObject();
 
         $verdict = new SessionRule()->decide(
+            true,
             true,
             true,
             true,
@@ -75,6 +77,7 @@ class SessionRuleCest
             true,
             true,
             true,
+            true,
             null,
             static function (int $id) use ($asked) : bool {
                 $asked->append($id);
@@ -89,7 +92,7 @@ class SessionRuleCest
 
     public function anExistingDeviceKeepsTheSessionValid(UnitTester $I) : void
     {
-        $verdict = new SessionRule()->decide(true, true, true, 42, static fn (int $id) : bool => $id === 42);
+        $verdict = new SessionRule()->decide(true, true, true, true, 42, static fn (int $id) : bool => $id === 42);
 
         $I->assertSame(SessionVerdict::Valid, $verdict);
     }
@@ -113,9 +116,16 @@ class SessionRuleCest
                         $expected = SessionVerdict::PasswordChanged;
                     }
 
-                    $I->assertSame($expected, $rule->decide($exists, $active, $current, 1, $device), (int) $exists . (int) $active . (int) $current);
+                    $I->assertSame($expected, $rule->decide($exists, $active, $current, true, 1, $device), (int) $exists . (int) $active . (int) $current);
                 }
             }
         }
+    }
+
+    public function theOthersSignedOutEndTheSessionBeforeTheDeviceIsAsked(UnitTester $I) : void
+    {
+        $verdict = new SessionRule()->decide(true, true, true, false, 5, static fn () : bool => true);
+
+        $I->assertSame(SessionVerdict::SignedOutEverywhere, $verdict);
     }
 }

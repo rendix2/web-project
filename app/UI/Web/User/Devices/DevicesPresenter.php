@@ -5,6 +5,8 @@ namespace App\UI\Web\User\Devices;
 use App\Core\Attribute\RequiresLogin;
 use App\Core\AutoLoginService;
 use App\Core\SignedInUser;
+use App\Forms\IconBootstrapForm;
+use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\SignedInDevicesFacade;
 use App\Model\Rule\DeviceRule;
@@ -58,11 +60,27 @@ class DevicesPresenter extends Presenter
         $this->done('web-user-devices.signedOut');
     }
 
-    public function handleSignOutOthers() : void
+    public function signOutOthersFormSuccess() : void
     {
-        $this->devicesFacade->signOutOthers($this->signedInUser->get(), $this->autoLoginService->currentDeviceId($this));
+        $user = $this->signedInUser->get();
+        $this->devicesFacade->signOutOthers($user, $this->autoLoginService->currentDeviceId($this));
+        $this->autoLoginService->keepThisSession($this, $user);
 
         $this->done('web-user-devices.signedOutOthers');
+    }
+
+    protected function createComponentSignOutOthersForm() : IconBootstrapForm
+    {
+        $form = new IconBootstrapForm();
+        $form->setTranslator($this->translator);
+
+        $form->addSubmit('signOutOthers', 'web-user-devices.signOutOthers')
+            ->setHtmlAttribute('class', 'btn-sm btn-outline-danger')
+            ->setOption(IconBootstrapRenderer::ICON, 'fas fa-sign-out-alt');
+
+        $form->onSuccess[] = $this->signOutOthersFormSuccess(...);
+
+        return $form;
     }
 
     private function done(string $key) : never

@@ -59,6 +59,27 @@ class PasswordChangeSignsOutOtherDevicesCest
         $I->dontSee(self::SIGNED_IN);
     }
 
+    public function signingTheOthersOutEndsSessionsWithoutStayLoggedInToo(FunctionalTester $I) : void
+    {
+        $user = $this->createUser($I);
+
+        $other = $this->signIn($I, $user, false);
+        $this->forgetCookies($I);
+        $this->signIn($I, $user, false);
+
+        $I->amOnPage('/web.user.devices/');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-signOutOthersForm']), []);
+
+        // this session goes on
+        $I->amOnPage('/web.user.edit/');
+        $I->see(self::SIGNED_IN);
+
+        $this->useCookies($I, $other);
+        $I->amOnPage('/web.user.edit/');
+        $I->seeInCurrentUrl('/web.user.login/');
+        $I->dontSee(self::SIGNED_IN);
+    }
+
     public function thePasswordChangedElsewhereEndsTheSessionEvenInTheAdministration(FunctionalTester $I) : void
     {
         $user = $this->createUser($I);

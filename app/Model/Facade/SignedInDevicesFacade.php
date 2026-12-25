@@ -81,7 +81,8 @@ class SignedInDevicesFacade
     }
 
     /**
-     * Signs out every device of the user but the given one (none given = all).
+     * Signs out every device of the user but the given one (none given = all) and ends every session, also one without "stay
+     * logged in"; the session that asks goes on by AutoLoginService::keepThisSession().
      *
      * @throws DbalException
      */
@@ -93,6 +94,8 @@ class SignedInDevicesFacade
                 $this->em->remove($device);
             }
         }
+
+        $user->newSessionKey();
 
         $this->em->flush();
     }

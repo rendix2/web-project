@@ -18,6 +18,8 @@ enum SessionVerdict
     case PasswordChanged;
 
     /** the user signed this device out in the list of the devices */
+    /** the user ended their other sessions */
+    case SignedOutEverywhere;
     case DeviceSignedOut;
 
     case Valid;

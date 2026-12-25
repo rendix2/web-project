@@ -15,6 +15,8 @@ class IdentityFactory
 {
     public const string FINGERPRINT = 'passwordFingerprint';
 
+    public const string SESSION_KEY = 'sessionKey';
+
     /** the id of the "stay logged in" record this session belongs to */
     public const string DEVICE = 'autoLoginId';
 
@@ -27,6 +29,7 @@ class IdentityFactory
                 'username' => $user->username,
                 self::FINGERPRINT => $this->fingerprint($user),
                 self::DEVICE => $deviceId,
+                self::SESSION_KEY => $this->sessionKeyOf($user),
             ],
         );
     }
@@ -42,13 +45,24 @@ class IdentityFactory
     }
 
     /**
-     * The signed in user changed their own password here: this session goes on with the new one.
+     * Whether the sessions of the user were not ended since this one started ("sign out the others").
+     */
+    public function hasCurrentSessionKey(IIdentity $identity, UserEntity $user) : bool
+    {
+        $key = $identity->getData()[self::SESSION_KEY] ?? null;
+
+        return is_string($key) && hash_equals($this->sessionKeyOf($user), $key);
+    }
+
+    /**
+     * The signed in user changed their own password or signed the others out here: this session goes on.
      */
     public function refresh(IIdentity $identity, UserEntity $user) : void
     {
         if ($identity instanceof SimpleIdentity) {
             // the documented way to change the data of an identity (the same object is kept in the session)
             $identity->passwordFingerprint = $this->fingerprint($user);
+            $identity->sessionKey = $this->sessionKeyOf($user);
         }
     }
 
@@ -74,6 +88,11 @@ class IdentityFactory
         }
 
         return $roles;
+    }
+
+    private function sessionKeyOf(UserEntity $user) : string
+    {
+        return hash('sha256', $user->sessionKey);
     }
 
     private function fingerprint(UserEntity $user) : string

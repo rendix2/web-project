@@ -94,12 +94,7 @@ class WebPagesSmokeCest
             'User' => self::OK,
             'Admin' => self::OK,
         ],
-        // the signals of the list: signing the other devices out redirects back, a device that is not the user's is a 404
-        '/web.user.devices/?do=signOutOthers' => [
-            'anonymous' => self::LOGIN,
-            'User' => self::OK,
-            'Admin' => self::OK,
-        ],
+        // the signal of the list: a device that is not the user's is a 404 (signing the others out is a form)
         '/web.user.devices/?do=signOut&deviceId=999999999' => [
             'anonymous' => self::LOGIN,
             'User' => 404,

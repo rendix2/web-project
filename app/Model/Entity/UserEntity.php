@@ -17,6 +17,7 @@ use Doctrine\ORM\Mapping\ManyToMany;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToMany;
 use Doctrine\ORM\Mapping\Table;
+use Nette\Utils\Random;
 use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
@@ -53,6 +54,12 @@ class UserEntity
 
     #[Column(type: Types::STRING, length: 1024, options: ['comment' => 'Password'])]
     public string $password;
+
+    /**
+     * Every session remembers a fingerprint of it; a new one ends them all (App\Core\IdentityFactory).
+     */
+    #[Column(type: Types::STRING, length: 32, options: ['comment' => 'Sessions of the user carry its fingerprint'])]
+    public string $sessionKey;
 
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'Is active?'])]
     public bool $isActive;
@@ -108,6 +115,12 @@ class UserEntity
 
         $this->createdAt = $now;
         $this->updatedAt = null;
+        $this->newSessionKey();
+    }
+
+    public function newSessionKey() : void
+    {
+        $this->sessionKey = Random::generate(32, '0-9a-f');
     }
 
     public function addRoleEntity(RoleEntity $roleEntity) : void

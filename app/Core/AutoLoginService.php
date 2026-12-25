@@ -171,6 +171,21 @@ class AutoLoginService
     }
 
     /**
+     * The signed in user ended their other sessions here: this one takes the new key over, with a new session id.
+     */
+    public function keepThisSession(Presenter $presenter, UserEntity $user) : void
+    {
+        $identity = $presenter->getUser()->getStorage()->getState()[1];
+
+        if ($identity === null) {
+            return;
+        }
+
+        $this->identities->refresh($identity, $user);
+        $presenter->getSession()->regenerateId();
+    }
+
+    /**
      * The hook of every request (Application::onRequest, before the presenter exists). A request that was answered by the error
      * presenter (a forward) is left alone.
      */

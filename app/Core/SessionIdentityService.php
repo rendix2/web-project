@@ -42,6 +42,7 @@ class SessionIdentityService
                 $user !== null,
                 $user !== null && $user->isActive,
                 $user !== null && $this->identities->isCurrent($identity, $user),
+                $user !== null && $this->identities->hasCurrentSessionKey($identity, $user),
                 is_int($deviceId) ? $deviceId : null,
                 function (int $id) use ($user) : bool {
                     if ($user === null) {

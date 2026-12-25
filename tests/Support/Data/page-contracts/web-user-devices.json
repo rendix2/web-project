@@ -19,11 +19,21 @@
         "EN",
         "SK"
     ],
-    "forms": [],
+    "forms": [
+        {
+            "id": "frm-signOutOthersForm",
+            "fields": [],
+            "labels": [],
+            "submit": [
+                "Odhlásit ostatní"
+            ]
+        }
+    ],
     "buttons": [
         "CS",
         "EN",
-        "SK"
+        "SK",
+        "Odhlásit ostatní"
     ],
     "grids": []
 }

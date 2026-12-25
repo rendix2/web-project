@@ -141,6 +141,9 @@ Expired records are deleted by the job `cleanup` of the scheduler (`scheduler:ru
 no series), people sign in again. A token of a cookie that comes back after it was replaced ends the record and writes a warning
 to the log. A record lives 90 days at most.
 
+Sessions: since the migration `Version20261225040834` a session carries the session key of its user; every session started
+before the deployment ends at its next request.
+
 **Not ready yet, finish before the first deployment:**
 
 - **E-mails:** the `mail:` section in `config/common.neon` is commented out, so the SMTP values of `prod.neon` are not used, and

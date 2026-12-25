@@ -10,6 +10,11 @@
   "form.email.exists": "E-mail %email% už existuje",
   "form.email.invalidFormat": "Nesprávný formát e-mailu",
 
+  "form.currentPassword.label": "Současné heslo",
+  "form.currentPassword.required": "Současné heslo je povinné",
+  "form.currentPassword.notMatch": "Současné heslo není správné",
+  "form.currentPassword.blocked": "Příliš mnoho pokusů, zkuste to později",
+
   "form.password.label": "Heslo",
   "form.password.required": "Heslo je povinné",
   "form.password.ruleMinLength": "Heslo musí mít alespoň %d znaků",

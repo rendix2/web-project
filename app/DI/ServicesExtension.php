@@ -92,6 +92,7 @@ use App\UI\Admin\LoginHistory\List\LoginHistoryGrid;
 use App\UI\Admin\Role\List\RoleDataGrid;
 use App\UI\Admin\User\Edit\EmailDataGridFactory;
 use App\UI\Admin\User\Edit\LoginGridFactory;
+use App\UI\Admin\User\Edit\OwnPasswordConfirmation;
 use App\UI\Admin\User\Edit\PasswordHistoryGridFactory;
 use App\UI\Admin\User\Edit\RoleDataGridFactory as UserRoleDataGridFactory;
 use App\UI\Admin\User\Edit\UserDetailsControlFactory;
@@ -200,6 +201,7 @@ class ServicesExtension extends CompilerExtension
         $builder = $this->getContainerBuilder();
 
         // the signed in user: the typed id and entity (never the mixed getId())
+        $builder->addDefinition($this->prefix('OwnPasswordConfirmation'), new ServiceDefinition()->setType(OwnPasswordConfirmation::class));
         $builder->addDefinition($this->prefix('AttemptLock'), new ServiceDefinition()->setType(AttemptLock::class));
         $builder->addDefinition($this->prefix('SignedInUser'), new ServiceDefinition()->setType(SignedInUser::class));
         $builder->addDefinition($this->prefix('LoginAttemptCheckService'), new ServiceDefinition()->setType(UserLoginAttemptCheckService::class));

@@ -10,6 +10,11 @@
   "form.email.exists": "E-mail %email% already exists",
   "form.email.invalidFormat": "Invalid e-mail format",
 
+  "form.currentPassword.label": "Current password",
+  "form.currentPassword.required": "The current password is required",
+  "form.currentPassword.notMatch": "The current password is not correct",
+  "form.currentPassword.blocked": "Too many attempts, try again later",
+
   "form.password.label": "Password",
   "form.password.required": "Password is required",
   "form.password.ruleMinLength": "Password must be at least %d characters long",

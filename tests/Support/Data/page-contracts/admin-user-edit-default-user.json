@@ -66,10 +66,17 @@
                     "tag": "input",
                     "type": "email",
                     "required": true
+                },
+                {
+                    "name": "currentPassword",
+                    "tag": "input",
+                    "type": "password",
+                    "required": true
                 }
             ],
             "labels": [
-                "Nový e-mail"
+                "Nový e-mail",
+                "Současné heslo"
             ],
             "submit": [
                 "Změnit e-mail"
@@ -89,11 +96,18 @@
                     "tag": "input",
                     "type": "password",
                     "required": true
+                },
+                {
+                    "name": "currentPassword",
+                    "tag": "input",
+                    "type": "password",
+                    "required": true
                 }
             ],
             "labels": [
                 "Heslo",
-                "Heslo pro kontrolu"
+                "Heslo pro kontrolu",
+                "Současné heslo"
             ],
             "submit": [
                 "Nastavit heslo"

@@ -15,6 +15,7 @@ class UserEmailControlFactory
         private readonly ILogger                 $logger,
         private readonly EmailFormControlFactory $emails,
         private readonly AdminUserEmailFacade              $emailFacade,
+        private readonly OwnPasswordConfirmation $confirmation,
     )
     {
     }
@@ -27,6 +28,7 @@ class UserEmailControlFactory
             $this->logger,
             $this->emails,
             $this->emailFacade,
+            $this->confirmation,
         );
     }
 }

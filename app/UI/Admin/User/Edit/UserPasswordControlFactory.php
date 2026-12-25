@@ -17,6 +17,7 @@ class UserPasswordControlFactory
         private readonly PasswordFormControlFactory $passwords,
         private readonly AdminUserPasswordFacade                 $passwordFacade,
         private readonly AutoLoginService           $autoLoginService,
+        private readonly OwnPasswordConfirmation $confirmation,
     )
     {
     }
@@ -30,6 +31,7 @@ class UserPasswordControlFactory
             $this->passwords,
             $this->passwordFacade,
             $this->autoLoginService,
+            $this->confirmation,
         );
     }
 }

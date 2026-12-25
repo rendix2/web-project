@@ -32,6 +32,7 @@ class UserEmailControl extends Control
         private readonly ILogger                 $logger,
         private readonly EmailFormControlFactory $emails,
         private readonly AdminUserEmailFacade              $emailFacade,
+        private readonly OwnPasswordConfirmation $confirmation,
     )
     {
         $this->onSaved = [];
@@ -46,6 +47,12 @@ class UserEmailControl extends Control
 
     public function formSuccess(Form $form) : void
     {
+        if (!$this->confirmation->confirms($form, $this->userEntity)) {
+            $this->redrawControl('form');
+
+            return;
+        }
+
         $values = $form->getValues(UserEmailValues::class);
 
         try {
@@ -100,6 +107,8 @@ class UserEmailControl extends Control
         $email->setExcludeUserId($this->userEntity->id);
 
         $form->addComponent($email, 'email');
+
+        $this->confirmation->addTo($form, $this->userEntity);
 
         $form->addSubmit('send', 'admin-user-edit.emailForm.submit')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-save');

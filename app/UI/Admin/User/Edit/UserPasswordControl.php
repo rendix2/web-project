@@ -35,6 +35,7 @@ class UserPasswordControl extends Control
         private readonly PasswordFormControlFactory $passwords,
         private readonly AdminUserPasswordFacade                 $passwordFacade,
         private readonly AutoLoginService           $autoLoginService,
+        private readonly OwnPasswordConfirmation $confirmation,
     )
     {
         $this->onSaved = [];
@@ -48,6 +49,12 @@ class UserPasswordControl extends Control
 
     public function formSuccess(Form $form) : void
     {
+        if (!$this->confirmation->confirms($form, $this->userEntity)) {
+            $this->redrawControl('form');
+
+            return;
+        }
+
         $values = $form->getValues(UserPasswordValues::class);
 
         try {
@@ -102,6 +109,8 @@ class UserPasswordControl extends Control
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->setRequired('admin-user-edit.form.password2.required')
             ->addRule(Form::Equal, 'admin-user-edit.form.password2.ruleEqual', $password);
+
+        $this->confirmation->addTo($form, $this->userEntity);
 
         $form->addSubmit('send', 'admin-user-edit.passwordForm.submit')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-key');

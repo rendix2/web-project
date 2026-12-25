@@ -91,6 +91,7 @@ class PasswordChangeSignsOutOtherDevicesCest
             [
                 'password' => self::NEW,
                 'password2' => self::NEW,
+                'currentPassword' => self::OLD,
             ],
         );
         $I->seeResponseCodeIs(200);

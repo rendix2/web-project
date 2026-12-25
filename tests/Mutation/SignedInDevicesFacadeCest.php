@@ -88,7 +88,11 @@ class SignedInDevicesFacadeCest
         $foreignId = $foreign->id;
         $I->assertCount(3, $user->autoLogins->toArray());
 
+        $sessionKey = $user->sessionKey;
+
         $facade->signOutOthers($user, $keptId);
+
+        $I->assertNotSame($sessionKey, $user->sessionKey, 'A session without "stay logged in" goes on.');
 
         $I->assertSame([$keptId], $this->idsOf($I, $user));
         $I->assertSame([$foreignId], $this->idsOf($I, $other));

@@ -47,7 +47,8 @@
         // `'+' . 30 . ' days'` -> `'30 days'`: PHP reads both as "in 30 days" (a number without a sign is a positive offset).
         "ConcatOperandRemoval": {
             "ignore": [
-                "App\\Core\\AutoLoginTokenService::rotate"
+                "App\\Core\\AutoLoginTokenService::rotate",
+                "App\\Model\\Rule\\AutoLoginTokenRule"
             ]
         },
         // `$id !== null && shape` -> `||` in confirm(): the shape check only spares a query; an id of null or a text that is not a token
@@ -56,12 +57,19 @@
         // spares a query (`user = NULL` and the hash of an empty text find no request).
         "LogicalOr": {
             "ignore": [
-                "App\\Model\\Facade\\PasswordResetFacade::findRequest::122"
+                "App\\Model\\Facade\\PasswordResetFacade::findRequest::126"
+            ]
+        },
+        // AdministratorCreateFacade::passwordErrors: a control of nette/forms stops at its first broken rule, there is never a second
+        // error that `return $errors` could cut off.
+        "ArrayOneItem": {
+            "ignore": [
+                "App\\Model\\Facade\\AdministratorCreateFacade::passwordErrors"
             ]
         },
         "ReturnRemoval": {
             "ignore": [
-                "App\\Model\\Facade\\PasswordResetFacade::findRequest::123"
+                "App\\Model\\Facade\\PasswordResetFacade::findRequest::127"
             ]
         },
         "LogicalAnd": {
@@ -80,12 +88,12 @@
         "MethodCallRemoval": {
             "ignore": [
                 "App\\Model\\Facade\\AdminUserRoleAddFacade::add::35",
-                "App\\Model\\Facade\\AdminUserRoleRemoveFacade::remove::44",
+                "App\\Model\\Facade\\AdminUserRoleRemoveFacade::remove::49",
                 "App\\Model\\Facade\\SignedInDevicesFacade::signOut::76",
-                "App\\Model\\Facade\\SignedInDevicesFacade::signOutOthers::92",
+                "App\\Model\\Facade\\SignedInDevicesFacade::signOutOthers::93",
                 "App\\Model\\Facade\\UserProfileUpdateFacade::update::43",
                 "App\\Model\\Facade\\AdminRoleRenameFacade::rename",
-                "App\\Model\\Facade\\PasswordResetRequestFacade::request::78",
+                "App\\Model\\Facade\\PasswordResetRequestFacade::request::76",
                 "App\\Service\\RegistrationMailService::send",
                 "App\\Service\\UserEmailChangeService::send"
             ]

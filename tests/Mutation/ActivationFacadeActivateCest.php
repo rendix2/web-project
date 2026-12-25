@@ -86,6 +86,19 @@ class ActivationFacadeActivateCest
         $I->assertFalse($I->reload(UserEntity::class, $user->id)?->isActive);
     }
 
+    public function wrongPasswordsAreSaidAsSuchAndThenBlocked(MutationTester $I) : void
+    {
+        $user = $I->createUser('actpassword', false);
+        $this->waitFor($I, $user, 'password-key', '+1 hour');
+        $facade = $I->grabService(ActivationFacade::class);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $I->assertSame(ActivationResult::WrongPassword, $facade->activate((string) $user->id, 'password-key', 'not-the-password'));
+        }
+
+        $I->assertSame(ActivationResult::Blocked, $facade->activate((string) $user->id, 'password-key', MutationTester::PASSWORD));
+    }
+
     private function waitFor(MutationTester $I, UserEntity $user, string $key, string $validUntil) : void
     {
         $activation = new UserActivationEntity(new DateTimeImmutable());

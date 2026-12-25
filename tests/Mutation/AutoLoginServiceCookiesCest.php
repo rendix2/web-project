@@ -246,6 +246,65 @@ class AutoLoginServiceCookiesCest
         $I->assertSame([[AutoLoginAuthenticator::COOKIE_NAME, 'deleted']], $cookies->getArrayCopy(), 'A cookie that does not work is not deleted.');
     }
 
+    public function forgetEndsTheRecordOfTheDeviceAlsoWithoutItsCookie(MutationTester $I) : void
+    {
+        $user = $I->createUser('inforgetdevice');
+        $record = $this->foreignRecord($I, $user);
+        $identity = $I->grabService(IdentityFactory::class)->create($user, $record->id);
+        $service = $this->service($I, $this->response($this->recorder()), $this->request(null), $this->userStub([false, null, null], $this->recorder()));
+
+        $service->forget($this->presenter($this->recorder(), null, $this->signedInUser($identity)));
+
+        $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]));
+    }
+
+    public function theSessionThatSignedOthersOutTakesTheNewKeyAndNewSessionId(MutationTester $I) : void
+    {
+        $user = $I->createUser('inkeepthis');
+        $identities = $I->grabService(IdentityFactory::class);
+        $identity = $identities->create($user, null);
+        $user->newSessionKey();
+        $regenerated = $this->recorder();
+        $presenter = $this->presenter($this->recorder(), null, $this->signedInUser($identity), $regenerated);
+        $I->assertFalse($identities->hasCurrentSessionKey($identity, $user));
+
+        $this->service($I, $this->response($this->recorder()), $this->request(null), $this->userStub([false, null, null], $this->recorder()))
+            ->keepThisSession(
+                $presenter,
+                $user
+            );
+
+        $I->assertTrue($identities->hasCurrentSessionKey($identity, $user));
+        $I->assertCount(1, $regenerated);
+    }
+
+    public function noRecordIsMadeWhenThePasswordChangedInTheDatabaseMeanwhile(MutationTester $I) : void
+    {
+        $user = $I->createUser('inremstale');
+        $identity = $I->grabService(IdentityFactory::class)->create($user, null);
+        $cookies = $this->recorder();
+        $I->em()
+            ->createQueryBuilder()
+            ->update(UserEntity::class, '_user')
+            ->set('_user.password', ':password')
+            ->setParameter('password', 'changed-by-another-request')
+            ->where('_user.id = :id')
+            ->setParameter('id', $user->id)
+            ->getQuery()
+            ->execute();
+
+        $this->service($I, $this->response($cookies), $this->request(null), $this->userStub([false, null, null], $this->recorder()))
+            ->remember(
+                $this->presenter($cookies, null, $this->signedInUser($identity)),
+                $user,
+                '127.0.0.1',
+                null
+            );
+
+        $I->assertSame([], $cookies->getArrayCopy());
+        $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]));
+    }
+
     /**
      * @return ArrayObject<int, array<int, mixed>>
      */

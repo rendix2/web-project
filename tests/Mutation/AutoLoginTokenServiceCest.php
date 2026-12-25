@@ -5,7 +5,14 @@ namespace Tests\Mutation;
 use App\Core\AutoLoginTokenService;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\AutoLoginTokenRule;
+use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\LinkStateRule;
+use ArrayObject;
+use Codeception\Stub;
+use Psr\Clock\ClockInterface;
 use Tests\Support\MutationTester;
+use Tracy\ILogger;
 
 /**
  * The "stay logged in" tokens (AutoLoginTokenService): the token is 256 random bits as 64 hex characters, only its SHA-256 goes to the
@@ -104,5 +111,46 @@ class AutoLoginTokenServiceCest
 
         $I->assertNull($tokens->find($gone));
         $I->assertNotNull($tokens->find($kept));
+    }
+
+    public function aCookieWithAnythingAddedIsRefused(MutationTester $I) : void
+    {
+        $tokens = $I->grabService(AutoLoginTokenService::class);
+        $token = $tokens->issue($I->createUser('intokextra'), '127.0.0.1', null, null);
+
+        $I->assertNull($tokens->find($token . ':more'));
+        $I->assertNotNull($tokens->find($token));
+    }
+
+    public function aCopiedCookieIsSaidInTheLogWithTheRecordAndTheUser(MutationTester $I) : void
+    {
+        $user = $I->createUser('intokstolen');
+        $messages = new ArrayObject();
+        $logger = Stub::makeEmpty(
+            ILogger::class,
+            [
+                'log' => function (mixed $message, mixed $level) use ($messages) : void {
+                    $messages->append([$message, $level]);
+                },
+            ],
+        );
+        $tokens = new AutoLoginTokenService(
+            $I->em(),
+            $I->grabService(ClockInterface::class),
+            $I->grabService(ExpiryRule::class),
+            $I->grabService(LinkStateRule::class),
+            $I->grabService(AutoLoginTokenRule::class),
+            $logger,
+        );
+        $token = $tokens->issue($user, '127.0.0.1', null, null);
+        $record = $tokens->find($token);
+        $I->assertNotNull($record);
+        $id = $record->id;
+        [$series] = explode(':', $token);
+
+        $I->assertNull($tokens->find($series . ':' . str_repeat('0', 64)));
+
+        $message = 'Stay logged in: an old token came back, the record ' . $id . ' of the user ' . $user->id . ' was ended.';
+        $I->assertSame([[$message, ILogger::WARNING]], $messages->getArrayCopy());
     }
 }

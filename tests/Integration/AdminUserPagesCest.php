@@ -55,6 +55,18 @@ class AdminUserPagesCest
         );
     }
 
+    public function theRolesOfUserAreFilteredByName(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('inrolefilter');
+        $I->loginAsAdmin();
+
+        $I->amOnPage('/admin.user.edit/default/' . $user->uuid->toString() . '?' . http_build_query(['rolesGrid-filter' => ['name' => 'ADM']]));
+
+        $grid = Locator::find('tbody', ['id' => 'snippet-rolesGrid-tbody']);
+        $I->see('Admin', $grid);
+        $I->dontSee('Normal', $grid);
+    }
+
     public function theListFiltersAndSortsTheUsers(IntegrationTester $I) : void
     {
         $user = $I->createUser('inlist');

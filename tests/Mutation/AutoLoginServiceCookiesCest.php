@@ -295,6 +295,7 @@ class AutoLoginServiceCookiesCest
             $I->grabService(LoginLogService::class),
             $I->grabService(AutoLoginRule::class),
             $logger ?? $I->grabService(ILogger::class),
+            $I->em(),
         );
     }
 

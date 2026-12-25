@@ -9,6 +9,7 @@ use App\Service\PasswordChangedMailService;
 use App\Service\PendingRequestsService;
 use App\Service\UserPasswordService;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\LockMode;
 
 /**
  * The use-case "a signed in user changes his password".
@@ -42,6 +43,9 @@ class PasswordChangeFacade
         $this->em
             ->wrapInTransaction(
                 function () use ($user, $plain) : void {
+                    // the same lock as of AutoLoginService::remember(): a sign in either has its token made before this and it is
+                    // deleted here, or it waits and finds the new password
+                    $this->em->lock($user, LockMode::PESSIMISTIC_WRITE);
                     $this->passwords->apply($user, $plain);
                     $this->tokens->revokeAll($user);
                     $this->pendingRequests->revoke($user);

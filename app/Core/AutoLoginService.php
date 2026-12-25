@@ -2,6 +2,7 @@
 
 namespace App\Core;
 
+use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\AutoLoginStep;
@@ -10,6 +11,7 @@ use App\Model\Rule\AutoLoginRule;
 use App\Service\BrowserNameService;
 use App\Service\LoginLogService;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\LockMode;
 use Nette\Application\Application;
 use Nette\Application\Request;
 use Nette\Application\UI\Presenter;
@@ -55,6 +57,7 @@ class AutoLoginService
         private readonly LoginLogService        $loginLog,
         private readonly AutoLoginRule          $rule,
         private readonly ILogger                $logger,
+        private readonly EntityManagerDecorator $em,
     )
     {
     }
@@ -63,11 +66,30 @@ class AutoLoginService
      * "Stay logged in": a new token for the user, its cookie survives closing the browser (a session cookie would vanish with the
      * session and never log anybody in again). The cookie holds the token, the database only its hash.
      *
+     * No token when the password is no longer the one of the session: it changed while this request ran, and the change has
+     * already deleted the tokens. The row of the user is locked, a change of the password takes the same lock first.
+     *
      * @throws DbalException the token could not be saved (the login itself is done)
      */
     public function remember(Presenter $presenter, UserEntity $user, string $ipAddress, ?string $countryCode) : void
     {
-        $token = $this->tokens->issue($user, $ipAddress, $countryCode, $this->browserName->current());
+        $identity = $presenter->getUser()->getStorage()->getState()[1];
+        $token = $this->em
+            ->wrapInTransaction(
+                function () use ($identity, $user, $ipAddress, $countryCode) : ?string {
+                    $this->em->refresh($user, LockMode::PESSIMISTIC_WRITE);
+
+                    if ($identity === null || !$this->identities->isCurrent($identity, $user)) {
+                        return null;
+                    }
+
+                    return $this->tokens->issue($user, $ipAddress, $countryCode, $this->browserName->current());
+                }
+            );
+
+        if ($token === null) {
+            return;
+        }
 
         $presenter->getHttpResponse()->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $token, $this->lifetime());
         $this->bindDevice($presenter, $this->tokens->find($token)?->id);

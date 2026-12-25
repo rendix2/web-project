@@ -2,10 +2,12 @@
 
 namespace Tests\Mutation;
 
+use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Facade\AdministratorCreateFacade;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
+use DateTimeImmutable;
 use Tests\Support\MutationTester;
 
 /**
@@ -60,6 +62,22 @@ class AdministratorCreateFacadeCest
             $facade->create('adminfreename', $taken->email, 'First', 'Admin', MutationTester::PASSWORD),
         );
         $I->assertCount(2, $facade->create('adminfreename', 'no-email', 'First', 'Admin', 'abc'));
+    }
+
+    public function anAddressAnotherAccountHadBeforeIsTakenAsInTheForms(MutationTester $I) : void
+    {
+        $other = $I->createUser('adminhistory');
+        $old = new UserEmailEntity(new DateTimeImmutable());
+        $old->user = $other;
+        $old->email = 'old-' . $other->email;
+        $other->addUserEmailEntity($old);
+        $I->em()->persist($old);
+        $I->em()->flush();
+
+        $errors = $I->grabService(AdministratorCreateFacade::class)
+            ->create('adminfreename', 'old-' . $other->email, 'First', 'Admin', MutationTester::PASSWORD);
+
+        $I->assertSame(['The user name or the e-mail is taken.'], $errors);
     }
 
     /**

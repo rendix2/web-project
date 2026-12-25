@@ -5,6 +5,7 @@ namespace App\Model\Facade;
 use App\Database\EntityManagerDecorator;
 use App\Forms\PasswordFormControlFactory;
 use App\Model\Entity\RoleEntity;
+use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BuiltInRole;
 use App\UI\Admin\User\Create\CreateUserValues;
@@ -103,7 +104,12 @@ class AdministratorCreateFacade
         $sameName = $users->findOneByUsername($values->username);
         $sameEmail = $users->findOneByEmail($values->email);
 
-        if ($sameName !== null || $sameEmail !== null) {
+        // an address another account had before is taken too, as in the forms
+        $before = $this->em
+            ->getRepository(UserEmailEntity::class)
+            ->findOneBy(['email' => $values->email]);
+
+        if ($sameName !== null || $sameEmail !== null || $before !== null) {
             $errors[] = 'The user name or the e-mail is taken.';
         }
 

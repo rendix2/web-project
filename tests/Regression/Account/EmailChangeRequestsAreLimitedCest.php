@@ -6,6 +6,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\FormAttemptType;
 use App\Service\FormAttemptService;
 use Codeception\Util\Locator;
+use Contributte\Translation\Translator;
 use Tests\Support\RegressionTester;
 
 /**
@@ -50,6 +51,26 @@ class EmailChangeRequestsAreLimitedCest
         $this->askFor($I, 'new-' . $user->email);
 
         $I->assertSame(0, $I->countSentMails('new-' . $user->email));
+    }
+
+    public function onceOneLimitIsReachedTheFormDoesNotSayWhetherAnAddressIsTaken(RegressionTester $I) : void
+    {
+        $other = $I->createUser('maillimittaken');
+        $user = $this->signedIn($I, 'maillimitsilent');
+        $message = $I->grabService(Translator::class)->translate('admin-user-edit.form.email.exists', ['email' => $other->email]);
+
+        $this->askFor($I, $other->email);
+        $I->see($message);
+
+        // the limit of the account only, the IP address of the client is free
+        $attempts = $I->grabService(FormAttemptService::class);
+
+        for ($number = 1; $number <= 5; $number++) {
+            $attempts->log(FormAttemptType::EmailChange, $user->email, '203.0.113.' . $number);
+        }
+
+        $this->askFor($I, $other->email);
+        $I->dontSee($message);
     }
 
     private function signedIn(RegressionTester $I, string $label) : UserEntity

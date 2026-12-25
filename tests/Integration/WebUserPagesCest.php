@@ -260,11 +260,25 @@ class WebUserPagesCest
         $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
 
         $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]), 'The logout left the token.');
+        $I->seeLoginIsRequired('/web.user.change-password/');
+    }
+
+    /**
+     * Without the "stay logged in" cookie: with one, the next request tries it and that alone forgets the identity.
+     */
+    public function theLogoutForgetsWhoWasSignedIn(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('inlogoutidentity');
+        $I->login($user->username, IntegrationTester::PASSWORD);
+
+        $I->amOnPage('/web.user.logout/');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-logoutForm']), []);
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
+
         $stored = $I->grabService(Session::class)
             ->getSection('Nette.Http.UserStorage/')
             ->get('identity');
         $I->assertNull($stored, 'The identity stayed in the session after the sign out.');
-        $I->seeLoginIsRequired('/web.user.change-password/');
     }
 
     public function theLogoutOfAnAnonymousVisitorShowsTheLogin(IntegrationTester $I) : void

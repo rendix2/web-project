@@ -12,6 +12,7 @@ use App\Model\Facade\PasswordChangeFacade;
 use App\Model\Facade\PasswordResetFacade;
 use App\Service\CurrentPasswordCheckService;
 use Codeception\Util\Locator;
+use Contributte\Translation\Translator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -109,6 +110,7 @@ class AccountHardeningCest
         $I->amOnPage('/admin.role.edit/default/' . $role->id);
         $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['name' => 'Renamed']);
         $I->see('Roli Admin nelze přejmenovat');
+        $I->dontSee($I->grabService(Translator::class)->translate('admin-role-edit.form.submit.success', ['name' => 'Renamed']));
         $I->assertSame(BuiltInRole::Admin->value, $I->reload(RoleEntity::class, $role->id)?->name);
     }
 
@@ -141,6 +143,7 @@ class AccountHardeningCest
             );
 
             $I->see('Poslední aktivní správce musí zůstat aktivní');
+            $I->dontSee($I->grabService(Translator::class)->translate('admin-user-list.edit.success', ['username' => $admin->username]));
             $reloaded = $I->reload(UserEntity::class, $admin->id);
             $I->assertNotNull($reloaded);
             $I->assertTrue($reloaded->isActive);
@@ -169,6 +172,7 @@ class AccountHardeningCest
             $I->uncheckOption(Locator::find('*', ['id' => 'frm-userDetails-form-isActive']));
             $I->submitForm(Locator::find('*', ['id' => 'frm-userDetails-form']), ['isActive' => false]);
             $I->see('Poslední aktivní správce musí zůstat aktivní');
+            $I->dontSee($I->grabService(Translator::class)->translate('admin-user-edit.form.submit.success', ['username' => $admin->username]));
 
             $I->amOnPage(
                 $url . '?' . http_build_query(

@@ -4,6 +4,7 @@ namespace App\Model\Rule;
 
 use DateTimeImmutable;
 use Nette\Http\IPAddress;
+use Nette\Utils\Strings;
 
 /**
  * What the lookup of the country and the city of an IP address decides without a network or a database: which address is never sent out,
@@ -16,6 +17,11 @@ class GeoIpRule
     public const string LOCAL = 'Local';
 
     private const string FRESH_FOR = '-7 days';
+
+    /** the lengths of the columns of GeoIpCacheEntity */
+    private const int COUNTRY_LENGTH = 2;
+
+    private const int CITY_LENGTH = 255;
 
     /**
      * Loopback, private (10/8, 172.16/12, 192.168/16, fc00::/7) and reserved ranges, and anything that is not an IP address: it is never sent
@@ -50,9 +56,13 @@ class GeoIpRule
             return null;
         }
 
+        $country = $data['country_code'] ?? null;
+        $city = $data['city'] ?? null;
+
+        // the text of an outside service goes to columns: a value too long would fail the flush and close the EntityManager
         return [
-            'country' => is_string($data['country_code'] ?? null) ? $data['country_code'] : self::UNKNOWN,
-            'city' => is_string($data['city'] ?? null) ? $data['city'] : self::UNKNOWN,
+            'country' => is_string($country) && Strings::length($country) === self::COUNTRY_LENGTH ? $country : self::UNKNOWN,
+            'city' => is_string($city) ? Strings::substring($city, 0, self::CITY_LENGTH) : self::UNKNOWN,
         ];
     }
 }

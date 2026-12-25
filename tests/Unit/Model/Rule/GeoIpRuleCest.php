@@ -63,6 +63,38 @@ class GeoIpRuleCest
         );
     }
 
+    public function theAnswerFitsTheColumns(UnitTester $I) : void
+    {
+        $rule = new GeoIpRule();
+        $lengths = [
+            255 => 255,
+            256 => 255,
+        ];
+
+        foreach ($lengths as $sent => $kept) {
+            $found = $rule->parse(
+                [
+                    'success' => true,
+                    'country_code' => 'CZ',
+                    'city' => str_repeat('ž', $sent),
+                ],
+            );
+            $I->assertSame(str_repeat('ž', $kept), $found['city'] ?? null);
+        }
+
+        $codes = ['', 'C', 'CZE'];
+
+        foreach ($codes as $code) {
+            $found = $rule->parse(
+                [
+                    'success' => true,
+                    'country_code' => $code,
+                ],
+            );
+            $I->assertSame(GeoIpRule::UNKNOWN, $found['country'] ?? null, $code);
+        }
+    }
+
     public function aMissingOrNonTextualFieldIsUnknown(UnitTester $I) : void
     {
         $rule = new GeoIpRule();

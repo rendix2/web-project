@@ -3,6 +3,7 @@
 namespace App\DI;
 
 use App\ConsoleModule\Commands\CleanupCommand;
+use App\ConsoleModule\Commands\CreateAdminCommand;
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
 use App\Core\AccessAuthorizator;
@@ -26,6 +27,7 @@ use App\Forms\UsernameFormControlFactory;
 use App\Latte\TimeAgoFilter;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\ActivationFacade;
+use App\Model\Facade\AdministratorCreateFacade;
 use App\Model\Facade\AdminRoleCreateFacade;
 use App\Model\Facade\AdminRoleDeleteFacade;
 use App\Model\Facade\AdminRoleRenameFacade;
@@ -182,6 +184,7 @@ class ServicesExtension extends CompilerExtension
         $database = $builder->parameters['database'] ?? null;
         assert(is_array($database) && is_array($database['default'] ?? null));
 
+        $builder->addDefinition($this->prefix('CreateAdminCommand'), new ServiceDefinition()->setType(CreateAdminCommand::class));
         $builder->addDefinition($this->prefix('CleanupCommand'), new ServiceDefinition()->setType(CleanupCommand::class));
         $builder->addDefinition($this->prefix('InfoCommand'), new ServiceDefinition()->setType(InfoCommand::class));
         $builder->addDefinition(
@@ -204,6 +207,7 @@ class ServicesExtension extends CompilerExtension
         // the signed in user: the typed id and entity (never the mixed getId())
         $builder->addDefinition($this->prefix('OwnPasswordConfirmation'), new ServiceDefinition()->setType(OwnPasswordConfirmation::class));
         $builder->addDefinition($this->prefix('AccountUseService'), new ServiceDefinition()->setType(AccountUseService::class));
+        $builder->addDefinition($this->prefix('AdministratorCreateFacade'), new ServiceDefinition()->setType(AdministratorCreateFacade::class));
         $builder->addDefinition($this->prefix('AttemptLock'), new ServiceDefinition()->setType(AttemptLock::class));
         $builder->addDefinition($this->prefix('SignedInUser'), new ServiceDefinition()->setType(SignedInUser::class));
         $builder->addDefinition($this->prefix('LoginAttemptCheckService'), new ServiceDefinition()->setType(UserLoginAttemptCheckService::class));

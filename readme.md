@@ -144,9 +144,13 @@ to the log. A record lives 90 days at most.
 Sessions: since the migration `Version20261225040834` a session carries the session key of its user; every session started
 before the deployment ends at its next request.
 
+The first administrator of a new installation (the fixtures are only in development):
+
+	php bin/console app:create-admin <username> <email> <name> <surname>
+
 **Not ready yet, finish before the first deployment:**
 
-- **E-mails:** the `mail:` section in `config/common.neon` is commented out, so the SMTP values of `prod.neon` are not used, and
-  no sender address (From) is set.
+- **E-mails:** set `mail:` in `prod.neon` (`smtp: true`, host, port, username, password, encryption). No sender address
+  (From) is set yet, an SMTP server may refuse such a mail.
 - **Behind a reverse proxy:** configure the trusted proxy (`http: proxy:`), otherwise every visitor has the IP address of the proxy
   and shares its limits of attempts.

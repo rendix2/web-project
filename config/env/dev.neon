@@ -24,3 +24,10 @@ services:
 	# Dump mails in folder
 	mail.mailer: Contributte\Mail\Mailer\FileMailer(%mailDir%)
 
+# the fixtures (accounts with known passwords) exist only in development: the package is in require-dev
+extensions:
+	nettrine.fixtures: Nettrine\Fixtures\DI\FixturesExtension
+
+nettrine.fixtures:
+	paths:
+		- %fixturesDir%

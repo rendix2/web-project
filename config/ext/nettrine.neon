@@ -1,7 +1,6 @@
 extensions:
 
     nettrine.migrations: Nettrine\Migrations\DI\MigrationsExtension
-    nettrine.fixtures: Nettrine\Fixtures\DI\FixturesExtension
     nettrine.extensions.beberlei: Nettrine\Extensions\Beberlei\DI\BeberleiBehaviorExtension
 
     #nettrine.cache: Nettrine\Cache\DI\CacheExtension(%debugMode%)
@@ -68,7 +67,3 @@ nettrine.migrations:
     directories:
         App\Database\Migrations: %migrationsDir%
     manager: default
-
-nettrine.fixtures:
-    paths:
-        - %fixturesDir%

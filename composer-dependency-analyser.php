@@ -70,11 +70,9 @@ $configuration = (new Configuration())
         'symfony/translation-contracts',
     ], [ErrorType::SHADOW_DEPENDENCY])
     ->ignoreErrorsOnExtension('ext-filter', [ErrorType::SHADOW_DEPENDENCY])
-    // RobotLoader is started by Nette\Bootstrap\Configurator (config, not a `use`), nettrine/fixtures is the console command
-    // `doctrine:fixtures:load` that `make db` runs: both stay in `require` (a decision of the project, not of the analyser)
+    // RobotLoader is started by Nette\Bootstrap\Configurator (config, not a `use`)
     ->ignoreErrorsOnPackages([
         'nette/robot-loader',
-        'nettrine/fixtures',
     ], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);
 
 // generated / git-ignored directories exist only after a test run or `codecept build`; a clean checkout (CI) has neither

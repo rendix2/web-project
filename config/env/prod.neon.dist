@@ -20,3 +20,5 @@ parameters:
         port: 465
         username: ""
         password: ""
+        # "ssl" for port 465, "tls" for 587
+        encryption:

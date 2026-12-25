@@ -1,4 +1,12 @@
 parameters:
+    # without SMTP (smtp: false) mails go through mail() of PHP; production sets these in prod.neon, development writes files
+    mail:
+        smtp: false
+        host: ''
+        port: 25
+        username: ''
+        password: ''
+        encryption: null
 
 
 application:
@@ -83,17 +91,13 @@ assets:
             path: css
 
 
-#mail:
-    #smtp: %mail.smtp%
-
-    #host: %mail.host%
-    #port: %mail.port%
-    #username: %mail.username%
-    #password: %mail.password%
-    #timeout: ...     # (int)
-    #encryption: ...  # (ssl|tls|null) výchozí je null (má alias 'secure')
-    #clientHost: ...  # (string) výchozí je $_SERVER['HTTP_HOST']
-    #persistent: ...  # (bool) výchozí je false
+mail:
+    smtp: %mail.smtp%
+    host: %mail.host%
+    port: %mail.port%
+    username: %mail.username%
+    password: %mail.password%
+    encryption: %mail.encryption%
 
 services:
     # the default authenticator of Nette\Security\User: as an IdentityHandler it checks the session at every request

@@ -103,12 +103,20 @@ class AutoLoginService
     {
         $cookie = $presenter->getHttpRequest()->getCookie(AutoLoginAuthenticator::COOKIE_NAME);
 
-        if (is_string($cookie)) {
-            try {
+        // by the device of the session too: a request that restored the session by the cookie has replaced its token, the hash of
+        // the cookie it came with finds nothing
+        $deviceId = $this->currentDeviceId($presenter);
+
+        try {
+            if (is_string($cookie)) {
                 $this->tokens->revoke($cookie);
-            } catch (DbalException $exception) {
-                $this->logger->log($exception, ILogger::EXCEPTION);
             }
+
+            if ($deviceId !== null) {
+                $this->tokens->revokeRecord($deviceId);
+            }
+        } catch (DbalException $exception) {
+            $this->logger->log($exception, ILogger::EXCEPTION);
         }
 
         $presenter->getHttpResponse()->deleteCookie(AutoLoginAuthenticator::COOKIE_NAME);

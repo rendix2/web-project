@@ -91,6 +91,17 @@ class AutoLoginTokenService
             ->execute();
     }
 
+    public function revokeRecord(int $id) : void
+    {
+        $this->em
+            ->createQueryBuilder()
+            ->delete(UserAutoLoginEntity::class, '_autoLogin')
+            ->where('_autoLogin.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->execute();
+    }
+
     public function revokeAll(UserEntity $user) : void
     {
         $this->em

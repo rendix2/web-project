@@ -8,6 +8,7 @@ use App\Model\Enum\MailType;
 use App\Service\LastAdministratorService;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
+use Nette\Http\Session;
 use Tests\Support\IntegrationTester;
 
 class AccountDeletionCest
@@ -46,6 +47,10 @@ class AccountDeletionCest
             ],
         );
         $I->see('Váš účet byl smazán.');
+        $stored = $I->grabService(Session::class)
+            ->getSection('Nette.Http.UserStorage/')
+            ->get('identity');
+        $I->assertNull($stored, 'The identity of the deleted account stayed in the session.');
 
         $I->assertNull($I->reload(UserEntity::class, $id));
         $I->assertSame(0, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $mail->emailTo]));

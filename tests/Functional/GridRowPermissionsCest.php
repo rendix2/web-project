@@ -4,8 +4,10 @@ namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\MailEntity;
+use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
+use App\Model\Enum\BuiltInRole;
 use App\Model\Enum\MailType;
 use Codeception\Attribute\Group;
 use DateTimeImmutable;
@@ -98,6 +100,24 @@ class GridRowPermissionsCest
         }
 
         $I->assertTrue($this->userExists($I, (string) $other->uuid));
+    }
+
+    public function theRoleOfTheAdministratorHasNoQuickEdit(FunctionalTester $I) : void
+    {
+        $admin = $this->em($I)->getRepository(RoleEntity::class)->findOneBy(['name' => BuiltInRole::Admin->value]);
+        $I->assertNotNull($admin);
+        $url = '/admin.role.list/?' . http_build_query(
+            [
+                'grid-id' => $admin->id,
+                'do' => 'grid-inlineEdit',
+            ],
+        );
+        $I->haveHttpHeader('Sec-Fetch-Site', 'same-origin');
+        $I->haveHttpHeader('X-Requested-With', 'XMLHttpRequest');
+
+        $I->sendAjaxGetRequest($url);
+
+        $I->seeRefused(403, 'quick edit of the role Admin');
     }
 
     private function deleteUrl(string $action, string $id) : string

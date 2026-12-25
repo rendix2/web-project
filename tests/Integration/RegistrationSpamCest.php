@@ -6,6 +6,7 @@ use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Attribute\Group;
 use Codeception\Util\Locator;
+use Contributte\Translation\Translator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -54,10 +55,19 @@ class RegistrationSpamCest
             }
         }
 
+        // a limited visitor does not learn which user names and addresses are taken
+        $taken = $I->createUser('inlimittaken');
+        $this->register($I, $taken->username, '');
+        $I->dontSee($I->grabService(Translator::class)->translate('admin-user-edit.form.username.exists', ['username' => $taken->username]));
+        $this->register($I, 'inlimitmail' . random_int(100000, 999999), '', $taken->email);
+        $I->dontSee($I->grabService(Translator::class)->translate('admin-user-edit.form.email.exists', ['email' => $taken->email]));
+        $emails[] = $taken->username . '@example.com';
+        $emails[] = $taken->email;
+
         $this->forgetAttempts($I, $emails);
     }
 
-    private function register(IntegrationTester $I, string $tag, string $homepage) : void
+    private function register(IntegrationTester $I, string $tag, string $homepage, ?string $email = null) : void
     {
         $I->amOnPage('/web.user.registration/');
         $I->submitForm(
@@ -66,7 +76,7 @@ class RegistrationSpamCest
                 'name' => 'Reg',
                 'surname' => 'Spam',
                 'username' => $tag,
-                'email' => $tag . '@example.com',
+                'email' => $email ?? $tag . '@example.com',
                 'password' => IntegrationTester::PASSWORD,
                 'password2' => IntegrationTester::PASSWORD,
                 'homepage' => $homepage,

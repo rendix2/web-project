@@ -15,6 +15,7 @@ use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\MailType;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
+use Nette\Http\Session;
 use Nette\Security\Passwords;
 use Nette\Utils\Random;
 use Tests\Support\IntegrationTester;
@@ -209,6 +210,15 @@ class WebUserPagesCest
         $I->dontSee('Úspěšně přihlášen');
     }
 
+    public function theSessionOfSignInEndsAfterTwoHoursWithoutStayLoggedIn(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('inshort');
+
+        $I->login($user->username, IntegrationTester::PASSWORD);
+
+        $this->assertSessionLasts($I, 2 * 3600);
+    }
+
     public function stayLoggedInIssuesToken(IntegrationTester $I) : void
     {
         $user = $I->createUser('instay');
@@ -223,6 +233,7 @@ class WebUserPagesCest
             ],
         );
         $I->see('Úspěšně přihlášen');
+        $this->assertSessionLasts($I, 14 * 86400);
 
         $autoLogin = $I->em()->getRepository(UserAutoLoginEntity::class)->findOneBy(['user' => $user->id]);
         $I->assertNotNull($autoLogin, '"Stay logged in" did not issue a token.');
@@ -249,6 +260,10 @@ class WebUserPagesCest
         $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
 
         $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]), 'The logout left the token.');
+        $stored = $I->grabService(Session::class)
+            ->getSection('Nette.Http.UserStorage/')
+            ->get('identity');
+        $I->assertNull($stored, 'The identity stayed in the session after the sign out.');
         $I->seeLoginIsRequired('/web.user.change-password/');
     }
 
@@ -522,6 +537,16 @@ class WebUserPagesCest
         $I->seePageIsRefused('/web.user.forget-password.change/?userId=' . $user->id . '&forgetKey=wrong', 404);
         $I->seePageIsRefused('/web.user.forget-password.change/?userId=' . $user->id . '&forgetKey=' . $key, 403);
         $I->assertSame(0, $I->em()->getRepository(UserPasswordRequestEntity::class)->count(['user' => $user->id]), 'The expired request stayed.');
+    }
+
+    private function assertSessionLasts(IntegrationTester $I, int $seconds) : void
+    {
+        $delta = $I->grabService(Session::class)
+            ->getSection('Nette.Http.UserStorage/')
+            ->get('expireDelta');
+
+        $I->assertIsInt($delta);
+        $I->assertEqualsWithDelta($seconds, $delta, 60);
     }
 
     private function userWithHistory(IntegrationTester $I, string $label) : UserEntity

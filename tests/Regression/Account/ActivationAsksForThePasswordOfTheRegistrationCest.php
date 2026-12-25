@@ -6,6 +6,7 @@ use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
 use App\Service\LinkTokenService;
 use Codeception\Util\Locator;
+use Contributte\Translation\Translator;
 use DateTimeImmutable;
 use Tests\Support\RegressionTester;
 
@@ -35,6 +36,8 @@ class ActivationAsksForThePasswordOfTheRegistrationCest
         foreach ($guesses as $guess) {
             $I->amOnPage($url);
             $I->submitForm($form, ['password' => $guess]);
+            $key = $guess === '' ? 'required' : 'notMatch';
+            $I->see($I->grabService(Translator::class)->translate('web-user-activation.form.password.' . $key));
             $I->assertFalse($this->isActive($I, $user), 'Activated with "' . $guess . '".');
         }
 

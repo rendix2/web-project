@@ -5,6 +5,7 @@ namespace Tests\Security\Authorization;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BuiltInRole;
 use Codeception\Util\Locator;
+use Contributte\Translation\Translator;
 use Tests\Support\SecurityTester;
 
 /**
@@ -28,6 +29,8 @@ class OwnCredentialsNeedTheCurrentPasswordCest
             $I->amOnPage($url);
             $I->submitForm(Locator::find('form', ['id' => 'frm-userPassword-form']), $values + ['currentPassword' => $current]);
             $I->assertSame($hash, $this->reload($I, $admin)->password);
+            $key = $current === '' ? 'required' : 'notMatch';
+            $I->see($I->grabService(Translator::class)->translate('admin-user-edit.form.currentPassword.' . $key));
         }
 
         $I->amOnPage($url);

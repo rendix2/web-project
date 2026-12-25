@@ -157,8 +157,8 @@ class UserLoginAttemptCheckService
         $attempt->ipAddress = $ipAddress;
         $attempt->userAgent = $this->browserName->current();
 
+        // saved by the flush of the caller: the end of the transaction of claim(), describe() of logAttempt()
         $this->em->persist($attempt);
-        $this->em->flush();
 
         return $attempt;
     }

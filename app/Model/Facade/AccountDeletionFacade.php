@@ -50,7 +50,8 @@ class AccountDeletionFacade
                         $history[] = $email->email;
                     }
 
-                    $emails = $this->rule->emailKeys($user->email, $history);
+                    // an old address of the account may be the address of another one today: its mails and attempts are not ours
+                    $emails = array_values(array_diff($this->rule->emailKeys($user->email, $history), $this->emailsOfOthers($user, $history)));
                     $username = $this->rule->usernameKey($user->username);
 
                     $this->em
@@ -90,5 +91,40 @@ class AccountDeletionFacade
                     return AccountDeletionResult::Deleted;
                 }
             );
+    }
+
+    /**
+     * The addresses of the history that are the current e-mail of another account, lower case.
+     *
+     * @param list<string> $history
+     * @return list<string>
+     */
+    private function emailsOfOthers(UserEntity $user, array $history) : array
+    {
+        if ($history === []) {
+            return [];
+        }
+
+        /** @var list<string> $emails */
+        $emails = $this->em
+            ->getRepository(UserEntity::class)
+            ->createQueryBuilder('_user')
+            ->select('LOWER(_user.email)')
+
+            ->where('LOWER(_user.email) IN (:emails)')
+            ->setParameter(
+                'emails',
+                $this->rule
+                    ->emailKeys($user->email, $history),
+                ArrayParameterType::STRING,
+            )
+
+            ->andWhere('_user.id <> :id')
+            ->setParameter('id', $user->id)
+
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return $emails;
     }
 }

@@ -4,11 +4,13 @@ namespace Tests\Regression\Account;
 
 use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\MailEntity;
+use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Enum\MailType;
+use App\Model\Facade\AccountDeletionFacade;
 use App\Service\FormAttemptService;
 use App\Service\MailLogService;
 use DateTimeImmutable;
@@ -75,6 +77,40 @@ class AdminDeletingAnAccountForgetsItsTracesCest
             );
         } finally {
             $this->wipe($I, [$email, $other->email], [$username, $other->username]);
+        }
+    }
+
+    /**
+     * Symptom: deleting an account took the rows of another one that uses an address the deleted account had before.
+     * Cause: every address of the history was deleted, also one that belongs to somebody else now.
+     * Fix: an address of another account is left alone.
+     * Found: 2026-12-25 reading the facade.
+     */
+    public function anOldAddressThatAnotherAccountUsesNowKeepsItsRows(RegressionTester $I) : void
+    {
+        $user = $I->createUser('delold');
+        $other = $I->createUser('deloldother');
+        $old = new UserEmailEntity(new DateTimeImmutable());
+        $old->user = $user;
+        $old->email = $other->email;
+        $user->addUserEmailEntity($old);
+        $I->em()->persist($old);
+        $this->addTraces($I, $other->email, $other->username);
+
+        try {
+            $I->grabService(AccountDeletionFacade::class)->delete($user);
+
+            $I->assertSame(
+                [
+                    'mail' => 1,
+                    'form attempt' => 1,
+                    'password request attempt' => 1,
+                    'login attempt' => 1,
+                ],
+                $this->counts($I, $other->email, $other->username),
+            );
+        } finally {
+            $this->wipe($I, [$other->email], [$other->username]);
         }
     }
 

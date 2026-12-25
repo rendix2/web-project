@@ -15,6 +15,7 @@ use App\Service\FormAttemptService;
 use Contributte\Translation\Translator;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
+use Nette\Http\IRequest;
 use stdClass;
 use Throwable;
 use Tracy\ILogger;
@@ -54,7 +55,10 @@ class RegistrationPresenter extends Presenter
         $emailControl = $this->emailFormControlFactory->create('admin-user-edit.form.email.label');
 
         // "it exists" is an answer about an account: an address that asked too often is not given it (onSuccess says why)
-        if ($this->formAttempts->isIpBlocked(FormAttemptType::Registration, $this->clientIp())) {
+        // (asked only of a submission: the page itself answers nothing)
+        $isSubmission = $this->getHttpRequest()->isMethod(IRequest::Post);
+
+        if ($isSubmission && $this->formAttempts->isIpBlocked(FormAttemptType::Registration, $this->clientIp())) {
             $usernameControl->withoutExistenceCheck();
             $emailControl->withoutExistenceCheck();
         }

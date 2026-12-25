@@ -9,6 +9,7 @@ use App\Service\LastAdministratorService;
 use App\Service\PendingRequestsService;
 use App\Service\UserLookupService;
 use App\UI\Admin\User\Edit\EditUserValues;
+use Doctrine\DBAL\LockMode;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -42,6 +43,10 @@ class AdminUserUpdateFacade
                     if (!$values->isActive && $this->administrators->isLast($userEntity)) {
                         return AdminUserUpdateResult::LastAdministrator;
                     }
+
+                    // read again under its lock: another request may have changed the account since it was loaded, and a value equal
+                    // to the old snapshot would not be written. AFTER the lock of the role Admin (isLast()), the one order of the two.
+                    $this->em->refresh($userEntity, LockMode::PESSIMISTIC_WRITE);
 
                     $wasActive = $userEntity->isActive;
 

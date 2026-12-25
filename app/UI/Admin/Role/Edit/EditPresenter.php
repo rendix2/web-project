@@ -12,6 +12,7 @@ use App\Model\Enum\AdminRoleResult;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\AdminRoleRenameFacade;
 use App\Service\RoleLookupService;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
@@ -102,6 +103,10 @@ class EditPresenter extends Presenter
 
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
+            $this->redrawControl('editFormWrapper');
+            $this->redrawControl('editForm');
+        } catch (UniqueConstraintViolationException) {
+            $form->addError('admin-role-edit.form.name.exists');
             $this->redrawControl('editFormWrapper');
             $this->redrawControl('editForm');
         } catch (Throwable $exception) {

@@ -9,6 +9,7 @@ use App\Model\Enum\AccessResource;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\AdminRoleCreateFacade;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
@@ -66,6 +67,9 @@ class CreatePresenter extends Presenter
 
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
+        } catch (UniqueConstraintViolationException) {
+            $form->addError('admin-role-edit.form.name.exists');
+            $this->redrawControl();
         } catch (DbalException $exception) {
             $this->logger->log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();

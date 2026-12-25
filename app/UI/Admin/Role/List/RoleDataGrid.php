@@ -16,6 +16,7 @@ use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
 use Nette\Forms\Form;
@@ -184,6 +185,10 @@ class RoleDataGrid
 
             try {
                 $result = $this->renameFacade->rename($roleEntity, $edit);
+            } catch (UniqueConstraintViolationException) {
+                $this->flash(FlashType::Danger, $this->translator->translate('admin-role-edit.form.name.exists'));
+
+                return;
             } catch (DbalException $exception) {
                 $this->logger->log($exception, ILogger::EXCEPTION);
                 $this->flash(FlashType::Danger, $this->translator->translate('messages.operationFailed'));

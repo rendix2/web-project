@@ -148,6 +148,11 @@ The first administrator of a new installation (the fixtures are only in developm
 
 	php bin/console app:create-admin <username> <email> <name> <surname>
 
+Roles: the migration `Version20261225053021` makes the name of a role unique (ignoring case) and fails while two roles share one.
+Find them before the deployment and rename all but one:
+
+	SELECT lower(name), count(*) FROM role GROUP BY lower(name) HAVING count(*) > 1;
+
 **Not ready yet, finish before the first deployment:**
 
 - **E-mails:** set `mail:` in `prod.neon` (`smtp: true`, host, port, username, password, encryption). No sender address

@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Database\AttemptLock;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\FormAttemptEntity;
 use App\Model\Enum\FormAttemptType;
@@ -18,8 +19,42 @@ class FormAttemptService
         private readonly EntityManagerDecorator $em,
         private readonly ClockInterface $clock,
         private readonly AttemptLimitRule $limits,
+        private readonly AttemptLock $lock,
     )
     {
+    }
+
+    /**
+     * Whether the form may be used; if so the attempt is counted in the same step, so two at once do not both take the last one.
+     * What is limited (IP address, e-mail) is said by the type.
+     */
+    public function claim(FormAttemptType $type, string $email, string $ipAddress) : bool
+    {
+        $keys = [];
+
+        if ($type->limitsIp()) {
+            $keys[] = $type->value . ':ip:' . $ipAddress;
+        }
+
+        if ($type->limitsEmail()) {
+            $keys[] = $type->value . ':email:' . $this->limits->emailKey($email);
+        }
+
+        return $this->lock
+            ->synchronized(
+                $keys,
+                function () use ($type, $email, $ipAddress) : bool {
+                    $ipBlocked = $type->limitsIp() && $this->isIpBlocked($type, $ipAddress);
+
+                    if ($ipBlocked || ($type->limitsEmail() && $this->isEmailBlocked($type, $email))) {
+                        return false;
+                    }
+
+                    $this->log($type, $email, $ipAddress);
+
+                    return true;
+                },
+            );
     }
 
     public function log(FormAttemptType $type, string $email, string $ipAddress) : void

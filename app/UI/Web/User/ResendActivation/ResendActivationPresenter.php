@@ -56,9 +56,7 @@ class ResendActivationPresenter extends Presenter
         $ip = $this->getHttpRequest()->getRemoteAddress() ?? '0.0.0.0';
         $type = FormAttemptType::ActivationResend;
 
-        if (!$this->formAttempts->isIpBlocked($type, $ip) && !$this->formAttempts->isEmailBlocked($type, $values->email)) {
-            $this->formAttempts->log($type, $values->email, $ip);
-
+        if ($this->formAttempts->claim($type, $values->email, $ip)) {
             try {
                 $this->activationFacade->resendActivation($values->email);
             } catch (Throwable $exception) {

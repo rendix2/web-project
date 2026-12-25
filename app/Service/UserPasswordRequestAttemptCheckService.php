@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Database\AttemptLock;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Rule\IpAddressRule;
@@ -27,6 +28,7 @@ class UserPasswordRequestAttemptCheckService
         private readonly ClockInterface $clock,
         private readonly PasswordRequestAttemptRule $limits,
         private readonly IpAddressRule $ips,
+        private readonly AttemptLock $lock,
     )
     {
     }
@@ -43,6 +45,31 @@ class UserPasswordRequestAttemptCheckService
 
         $this->em->persist($userPasswordRequestAttemptEntity);
         $this->em->flush();
+    }
+
+    /**
+     * Whether the request may be made; if so it is counted in the same step, so two at once do not both take the last one.
+     */
+    public function claim(string $email, string $ipAddress) : bool
+    {
+        $keys = [
+            'reset:ip:' . $ipAddress,
+            'reset:email:' . $this->limits->emailKey($email),
+        ];
+
+        return $this->lock
+            ->synchronized(
+                $keys,
+                function () use ($email, $ipAddress) : bool {
+                    if ($this->isIpBlocked($ipAddress) || $this->isEmailBlocked($email)) {
+                        return false;
+                    }
+
+                    $this->logAttempt($email, $ipAddress);
+
+                    return true;
+                },
+            );
     }
 
     public function isIpBlocked(string $ipAddress) : bool

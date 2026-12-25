@@ -29,18 +29,17 @@ class CurrentPasswordCheckService
     {
         $type = FormAttemptType::CurrentPassword;
 
+        // counted before the password is verified; the right one forgets the attempts
+        $claimed = $this->attempts->claim($type, $user->email, $this->request->getRemoteAddress() ?? '0.0.0.0');
+
         $result = $this->rule
             ->decide(
-                $this->attempts->isEmailBlocked($type, $user->email),
+                !$claimed,
                 fn () : bool => $this->passwords->isCurrent($user, $plain),
             );
 
         if ($result === CurrentPasswordResult::Correct) {
             $this->attempts->clear($type, $user->email);
-        }
-
-        if ($result === CurrentPasswordResult::Wrong) {
-            $this->attempts->log($type, $user->email, $this->request->getRemoteAddress() ?? '0.0.0.0');
         }
 
         return $result;

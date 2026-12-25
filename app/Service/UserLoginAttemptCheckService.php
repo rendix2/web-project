@@ -2,10 +2,13 @@
 
 namespace App\Service;
 
+use App\Database\AttemptLock;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
+use App\Model\Enum\LoginVerdict;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LoginAttemptRule;
+use App\Model\Rule\LoginRule;
 use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;
 use Psr\Clock\ClockInterface;
@@ -19,25 +22,54 @@ class UserLoginAttemptCheckService
         private readonly ClockInterface $clock,
         private readonly LoginAttemptRule $limits,
         private readonly IpAddressRule $ips,
+        private readonly AttemptLock $lock,
+        private readonly LoginRule $loginRule,
     )
     {
     }
 
     public function logAttempt(string $username, string $ipAddress) : void
     {
-        if (!$this->ips->isValid($ipAddress)) {
-            throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
-        }
+        $this->describe($this->record($username, $ipAddress));
+    }
 
-        $geoIpArray = $this->geoIpService->getInfo($ipAddress);
+    /**
+     * Counts the attempt BEFORE the password is verified, in one step with the question whether it may be made: of two requests
+     * at once only one gets the last attempt. The row of an attempt that turns out not to count goes by release() or
+     * clearAttempts().
+     */
+    public function claim(string $username, string $ipAddress) : UserLoginAttemptEntity|LoginVerdict
+    {
+        $keys = [
+            'login:ip:' . $ipAddress,
+            'login:name:' . $this->limits->usernameKey($username),
+        ];
 
-        $userLoginAttemptEntity = new UserLoginAttemptEntity($this->clock->now());
-        $userLoginAttemptEntity->username = $this->limits->usernameKey($username);
-        $userLoginAttemptEntity->ipAddress = $ipAddress;
-        $userLoginAttemptEntity->userAgent = $this->browserName->current();
-        $userLoginAttemptEntity->countryCode = $geoIpArray['country'];
+        return $this->lock
+            ->synchronized(
+                $keys,
+                function () use ($username, $ipAddress) : UserLoginAttemptEntity|LoginVerdict {
+                    $blocked = $this->loginRule
+                        ->blockedBy($this->isIpBlocked($ipAddress), fn () : bool => $this->isUserNameBlocked($username));
 
-        $this->em->persist($userLoginAttemptEntity);
+                    return $blocked ?? $this->record($username, $ipAddress);
+                },
+            );
+    }
+
+    /**
+     * Where the failed attempt came from: asked outside the lock, it is an HTTP call.
+     */
+    public function describe(UserLoginAttemptEntity $attempt) : void
+    {
+        $attempt->countryCode = $this->geoIpService->getInfo($attempt->ipAddress)['country'];
+
+        $this->em->flush();
+    }
+
+    public function release(UserLoginAttemptEntity $attempt) : void
+    {
+        $this->em->remove($attempt);
         $this->em->flush();
     }
 
@@ -112,5 +144,22 @@ class UserLoginAttemptCheckService
 
             ->getQuery()
             ->execute();
+    }
+
+    private function record(string $username, string $ipAddress) : UserLoginAttemptEntity
+    {
+        if (!$this->ips->isValid($ipAddress)) {
+            throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
+        }
+
+        $attempt = new UserLoginAttemptEntity($this->clock->now());
+        $attempt->username = $this->limits->usernameKey($username);
+        $attempt->ipAddress = $ipAddress;
+        $attempt->userAgent = $this->browserName->current();
+
+        $this->em->persist($attempt);
+        $this->em->flush();
+
+        return $attempt;
     }
 }

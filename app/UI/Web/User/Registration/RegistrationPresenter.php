@@ -110,7 +110,7 @@ class RegistrationPresenter extends Presenter
 
         $ip = $this->clientIp();
 
-        if ($this->formAttempts->isIpBlocked(FormAttemptType::Registration, $ip)) {
+        if (!$this->formAttempts->claim(FormAttemptType::Registration, $values->email, $ip)) {
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = FlashType::Danger;
@@ -123,8 +123,6 @@ class RegistrationPresenter extends Presenter
         }
 
         try {
-            $this->formAttempts->log(FormAttemptType::Registration, $values->email, $ip);
-
             // a filled honeypot: nothing is created, the robot is told the same as a person
             if ($values->homepage === '') {
                 $this->registrationFacade->register($values);

@@ -40,11 +40,9 @@ class PasswordResetRequestFacade
 
     public function request(string $email, string $ipAddress) : PasswordResetRequestResult
     {
-        if ($this->attempts->isIpBlocked($ipAddress) || $this->attempts->isEmailBlocked($email)) {
+        if (!$this->attempts->claim($email, $ipAddress)) {
             return PasswordResetRequestResult::Handled;
         }
-
-        $this->attempts->logAttempt($email, $ipAddress);
 
         $userEntity = $this->em->getRepository(UserEntity::class)->findOneByEmail($email);
 

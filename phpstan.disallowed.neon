@@ -94,6 +94,8 @@ parameters:
             message: 'hand-written SQL: use a QueryBuilder (QueriesUseTheQueryBuilderCest)'
             allowIn:
                 - app/Database/Migrations/*
+                # pg_advisory_xact_lock: a lock of something that is not a row yet, no QueryBuilder says it
+                - app/Database/AttemptLock.php
                 - tests/*
         -
             method: 'Doctrine\ORM\EntityManagerInterface::createQuery()'

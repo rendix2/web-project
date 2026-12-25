@@ -15,6 +15,22 @@ enum FormAttemptType : string
     case EmailChange = 'email_change';
 
     /**
+     * Whether the attempts of one IP address are limited; the current password is asked only of a signed in user.
+     */
+    public function limitsIp() : bool
+    {
+        return $this !== self::CurrentPassword;
+    }
+
+    /**
+     * Whether the attempts of one e-mail are limited; a registration may be repeated for an address after a mistake.
+     */
+    public function limitsEmail() : bool
+    {
+        return $this !== self::Registration;
+    }
+
+    /**
      * How many attempts are allowed within windowSeconds().
      */
     public function maxAttempts() : int

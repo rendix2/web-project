@@ -53,7 +53,11 @@ class AnEmailChangeDuringAPasswordChangeIsRefusedCest
                 [
                     'isIpBlocked' => false,
                     'isEmailBlocked' => false,
-                    'log' => $change,
+                    'claim' => function () use ($change) : bool {
+                        $change();
+
+                        return true;
+                    },
                     'clear' => null,
                 ],
             ),

@@ -7,11 +7,13 @@ use App\Core\SessionIdentityService;
 use App\Core\UsernameAndPasswordAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
+use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Rule\LoginRule;
 use App\Service\UserLoginAttemptCheckService;
 use App\Service\UserPasswordService;
 use ArrayObject;
 use Codeception\Stub;
+use DateTimeImmutable;
 use Nette\Http\IRequest;
 use Nette\Security\AuthenticationException;
 use Nette\Security\Passwords;
@@ -37,9 +39,9 @@ class UsernameAndPasswordAuthenticatorCest
         $error = $this->failure($I, $calls, 'nobody-' . random_int(100000, 999999), 'secret');
 
         $I->assertSame(UsernameAndPasswordAuthenticator::INVALID_CREDENTIALS, $error);
-        $I->assertSame(['hash', 'logAttempt'], $this->names($calls), 'An unknown username must hash the password and count as an attempt.');
-        $I->assertSame('secret', $this->argument($calls, 0, 1));
-        $I->assertSame('203.0.113.40', $this->argument($calls, 1, 2));
+        $I->assertSame(['claim', 'hash', 'describe'], $this->names($calls), 'An unknown username must hash the password and count as an attempt.');
+        $I->assertSame('secret', $this->argument($calls, 1, 1));
+        $I->assertSame('203.0.113.40', $this->argument($calls, 0, 2));
     }
 
     public function aWrongPasswordCountsAsFailedAttemptAndHashesNothingNew(MutationTester $I) : void
@@ -50,8 +52,8 @@ class UsernameAndPasswordAuthenticatorCest
         $error = $this->failure($I, $calls, $user->username, 'wrong password', false);
 
         $I->assertSame(UsernameAndPasswordAuthenticator::INVALID_CREDENTIALS, $error);
-        $I->assertSame(['verify', 'logAttempt'], $this->names($calls));
-        $I->assertSame($user->username, $this->argument($calls, 1, 1));
+        $I->assertSame(['claim', 'verify', 'describe'], $this->names($calls));
+        $I->assertSame($user->username, $this->argument($calls, 0, 1));
     }
 
     public function anInactiveAccountWithTheRightPasswordSaysSoAndKeepsTheAttempts(MutationTester $I) : void
@@ -62,7 +64,7 @@ class UsernameAndPasswordAuthenticatorCest
         $error = $this->failure($I, $calls, $user->username, MutationTester::PASSWORD, true);
 
         $I->assertSame(UsernameAndPasswordAuthenticator::NOT_ACTIVE, $error);
-        $I->assertSame(['verify'], $this->names($calls), 'Nothing is counted or cleared for an inactive account.');
+        $I->assertSame(['claim', 'verify', 'release'], $this->names($calls), 'Nothing stays counted and nothing is cleared for an inactive account.');
     }
 
     public function theRightPasswordClearsTheAttemptsOfThatUsernameAndSavesRehashedPassword(MutationTester $I) : void
@@ -74,8 +76,8 @@ class UsernameAndPasswordAuthenticatorCest
         $identity = $this->authenticator($I, $calls, true, true)->authenticate($user->username, MutationTester::PASSWORD);
 
         $I->assertSame($id, $identity->getId());
-        $I->assertSame(['verify', 'clearAttempts', 'rehashIfNeeded'], $this->names($calls));
-        $I->assertSame($user->username, $this->argument($calls, 1, 1));
+        $I->assertSame(['claim', 'verify', 'clearAttempts', 'rehashIfNeeded'], $this->names($calls));
+        $I->assertSame($user->username, $this->argument($calls, 2, 1));
         $I->em()->clear();
         $stored = $I->em()->getRepository(UserEntity::class)->find($id);
         $I->assertNotNull($stored);
@@ -93,7 +95,7 @@ class UsernameAndPasswordAuthenticatorCest
 
         $I->em()->clear();
         $I->assertSame($original, $I->em()->getRepository(UserEntity::class)->find($id)?->password);
-        $I->assertSame(['verify', 'clearAttempts', 'rehashIfNeeded'], $this->names($calls));
+        $I->assertSame(['claim', 'verify', 'clearAttempts', 'rehashIfNeeded'], $this->names($calls));
     }
 
     /**
@@ -137,10 +139,16 @@ class UsernameAndPasswordAuthenticatorCest
             Stub::makeEmpty(
                 UserLoginAttemptCheckService::class,
                 [
-                    'isIpBlocked' => false,
-                    'isUserNameBlocked' => false,
-                    'logAttempt' => static function (string $username, string $ip) use ($calls) : void {
-                        $calls->append(['logAttempt', $username, $ip]);
+                    'claim' => static function (string $username, string $ip) use ($calls) : UserLoginAttemptEntity {
+                        $calls->append(['claim', $username, $ip]);
+
+                        return new UserLoginAttemptEntity(new DateTimeImmutable());
+                    },
+                    'describe' => static function () use ($calls) : void {
+                        $calls->append(['describe']);
+                    },
+                    'release' => static function () use ($calls) : void {
+                        $calls->append(['release']);
                     },
                     'clearAttempts' => static function (string $username) use ($calls) : void {
                         $calls->append(['clearAttempts', $username]);

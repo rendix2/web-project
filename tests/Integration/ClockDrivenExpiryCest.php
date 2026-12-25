@@ -3,6 +3,7 @@
 namespace Tests\Integration;
 
 use App\Core\AutoLoginTokenService;
+use App\Database\AttemptLock;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\UserAutoLoginEntity;
@@ -47,7 +48,12 @@ class ClockDrivenExpiryCest
     public function aLimitWindowEndsAtTheSecondTheTypeSays(IntegrationTester $I) : void
     {
         $type = FormAttemptType::CurrentPassword;
-        $real = new FormAttemptService($I->grabService(EntityManagerDecorator::class), new FixedClock(new DateTimeImmutable()), new AttemptLimitRule());
+        $real = new FormAttemptService(
+            $I->grabService(EntityManagerDecorator::class),
+            new FixedClock(new DateTimeImmutable()),
+            new AttemptLimitRule(),
+            $I->grabService(AttemptLock::class),
+        );
 
         for ($i = 0; $i < $type->maxAttempts(); $i++) {
             $real->log($type, self::EMAIL, '127.0.0.9');
@@ -60,12 +66,14 @@ class ClockDrivenExpiryCest
         $inside = new FormAttemptService(
             $I->grabService(EntityManagerDecorator::class),
             new FixedClock($loggedAt->modify('+' . ($window - 5) . ' seconds')),
-            new AttemptLimitRule()
+            new AttemptLimitRule(),
+            $I->grabService(AttemptLock::class),
         );
         $past = new FormAttemptService(
             $I->grabService(EntityManagerDecorator::class),
             new FixedClock($loggedAt->modify('+' . ($window + 5) . ' seconds')),
-            new AttemptLimitRule()
+            new AttemptLimitRule(),
+            $I->grabService(AttemptLock::class),
         );
 
         $I->assertTrue($inside->isEmailBlocked($type, self::EMAIL));

@@ -6,13 +6,16 @@
 // Started by Tests\Support\Concurrency\WorkerProcess, never by hand and never against another database than the test one.
 
 use App\Bootstrap;
+use App\Core\UsernameAndPasswordAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\AdminUserRoleRemoveFacade;
 use App\Model\Facade\AdminUserUpdateFacade;
+use App\Model\Facade\PasswordResetRequestFacade;
 use App\Model\Facade\RegistrationFacade;
+use App\Service\CurrentPasswordCheckService;
 use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Web\User\Registration\RegistrationValues;
 use Doctrine\DBAL\Connection;
@@ -80,6 +83,15 @@ try {
         $values->homepage = '';
         $container->getByType(RegistrationFacade::class)->register($values);
         $result = 'Registered';
+    } elseif ($action === 'login') {
+        $container->getByType(UsernameAndPasswordAuthenticator::class)->authenticate($text($job['username'] ?? ''), 'Wrong-password-1');
+        $result = 'SignedIn';
+    } elseif ($action === 'reset') {
+        $result = $container->getByType(PasswordResetRequestFacade::class)->request($text($job['email'] ?? ''), '203.0.113.77')->name;
+    } elseif ($action === 'currentPassword') {
+        $user = $em->find(UserEntity::class, $userId);
+        assert($user instanceof UserEntity);
+        $result = $container->getByType(CurrentPasswordCheckService::class)->check($user, 'Wrong-password-1')->name;
     } else {
         throw new InvalidArgumentException('Unknown action ' . $action);
     }

@@ -15,6 +15,7 @@ use App\Core\PresenterAccessService;
 use App\Core\SessionIdentityService;
 use App\Core\SignedInUser;
 use App\Core\Translation\UserLocaleService;
+use App\Database\AttemptLock;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\Mapper\RoleFormMapper;
 use App\Forms\Mapper\UserFormMapper;
@@ -198,6 +199,7 @@ class ServicesExtension extends CompilerExtension
         $builder = $this->getContainerBuilder();
 
         // the signed in user: the typed id and entity (never the mixed getId())
+        $builder->addDefinition($this->prefix('AttemptLock'), new ServiceDefinition()->setType(AttemptLock::class));
         $builder->addDefinition($this->prefix('SignedInUser'), new ServiceDefinition()->setType(SignedInUser::class));
         $builder->addDefinition($this->prefix('LoginAttemptCheckService'), new ServiceDefinition()->setType(UserLoginAttemptCheckService::class));
 

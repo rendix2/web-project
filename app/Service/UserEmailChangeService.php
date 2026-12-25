@@ -13,6 +13,7 @@ use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\RecordIdRule;
 use Contributte\Mailing\IMailBuilderFactory;
+use Doctrine\DBAL\LockMode;
 use Exception;
 use Nette\Localization\Translator;
 use Psr\Clock\ClockInterface;
@@ -52,14 +53,6 @@ class UserEmailChangeService
     {
         $newEmail = $this->emailRule->normalize($newEmail);
 
-        $this->em
-            ->createQueryBuilder()
-            ->delete(UserEmailChangeRequestEntity::class, '_request')
-            ->where('_request.user = :user')
-            ->setParameter('user', $user)
-            ->getQuery()
-            ->execute();
-
         $token = $this->linkTokens->generate();
         $cancelToken = $this->linkTokens->generate();
 
@@ -69,8 +62,29 @@ class UserEmailChangeService
         $request->tokenHash = $this->linkTokens->hash($token);
         $request->cancelTokenHash = $this->linkTokens->hash($cancelToken);
 
-        // saved by the flush of the first mail (send()); a mail that cannot be sent removes it again below
-        $this->em->persist($request);
+        // saved BEFORE the mails and under the lock of the user (as a change of the password takes it): either the change comes
+        // later and ends this request, or it has happened and nothing is saved
+        $this->em
+            ->wrapInTransaction(
+                function () use ($user, $request) : void {
+                    $checkedWith = $user->password;
+                    $this->em->refresh($user, LockMode::PESSIMISTIC_WRITE);
+
+                    if ($user->password !== $checkedWith) {
+                        throw new EmailChangeException('The password changed while the request was being made.');
+                    }
+
+                    $this->em
+                        ->createQueryBuilder()
+                        ->delete(UserEmailChangeRequestEntity::class, '_request')
+                        ->where('_request.user = :user')
+                        ->setParameter('user', $user)
+                        ->getQuery()
+                        ->execute();
+
+                    $this->em->persist($request);
+                }
+            );
 
         try {
             $this->send(

@@ -12,6 +12,7 @@ use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Rule\RetentionRule;
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Psr\Clock\ClockInterface;
 
@@ -41,7 +42,11 @@ class CleanupFacade
         $geoIp = $this->retention->geoIpOlderThan($now);
         $expired = $this->retention->expiredBefore($now);
 
+        // first: the accounts take their activation with them (the database cascades)
+        $unactivated = $this->deleteNeverActivated($activations);
+
         return [
+            'accounts never activated' => $unactivated,
             'login attempts' => $this->count(
                 $this->em
                     ->createQueryBuilder()
@@ -116,6 +121,40 @@ class CleanupFacade
                     ->execute()
             ),
         ];
+    }
+
+    /**
+     * An inactive account whose activation expired long ago: nobody can activate it any more, and it keeps its username and e-mail.
+     * An account an administrator deactivated has no activation (UserEntity::forgetActivationDecidedByAdmin()) and stays.
+     */
+    private function deleteNeverActivated(DateTimeImmutable $expiredBefore) : int
+    {
+        /** @var list<UserActivationEntity> $activations */
+        $activations = $this->em
+            ->getRepository(UserActivationEntity::class)
+            ->createQueryBuilder('_activation')
+            ->addSelect('_user')
+            ->join('_activation.user', '_user')
+            ->where('_activation.validUntil < :limit')
+            ->setParameter('limit', $expiredBefore, Types::DATETIMETZ_IMMUTABLE)
+            ->andWhere('_user.isActive = :active')
+            ->setParameter('active', false)
+            ->getQuery()
+            ->getResult();
+
+        $users = [];
+
+        foreach ($activations as $activation) {
+            $users[$activation->user->id] = $activation->user;
+        }
+
+        foreach ($users as $user) {
+            $this->em->remove($user);
+        }
+
+        $this->em->flush();
+
+        return count($users);
     }
 
     private function count(mixed $deleted) : int

@@ -95,12 +95,19 @@ class CleanupFacadeWindowsCest
             }
         }
 
+        $never = $I->createUser('incleannever', false);
+        $abandoned = new UserActivationEntity(new DateTimeImmutable());
+        $abandoned->user = $never;
+        $abandoned->activationKeyHash = hash('sha256', 'never' . $tag);
+        $abandoned->validUntil = new DateTimeImmutable('-31 days');
+        $I->em()->persist($abandoned);
         $I->em()->flush();
 
         $report = $I->grabService(CleanupFacade::class)->cleanUp();
 
         $I->assertSame(
             [
+                'accounts never activated',
                 'login attempts',
                 'password reset attempts',
                 'form attempts',

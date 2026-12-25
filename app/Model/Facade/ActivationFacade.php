@@ -9,6 +9,7 @@ use App\Model\Enum\MailType;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\RecordIdRule;
 use App\Model\Rule\ResendActivationRule;
+use App\Service\AccountUseService;
 use App\Service\LinkTokenService;
 use App\Service\RegistrationMailService;
 use Psr\Clock\ClockInterface;
@@ -26,6 +27,7 @@ class ActivationFacade
         private readonly ClockInterface $clock,
         private readonly ExpiryRule $expiry,
         private readonly ResendActivationRule $resendRule,
+        private readonly AccountUseService $accountUse,
     )
     {
     }
@@ -80,7 +82,8 @@ class ActivationFacade
                 function () use ($email) : void {
                     $userEntity = $this->em->getRepository(UserEntity::class)->findOneByEmail($email);
 
-                    if ($userEntity === null) {
+                    // a used account is not waiting for its activation, whatever row is left with it
+                    if ($userEntity === null || $this->accountUse->isUsed($userEntity)) {
                         return;
                     }
 

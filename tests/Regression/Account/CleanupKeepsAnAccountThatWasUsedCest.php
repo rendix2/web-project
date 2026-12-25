@@ -6,12 +6,14 @@ use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginEntity;
 use App\Model\Enum\LoginMethod;
+use App\Model\Facade\ActivationFacade;
 use App\Model\Facade\CleanupFacade;
 use DateTimeImmutable;
 use Tests\Support\RegressionTester;
 
 /**
- * Symptom: the cleanup deletes an account that was used and later deactivated, with everything it owns.
+ * Symptom: the cleanup deletes an account that was used and later deactivated, with everything it owns; a new activation link lets
+ * such an account activate itself again.
  * Cause: "inactive with an expired activation" was taken for "never activated"; an account activated by an administrator before
  * the activation row was removed with it still has one.
  * Fix: an account that was changed after its registration, or has signed in, stays.
@@ -45,6 +47,27 @@ class CleanupKeepsAnAccountThatWasUsedCest
         }
 
         $I->assertSame([false, true, true], $left);
+    }
+
+    public function aUsedAccountGetsNoNewActivationLink(RegressionTester $I) : void
+    {
+        $signedIn = $this->withExpiredActivation($I, 'resendlogin');
+        $changed = $this->withExpiredActivation($I, 'resendchanged');
+
+        $login = new UserLoginEntity(new DateTimeImmutable('-60 days'));
+        $login->user = $signedIn;
+        $login->method = LoginMethod::Password;
+        $login->ipAddress = '127.0.0.1';
+        $I->em()->persist($login);
+        $changed->updatedAt = new DateTimeImmutable('-60 days');
+        $I->em()->flush();
+
+        $users = [$signedIn, $changed];
+
+        foreach ($users as $user) {
+            $I->grabService(ActivationFacade::class)->resendActivation($user->email);
+            $I->assertSame(0, $I->countSentMails($user->email));
+        }
     }
 
     private function withExpiredActivation(RegressionTester $I, string $label) : UserEntity

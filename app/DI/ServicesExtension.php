@@ -68,6 +68,7 @@ use App\Model\Rule\ResendActivationRule;
 use App\Model\Rule\RetentionRule;
 use App\Model\Rule\RowIdRule;
 use App\Model\Rule\SessionRule;
+use App\Service\AccountUseService;
 use App\Service\BrowserNameService;
 use App\Service\CurrentPasswordCheckService;
 use App\Service\DefaultLanguageService;
@@ -202,6 +203,7 @@ class ServicesExtension extends CompilerExtension
 
         // the signed in user: the typed id and entity (never the mixed getId())
         $builder->addDefinition($this->prefix('OwnPasswordConfirmation'), new ServiceDefinition()->setType(OwnPasswordConfirmation::class));
+        $builder->addDefinition($this->prefix('AccountUseService'), new ServiceDefinition()->setType(AccountUseService::class));
         $builder->addDefinition($this->prefix('AttemptLock'), new ServiceDefinition()->setType(AttemptLock::class));
         $builder->addDefinition($this->prefix('SignedInUser'), new ServiceDefinition()->setType(SignedInUser::class));
         $builder->addDefinition($this->prefix('LoginAttemptCheckService'), new ServiceDefinition()->setType(UserLoginAttemptCheckService::class));

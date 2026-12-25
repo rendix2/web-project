@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Database\EntityManagerDecorator;
+use App\Database\Types\IpAddressType;
 use App\Model\Entity\GeoIpCacheEntity;
 use App\Model\Rule\GeoIpRule;
 use Contributte\Guzzlette\ClientFactory;
@@ -55,13 +56,18 @@ class GeoIpService
             ];
         }
 
+        // two first sign ins at the same moment may store an address twice: the newest row counts
+        /** @var GeoIpCacheEntity|null $cache */
         $cache = $this->em
             ->getRepository(GeoIpCacheEntity::class)
-            ->findOneBy(
-                [
-                    'ipAddress' => $ip,
-                ]
-            );
+            ->createQueryBuilder('_geoIpCache')
+            ->where('_geoIpCache.ipAddress = :ipAddress')
+            ->setParameter('ipAddress', $ip, IpAddressType::NAME)
+            ->orderBy('_geoIpCache.updatedAt', 'DESC')
+            ->addOrderBy('_geoIpCache.id', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
 
         if ($cache !== null && $this->rules->isFresh($cache->updatedAt, $this->clock->now())) {
             return [

@@ -25,43 +25,47 @@ class LastAdministratorService
     }
 
     /**
-     * To be asked with the user as he is now, before the change is written into the entity, INSIDE the transaction that writes the
+     * To be asked before the change is written, INSIDE the transaction that writes the
      * change: the question is a read followed by a write, and two administrators who take each other away at the same moment would
      * both read "one other" (PostgreSQL reads committed rows) and both go on. The row of the role Admin is locked first and held until
      * the transaction ends, so the second one waits and counts again after the first has committed (`Concurrency/LastAdministratorCest`).
      */
     public function isLast(UserEntity $user) : bool
     {
-        $names = [];
+        // the lock first: what is read after it is what the other transaction has committed
+        $this->lockAdministrators();
 
-        foreach ($user->roles as $role) {
-            $names[] = $role->name;
-        }
+        // the database, not the entity: it was loaded before the lock and another request may have changed the account since
+        $isActiveAdministrator = $this->countActiveAdministrators($user, true) > 0;
 
         return $this->rule
             ->isLast(
-                $this->rule->isAdministrator($names),
-                $user->isActive,
-                function () use ($user) : int {
-                    $this->lockAdministrators();
-
-                    $others = $this->em
-                        ->getRepository(UserEntity::class)
-                        ->createQueryBuilder('_user')
-                        ->select('COUNT(_user.id)')
-                        ->join('_user.roles', '_role')
-                        ->where('_role.name = :admin')
-                        ->andWhere('_user.isActive = :active')
-                        ->andWhere('_user.id <> :id')
-                        ->setParameter('admin', BuiltInRole::Admin->value)
-                        ->setParameter('active', true)
-                        ->setParameter('id', $user->id)
-                        ->getQuery()
-                        ->getSingleScalarResult();
-
-                    return (int) $others;
-                },
+                $isActiveAdministrator,
+                $isActiveAdministrator,
+                fn () : int => $this->countActiveAdministrators($user, false),
             );
+    }
+
+    /**
+     * The active administrators: of this account only ($itself), or all the other ones.
+     */
+    private function countActiveAdministrators(UserEntity $user, bool $itself) : int
+    {
+        $query = $this->em
+            ->getRepository(UserEntity::class)
+            ->createQueryBuilder('_user')
+            ->select('COUNT(_user.id)')
+            ->join('_user.roles', '_role')
+            ->where('_role.name = :admin')
+            ->setParameter('admin', BuiltInRole::Admin->value)
+            ->andWhere('_user.isActive = :active')
+            ->setParameter('active', true);
+
+        $condition = $itself ? '_user.id = :id' : '_user.id <> :id';
+        $query->andWhere($condition)
+            ->setParameter('id', $user->id);
+
+        return (int) $query->getQuery()->getSingleScalarResult();
     }
 
     /**

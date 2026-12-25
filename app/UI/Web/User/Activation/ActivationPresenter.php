@@ -4,9 +4,11 @@ namespace App\UI\Web\User\Activation;
 
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
+use App\Model\Enum\ActivationResult;
 use App\Model\Enum\FlashType;
 use App\Model\Facade\ActivationFacade;
 use Nette\Application\UI\Presenter;
+use Nette\Forms\Form;
 use Nette\Localization\Translator;
 use stdClass;
 
@@ -31,11 +33,23 @@ class ActivationPresenter extends Presenter
         // the parameters are required, the form reads them
     }
 
-    public function activateFormSuccess() : void
+    public function activateFormSuccess(IconBootstrapForm $form) : void
     {
         $userId = $this->getParameter('userId');
         $key = $this->getParameter('key');
-        $activated = is_string($userId) && is_string($key) && $this->activations->activate($userId, $key);
+        $result = ActivationResult::InvalidLink;
+
+        if (is_string($userId) && is_string($key)) {
+            $result = $this->activations->activate($userId, $key, $form->getValues(ActivationValues::class)->password);
+        }
+
+        if ($result === ActivationResult::WrongPassword || $result === ActivationResult::Blocked) {
+            $form->addError($result === ActivationResult::Blocked ? 'web-user-activation.form.password.blocked' : 'web-user-activation.form.password.notMatch');
+
+            return;
+        }
+
+        $activated = $result === ActivationResult::Activated;
 
         $flash = new stdClass();
         $flash->place = 'general';
@@ -50,6 +64,11 @@ class ActivationPresenter extends Presenter
     {
         $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
+
+        $form->addPassword('password', 'web-user-activation.form.password.label')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
+            ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
+            ->setRequired('web-user-activation.form.password.required');
 
         $form->addSubmit('activate', 'web-user-activation.form.submit')
             ->setHtmlAttribute('class', 'btn-success')

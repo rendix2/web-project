@@ -41,7 +41,7 @@ class OpeningALinkChangesNothingCest
         $I->assertFalse($opened->isActive, 'Opening the link activated the account.');
         $I->assertSame(1, $I->em()->getRepository(UserActivationEntity::class)->count(['user' => $user->id]), 'Opening the link used the activation.');
 
-        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), ['password' => RegressionTester::PASSWORD]);
         $pressed = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($pressed);
         $I->assertTrue($pressed->isActive, 'The button did not activate the account.');

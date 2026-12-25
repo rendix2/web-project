@@ -37,7 +37,11 @@ class ResendActivationCest
         $key = $I->keyFromSentMail($user->email, 'key');
         $I->assertSame(hash('sha256', $key), $activation->activationKeyHash);
 
-        $I->pressLinkButton('/web.user.activation/?userId=' . $user->id . '&key=' . $key, Locator::find('form', ['id' => 'frm-activateForm']));
+        $I->pressLinkButton(
+            '/web.user.activation/?userId=' . $user->id . '&key=' . $key,
+            Locator::find('form', ['id' => 'frm-activateForm']),
+            ['password' => IntegrationTester::PASSWORD],
+        );
         $activated = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($activated);
         $I->assertTrue($activated->isActive);

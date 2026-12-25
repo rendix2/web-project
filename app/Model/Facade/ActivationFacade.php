@@ -5,11 +5,14 @@ namespace App\Model\Facade;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\ActivationResult;
+use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Enum\MailType;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\RecordIdRule;
 use App\Model\Rule\ResendActivationRule;
 use App\Service\AccountUseService;
+use App\Service\CurrentPasswordCheckService;
 use App\Service\LinkTokenService;
 use App\Service\RegistrationMailService;
 use Psr\Clock\ClockInterface;
@@ -28,14 +31,16 @@ class ActivationFacade
         private readonly ExpiryRule $expiry,
         private readonly ResendActivationRule $resendRule,
         private readonly AccountUseService $accountUse,
+        private readonly CurrentPasswordCheckService $passwords,
     )
     {
     }
 
     /**
-     * The link of the mail: false = no such user, a wrong or an already used key, or an expired one (the visitor is told only "invalid").
+     * The link of the mail and the password of the registration: who only registered the address of somebody else does not get the
+     * account by their click. An invalid link says nothing more (no such user, a wrong or used key, an expired one).
      */
-    public function activate(string $userId, #[\SensitiveParameter] string $key) : bool
+    public function activate(string $userId, #[\SensitiveParameter] string $key, #[\SensitiveParameter] string $password) : ActivationResult
     {
         $id = $this->recordIdRule->parse($userId);
         $activation = null;
@@ -58,7 +63,13 @@ class ActivationFacade
         }
 
         if ($activation === null || $this->expiry->isExpired($activation->validUntil, $this->clock->now())) {
-            return false;
+            return ActivationResult::InvalidLink;
+        }
+
+        $checked = $this->passwords->check($activation->user, $password);
+
+        if ($checked !== CurrentPasswordResult::Correct) {
+            return $checked === CurrentPasswordResult::Blocked ? ActivationResult::Blocked : ActivationResult::WrongPassword;
         }
 
         $activation->user->isActive = true;
@@ -67,7 +78,7 @@ class ActivationFacade
         $this->em->remove($activation);
         $this->em->flush();
 
-        return true;
+        return ActivationResult::Activated;
     }
 
     /**

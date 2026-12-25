@@ -1,6 +1,10 @@
 {
   "header": "Aktivace účtu",
-  "explanation": "Klepnutím na tlačítko účet aktivujete. Samotné otevření odkazu nic nemění.",
+  "explanation": "Zadejte heslo, které jste zvolili při registraci, a klepněte na tlačítko. Pokud jste se neregistrovali, nedělejte nic.",
+  "form.password.label": "Heslo z registrace",
+  "form.password.required": "Zadejte heslo z registrace",
+  "form.password.notMatch": "Heslo není správné",
+  "form.password.blocked": "Příliš mnoho pokusů, zkuste to později",
   "form.submit": "Aktivovat účet",
   "invalid": "Tento aktivační odkaz je neplatný nebo vypršel. Můžete si nechat poslat nový.",
   "success": "Váš účet byl úspěšně aktivován, nyní se můžete přihlásit."

@@ -1,6 +1,10 @@
 {
   "header": "Account activation",
-  "explanation": "Press the button to activate the account. Opening the link alone changes nothing.",
+  "explanation": "Enter the password you chose at registration and press the button. If you did not register, do nothing.",
+  "form.password.label": "Password of the registration",
+  "form.password.required": "Enter the password of the registration",
+  "form.password.notMatch": "The password is not correct",
+  "form.password.blocked": "Too many attempts, try again later",
   "form.submit": "Activate the account",
   "invalid": "This activation link is invalid or has expired. You can ask for a new one.",
   "success": "Your account has been activated, you can now log in."

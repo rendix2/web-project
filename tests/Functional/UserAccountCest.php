@@ -73,7 +73,7 @@ class UserAccountCest
         $I->assertFalse((bool) $em->getRepository(UserEntity::class)->find($userEntity->id)?->isActive, 'Opening the link activated the account.');
         $I->assertNotNull($em->getRepository(UserActivationEntity::class)->find($activationEntity->id), 'Opening the link used the activation.');
 
-        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), ['password' => self::PASSWORD]);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->see('byl úspěšně aktivován');

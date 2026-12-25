@@ -171,12 +171,14 @@ class AppSteps extends Module
     /**
      * A link of a mail the way a person uses it: the page is opened (a GET, which changes nothing) and the button of its form is pressed
      * (the POST that changes the state: activation, confirmation of a new e-mail).
+     *
+     * @param array<string, string> $values what the form asks for (the password of the activation)
      */
-    public function pressLinkButton(string $url, string $formId) : void
+    public function pressLinkButton(string $url, string $formId, array $values = []) : void
     {
         $browser = $this->browser();
         $browser->amOnPage($url);
-        $browser->submitForm($formId, []);
+        $browser->submitForm($formId, $values);
     }
 
     /**

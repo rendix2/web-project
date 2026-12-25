@@ -120,7 +120,8 @@ class EveryMailCest
 
         if (array_key_exists($sent['path'], $buttons)) {
             $I->assertFalse($sent['afterOpening'](), 'Opening the link of the mail alone already did what the button promises.');
-            $I->submitForm($buttons[$sent['path']], []);
+            $password = $kind === 'registration' ? 'Secret-password-123!' : MailTester::PASSWORD;
+            $I->submitForm($buttons[$sent['path']], $sent['path'] === '/web.user.activation/' ? ['password' => $password] : []);
         }
 
         $I->assertTrue($sent['afterOpening'](), 'Opening the link of the mail did not do what it promises.');

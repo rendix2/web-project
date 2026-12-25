@@ -4,6 +4,7 @@ namespace Tests\Mutation;
 
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\ActivationResult;
 use App\Model\Facade\ActivationFacade;
 use DateTimeImmutable;
 use Tests\Support\MutationTester;
@@ -23,12 +24,16 @@ class ActivationFacadeActivateCest
         $user = $I->createUser('actright', false);
         $this->waitFor($I, $user, 'right-key', '+1 hour');
 
-        $activated = $I->grabService(ActivationFacade::class)->activate((string) $user->id, 'right-key');
+        $activated = $I->grabService(ActivationFacade::class)->activate((string) $user->id, 'right-key', MutationTester::PASSWORD);
 
-        $I->assertTrue($activated);
+        $I->assertSame(ActivationResult::Activated, $activated);
         $I->assertTrue($I->reload(UserEntity::class, $user->id)?->isActive);
         $I->assertSame(0, $I->em()->getRepository(UserActivationEntity::class)->count(['user' => $user->id]), 'The used key still works.');
-        $I->assertFalse($I->grabService(ActivationFacade::class)->activate((string) $user->id, 'right-key'), 'The key works twice.');
+        $I->assertSame(
+            ActivationResult::InvalidLink,
+            $I->grabService(ActivationFacade::class)->activate((string) $user->id, 'right-key', MutationTester::PASSWORD),
+            'The key works twice.'
+        );
     }
 
     public function aWrongKeyLeavesTheAccountInactiveAndTheActivationWaiting(MutationTester $I) : void
@@ -36,9 +41,9 @@ class ActivationFacadeActivateCest
         $user = $I->createUser('actwrong', false);
         $this->waitFor($I, $user, 'right-key', '+1 hour');
 
-        $activated = $I->grabService(ActivationFacade::class)->activate((string) $user->id, 'another-key');
+        $activated = $I->grabService(ActivationFacade::class)->activate((string) $user->id, 'another-key', MutationTester::PASSWORD);
 
-        $I->assertFalse($activated);
+        $I->assertSame(ActivationResult::InvalidLink, $activated);
         $I->assertFalse($I->reload(UserEntity::class, $user->id)?->isActive);
         $I->assertSame(1, $I->em()->getRepository(UserActivationEntity::class)->count(['user' => $user->id]));
     }
@@ -50,9 +55,9 @@ class ActivationFacadeActivateCest
         $this->waitFor($I, $mine, 'mine-key', '+1 hour');
         $this->waitFor($I, $other, 'other-key', '+1 hour');
 
-        $activated = $I->grabService(ActivationFacade::class)->activate((string) $mine->id, 'other-key');
+        $activated = $I->grabService(ActivationFacade::class)->activate((string) $mine->id, 'other-key', MutationTester::PASSWORD);
 
-        $I->assertFalse($activated);
+        $I->assertSame(ActivationResult::InvalidLink, $activated);
         $I->assertFalse($I->reload(UserEntity::class, $mine->id)?->isActive);
         $I->assertFalse($I->reload(UserEntity::class, $other->id)?->isActive, 'The account of the key was activated by somebody else.');
     }
@@ -62,9 +67,9 @@ class ActivationFacadeActivateCest
         $user = $I->createUser('actexpired', false);
         $this->waitFor($I, $user, 'old-key', '-1 second');
 
-        $activated = $I->grabService(ActivationFacade::class)->activate((string) $user->id, 'old-key');
+        $activated = $I->grabService(ActivationFacade::class)->activate((string) $user->id, 'old-key', MutationTester::PASSWORD);
 
-        $I->assertFalse($activated);
+        $I->assertSame(ActivationResult::InvalidLink, $activated);
         $I->assertFalse($I->reload(UserEntity::class, $user->id)?->isActive);
     }
 
@@ -74,10 +79,10 @@ class ActivationFacadeActivateCest
         $this->waitFor($I, $user, 'some-key', '+1 hour');
         $facade = $I->grabService(ActivationFacade::class);
 
-        $I->assertFalse($facade->activate('999999999999', 'some-key'));
-        $I->assertFalse($facade->activate('abc', 'some-key'));
-        $I->assertFalse($facade->activate('', 'some-key'));
-        $I->assertFalse($facade->activate('1 OR 1=1', 'some-key'));
+        $I->assertSame(ActivationResult::InvalidLink, $facade->activate('999999999999', 'some-key', MutationTester::PASSWORD));
+        $I->assertSame(ActivationResult::InvalidLink, $facade->activate('abc', 'some-key', MutationTester::PASSWORD));
+        $I->assertSame(ActivationResult::InvalidLink, $facade->activate('', 'some-key', MutationTester::PASSWORD));
+        $I->assertSame(ActivationResult::InvalidLink, $facade->activate('1 OR 1=1', 'some-key', MutationTester::PASSWORD));
         $I->assertFalse($I->reload(UserEntity::class, $user->id)?->isActive);
     }
 

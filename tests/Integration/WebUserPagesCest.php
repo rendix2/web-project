@@ -83,7 +83,11 @@ class WebUserPagesCest
         $key = $I->keyFromSentMail($tag . '@example.com', 'key');
         $I->assertSame(hash('sha256', $key), $activation->activationKeyHash);
 
-        $I->pressLinkButton('/web.user.activation/?userId=' . $user->id . '&key=' . $key, Locator::find('form', ['id' => 'frm-activateForm']));
+        $I->pressLinkButton(
+            '/web.user.activation/?userId=' . $user->id . '&key=' . $key,
+            Locator::find('form', ['id' => 'frm-activateForm']),
+            ['password' => IntegrationTester::PASSWORD],
+        );
         $I->seeResponseCodeIs(200);
         $I->see('byl úspěšně aktivován');
 
@@ -168,7 +172,7 @@ class WebUserPagesCest
 
         foreach ($links as $link) {
             // the page itself opens (a GET changes nothing), the button says the link is invalid and sends the visitor to the login
-            $I->pressLinkButton($link, Locator::find('form', ['id' => 'frm-activateForm']));
+            $I->pressLinkButton($link, Locator::find('form', ['id' => 'frm-activateForm']), ['password' => IntegrationTester::PASSWORD]);
             $I->seeResponseCodeIs(200);
             $I->seeInCurrentUrl('/web.user.login/');
             $I->see('Tento aktivační odkaz je neplatný nebo vypršel.');

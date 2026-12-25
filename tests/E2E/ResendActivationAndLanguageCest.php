@@ -44,6 +44,7 @@ class ResendActivationAndLanguageCest
         $I->assertMatchesRegularExpression('~^/web\.user\.activation/\?userId=' . $user->id . '&key=[0-9a-f]{64}$~', $newest);
 
         $I->amOnPage($first);
+        $I->fillField(Locator::find('input', ['id' => 'frm-activateForm-password']), E2ETester::PASSWORD);
         $I->click(Locator::find('button', ['name' => 'activate']));
         $I->waitForMessage('Tento aktivační odkaz je neplatný nebo vypršel.');
         $kept = $I->reload(UserEntity::class, $user->id);
@@ -51,6 +52,7 @@ class ResendActivationAndLanguageCest
         $I->assertFalse($kept->isActive);
 
         $I->amOnPage($newest);
+        $I->fillField(Locator::find('input', ['id' => 'frm-activateForm-password']), E2ETester::PASSWORD);
         $I->click(Locator::find('button', ['name' => 'activate']));
         $I->waitForMessage('Váš účet byl úspěšně aktivován, nyní se můžete přihlásit.');
         $activated = $I->reload(UserEntity::class, $user->id);

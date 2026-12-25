@@ -22,6 +22,7 @@ class AttemptLimitRuleCest
         $I->assertSame('2030-06-15 11:00:00', $rule->windowStart(FormAttemptType::Registration, $now)->format('Y-m-d H:i:s'));
         $I->assertSame('2030-06-15 11:45:00', $rule->windowStart(FormAttemptType::ActivationResend, $now)->format('Y-m-d H:i:s'));
         $I->assertSame('2030-06-15 11:45:00', $rule->windowStart(FormAttemptType::CurrentPassword, $now)->format('Y-m-d H:i:s'));
+        $I->assertSame('2030-06-15 11:00:00', $rule->windowStart(FormAttemptType::EmailChange, $now)->format('Y-m-d H:i:s'));
         // the instant that came in is not changed (an immutable value)
         $I->assertSame('2030-06-15 12:00:00', $now->format('Y-m-d H:i:s'));
     }
@@ -58,6 +59,8 @@ class AttemptLimitRuleCest
     protected function counts() : array
     {
         return [
+            'e-mail change 4 of 5' => ['email_change', 4, false],
+            'e-mail change 5 of 5' => ['email_change', 5, true],
             'registration none' => ['registration', 0, false],
             'registration 4 of 5' => ['registration', 4, false],
             'registration 5 of 5' => ['registration', 5, true],

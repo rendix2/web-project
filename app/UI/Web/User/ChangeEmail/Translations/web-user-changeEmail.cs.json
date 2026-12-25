@@ -7,6 +7,7 @@
   "form.header": "Změna e-mailu",
   "form.submit.name": "Změnit e-mail",
   "form.submit.success": "Na novou adresu jsme poslali odkaz pro potvrzení. E-mail se změní, až ho otevřete. Na současnou adresu jsme poslali upozornění.",
+  "form.submit.blocked": "O změnu e-mailu jste žádali příliš často. Zkuste to prosím za hodinu.",
   "form.submit.error": "Potvrzovací e-mail se nepodařilo odeslat. Zkuste to prosím později.",
   "mail.confirm.subject": "Potvrzení změny e-mailu",
   "mail.requested.subject": "Žádost o změnu e-mailu",

@@ -11,6 +11,8 @@ enum FormAttemptType : string
     case ActivationResend = 'activation_resend';
     /** the current password asked again of a signed in user (a stolen session must not guess it) */
     case CurrentPassword = 'current_password';
+    /** a request to change the e-mail sends a mail to any address the signed in user types */
+    case EmailChange = 'email_change';
 
     /**
      * How many attempts are allowed within windowSeconds().
@@ -20,14 +22,14 @@ enum FormAttemptType : string
         return match ($this) {
             self::Registration => 5,
             self::ActivationResend => 3,
-            self::CurrentPassword => 5,
+            self::CurrentPassword, self::EmailChange => 5,
         };
     }
 
     public function windowSeconds() : int
     {
         return match ($this) {
-            self::Registration => 3600,
+            self::Registration, self::EmailChange => 3600,
             self::ActivationResend, self::CurrentPassword => 900,
         };
     }

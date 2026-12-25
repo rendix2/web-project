@@ -12,8 +12,10 @@ use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Enum\FlashType;
+use App\Model\Enum\FormAttemptType;
 use App\Model\Rule\EmailChangeRule;
 use App\Service\CurrentPasswordCheckService;
+use App\Service\FormAttemptService;
 use App\Service\UserEmailChangeService;
 use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
@@ -39,6 +41,7 @@ class ChangeEmailPresenter extends Presenter
         private readonly UserEmailChangeService     $emailChangeService,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly EmailChangeRule            $emailRule,
+        private readonly FormAttemptService         $formAttempts,
         private readonly ILogger                    $logger,
     )
     {
@@ -124,6 +127,26 @@ class ChangeEmailPresenter extends Presenter
 
             return;
         }
+
+        // every request sends a mail to an address the visitor typed: limited per account and per IP address
+        $type = FormAttemptType::EmailChange;
+        $ip = $this->getHttpRequest()->getRemoteAddress() ?? '0.0.0.0';
+        $ipBlocked = $this->formAttempts->isIpBlocked($type, $ip);
+        $accountBlocked = $this->formAttempts->isEmailBlocked($type, $userEntity->email);
+
+        if ($ipBlocked || $accountBlocked) {
+            $flash = new stdClass();
+            $flash->place = 'general';
+            $flash->type = FlashType::Danger;
+            $flash->message = $this->translator->translate('web-user-changeEmail.form.submit.blocked');
+
+            $this->flashMessage($flash);
+            $this->redrawControl('flashes');
+
+            return;
+        }
+
+        $this->formAttempts->log($type, $userEntity->email, $ip);
 
         try {
             // nothing is changed here: the new address gets a confirmation link, the current one a warning

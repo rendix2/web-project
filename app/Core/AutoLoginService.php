@@ -219,7 +219,11 @@ class AutoLoginService
 
         if ($entity !== null) {
             $this->loginLog->record($entity->user->id, LoginMethod::RememberMe);
-            $this->httpResponse->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $this->tokens->rotate($entity), $this->lifetime());
+            $rotated = $this->tokens->rotate($entity, $cookie);
+
+            if ($rotated !== null) {
+                $this->httpResponse->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $rotated, $this->lifetime());
+            }
         }
 
         return true;

@@ -178,6 +178,7 @@ class DemoUserFixture implements FixtureInterface, OrderedFixtureInterface, Cont
             $device = new UserAutoLoginEntity(new DateTimeImmutable());
             $device->user = $user;
             // the token itself is thrown away: nobody can sign in by these records
+            $device->seriesHash = hash('sha256', Random::generate(64));
             $device->tokenHash = hash('sha256', Random::generate(64));
             $device->ipAddress = $address;
             $device->countryCode = $country;

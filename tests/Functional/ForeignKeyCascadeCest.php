@@ -54,6 +54,7 @@ class ForeignKeyCascadeCest
 
         $autoLogin = new UserAutoLoginEntity(new DateTimeImmutable());
         $autoLogin->user = $user;
+        $autoLogin->seriesHash = hash('sha256', 'series' . $tag);
         $autoLogin->tokenHash = hash('sha256', $tag);
         $autoLogin->ipAddress = '10.0.0.1';
         $user->addAutoLoginEntity($autoLogin);

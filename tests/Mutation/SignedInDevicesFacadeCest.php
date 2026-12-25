@@ -108,6 +108,7 @@ class SignedInDevicesFacadeCest
     {
         $device = new UserAutoLoginEntity(new DateTimeImmutable());
         $device->user = $user;
+        $device->seriesHash = hash('sha256', 'series' . $tag . $user->id);
         $device->tokenHash = hash('sha256', $tag . $user->id);
         $device->ipAddress = '203.0.113.5';
         $device->createdAt = new DateTimeImmutable($created);

@@ -224,11 +224,11 @@ class AutoLoginServiceCookiesCest
 
         $I->assertTrue($loggedIn);
         $I->assertSame([['login', $token]], $calls->getArrayCopy());
-        $I->assertNull($tokens->find($token), 'The used token still works.');
         $I->assertCount(1, $cookies);
         [$name, $newToken, $lifetime] = $this->cookie($cookies, 0);
         $I->assertSame(AutoLoginAuthenticator::COOKIE_NAME, $name);
         $I->assertSame('30 days', $lifetime);
+        $I->assertNotSame($token, $newToken, 'The used token was not replaced.');
         $I->assertNotNull($tokens->find($newToken));
     }
 

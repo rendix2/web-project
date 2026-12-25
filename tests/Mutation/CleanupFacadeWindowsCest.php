@@ -84,6 +84,7 @@ class CleanupFacadeWindowsCest
             $emailRequest->validUntil = $expiry;
             $token = new UserAutoLoginEntity(new DateTimeImmutable());
             $token->user = $user;
+            $token->seriesHash = hash('sha256', 'seriestok' . $tag . $when);
             $token->tokenHash = hash('sha256', 'tok' . $tag . $when);
             $token->ipAddress = '203.0.113.51';
             $token->validUntil = $expiry;

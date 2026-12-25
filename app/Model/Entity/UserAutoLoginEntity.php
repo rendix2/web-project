@@ -29,10 +29,22 @@ class UserAutoLoginEntity
     public UserEntity $user;
 
     /**
+     * SHA-256 (hex) of the series: it stays for the whole life of the record, the token is replaced at every use.
+     */
+    #[Column(type: Types::STRING, length: 64, unique: true, options: ['comment' => 'SHA-256 of the series of the cookie'])]
+    public string $seriesHash;
+
+    /**
      * SHA-256 (hex) of the token in the cookie, never the token itself: a leaked table logs nobody in. Unique, so it is a plain index lookup.
      */
     #[Column(type: Types::STRING, length: 64, unique: true, options: ['comment' => 'SHA-256 of the token saved in the cookie'])]
     public string $tokenHash;
+
+    #[Column(type: Types::STRING, length: 64, nullable: true, options: ['comment' => 'SHA-256 of the replaced token'])]
+    public ?string $previousTokenHash;
+
+    #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Token replaced at'])]
+    public ?DateTimeImmutable $rotatedAt;
 
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, options: ['comment' => 'Token is valid until'])]
     public DateTimeImmutable $validUntil;
@@ -56,6 +68,8 @@ class UserAutoLoginEntity
     {
         $this->userAgent = null;
         $this->countryCode = null;
+        $this->previousTokenHash = null;
+        $this->rotatedAt = null;
 
         $this->validUntil = $now->modify('+' . self::LIFETIME_DAYS . ' days');
 

@@ -5,16 +5,20 @@ namespace App\Core;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\AutoLoginTokenVerdict;
 use App\Model\Enum\LinkState;
+use App\Model\Rule\AutoLoginTokenRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\LinkStateRule;
+use Doctrine\DBAL\Types\Types;
 use Nette\Utils\Random;
 use Psr\Clock\ClockInterface;
+use Tracy\ILogger;
 
 /**
- * The "stay logged in" tokens. The cookie holds a random token, the database only its SHA-256 hash (UNIQUE): somebody who reads the
- * table cannot log in with what he finds there. A token is valid for UserAutoLoginEntity::LIFETIME_DAYS and is replaced by a new one
- * every time it is used (rotate()), so a stolen cookie works once at most - and the owner's next visit then fails visibly.
+ * The "stay logged in" tokens. The cookie holds "series:token", both random, the database only their SHA-256 hashes: somebody who
+ * reads the table cannot log in with what he finds there. The token is replaced at every use (rotate()); an older token of a series
+ * that comes back means a copied cookie, the record is ended. Lifetimes and the grace of a replaced token: AutoLoginTokenRule.
  */
 class AutoLoginTokenService
 {
@@ -23,20 +27,26 @@ class AutoLoginTokenService
         private readonly ClockInterface $clock,
         private readonly ExpiryRule $expiry,
         private readonly LinkStateRule $linkStates,
+        private readonly AutoLoginTokenRule $tokens,
+        private readonly ILogger $logger,
     )
     {
     }
 
     /**
-     * A new token for the user; the caller sets the cookie to the returned value.
+     * A new record for the user; the caller sets the cookie to the returned value.
      */
     public function issue(UserEntity $user, string $ipAddress, ?string $countryCode, ?string $userAgent) : string
     {
+        $series = $this->generate();
         $token = $this->generate();
+        $now = $this->clock->now();
 
-        $entity = new UserAutoLoginEntity($this->clock->now());
+        $entity = new UserAutoLoginEntity($now);
         $entity->user = $user;
+        $entity->seriesHash = $this->hash($series);
         $entity->tokenHash = $this->hash($token);
+        $entity->validUntil = $this->tokens->validUntil($now, $now);
         $entity->ipAddress = $ipAddress;
         $entity->countryCode = $countryCode;
         $entity->userAgent = $userAgent;
@@ -44,49 +54,107 @@ class AutoLoginTokenService
         $this->em->persist($entity);
         $this->em->flush();
 
-        return $token;
+        return $series . ':' . $token;
     }
 
     /**
-     * The valid (not expired) record of the token of the cookie; an expired one is deleted.
+     * The valid record of the cookie, null without one; an expired record and one of a copied cookie are deleted.
      */
-    public function find(#[\SensitiveParameter] string $token) : ?UserAutoLoginEntity
+    public function find(#[\SensitiveParameter] string $cookie) : ?UserAutoLoginEntity
     {
-        $entity = $this->em->getRepository(UserAutoLoginEntity::class)->findOneBy(['tokenHash' => $this->hash($token)]);
+        $parts = explode(':', $cookie);
+
+        if (count($parts) !== 2) {
+            return null;
+        }
+
+        [$series, $token] = $parts;
+        $entity = $this->em
+            ->getRepository(UserAutoLoginEntity::class)
+            ->findOneBy(['seriesHash' => $this->hash($series)]);
         $expired = $entity !== null && $this->expiry->isExpired($entity->validUntil, $this->clock->now());
         $state = $this->linkStates->stateOf($entity !== null, $expired);
 
-        if ($entity !== null && $state === LinkState::Expired) {
-            $this->em->remove($entity);
-            $this->em->flush();
+        if ($entity === null || $state !== LinkState::Valid) {
+            if ($entity !== null) {
+                $this->revokeRecord($entity->id);
+            }
+
+            return null;
         }
 
-        return $state === LinkState::Valid ? $entity : null;
+        $hash = $this->hash($token);
+        $verdict = $this->tokens
+            ->verdict(
+                hash_equals($entity->tokenHash, $hash),
+                $entity->previousTokenHash !== null && hash_equals($entity->previousTokenHash, $hash),
+                $entity->rotatedAt,
+                $this->clock->now(),
+            );
+
+        if ($verdict === AutoLoginTokenVerdict::Stolen) {
+            $message = 'Stay logged in: an old token came back, the record ' . $entity->id . ' of the user ' . $entity->user->id . ' was ended.';
+            $this->logger->log($message, ILogger::WARNING);
+            $this->revokeRecord($entity->id);
+
+            return null;
+        }
+
+        return $entity;
     }
 
     /**
-     * Replaces the token of the record by a new one and extends its validity; returns the new token (the cookie).
+     * Replaces the token of the record and moves its validity; returns the new cookie. Null when the cookie keeps what it has:
+     * its token was replaced a moment ago, or another request replaces it right now (one UPDATE decides).
      */
-    public function rotate(UserAutoLoginEntity $entity) : string
+    public function rotate(UserAutoLoginEntity $entity, #[\SensitiveParameter] string $cookie) : ?string
     {
+        $parts = explode(':', $cookie);
+
+        if (count($parts) !== 2) {
+            return null;
+        }
+
+        [$series, $old] = $parts;
         $token = $this->generate();
+        $now = $this->clock->now();
 
-        $entity->tokenHash = $this->hash($token);
-        $entity->validUntil = $this->clock->now()->modify('+' . UserAutoLoginEntity::LIFETIME_DAYS . ' days');
-        $entity->updatedAt = $this->clock->now();
+        $replaced = $this->em
+            ->createQueryBuilder()
+            ->update(UserAutoLoginEntity::class, '_autoLogin')
+            ->set('_autoLogin.tokenHash', ':hash')
+            ->set('_autoLogin.previousTokenHash', ':old')
+            ->set('_autoLogin.rotatedAt', ':now')
+            ->set('_autoLogin.updatedAt', ':now')
+            ->set('_autoLogin.validUntil', ':validUntil')
+            ->where('_autoLogin.id = :id')
+            ->andWhere('_autoLogin.tokenHash = :old')
+            ->setParameter('hash', $this->hash($token))
+            ->setParameter('old', $this->hash($old))
+            ->setParameter('now', $now, Types::DATETIMETZ_IMMUTABLE)
+            ->setParameter(
+                'validUntil',
+                $this->tokens
+                    ->validUntil($entity->createdAt, $now),
+                Types::DATETIMETZ_IMMUTABLE,
+            )
+            ->setParameter('id', $entity->id)
+            ->getQuery()
+            ->execute();
 
-        $this->em->flush();
+        // the UPDATE went past the identity map
+        $this->em->refresh($entity);
 
-        return $token;
+        return $replaced === 1 ? $series . ':' . $token : null;
     }
 
-    public function revoke(#[\SensitiveParameter] string $token) : void
+    public function revoke(#[\SensitiveParameter] string $cookie) : void
     {
         $this->em
             ->createQueryBuilder()
             ->delete(UserAutoLoginEntity::class, '_autoLogin')
-            ->where('_autoLogin.tokenHash = :hash')
-            ->setParameter('hash', $this->hash($token))
+            ->where('_autoLogin.seriesHash = :hash')
+            ->setParameter('hash', $this->hash(explode(':', $cookie)[0]))
             ->getQuery()
             ->execute();
     }

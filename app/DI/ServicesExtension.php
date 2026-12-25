@@ -45,6 +45,7 @@ use App\Model\Facade\UserProfileUpdateFacade;
 use App\Model\Rule\AccountDeletionRule;
 use App\Model\Rule\AttemptLimitRule;
 use App\Model\Rule\AutoLoginRule;
+use App\Model\Rule\AutoLoginTokenRule;
 use App\Model\Rule\CurrentPasswordRule;
 use App\Model\Rule\DeviceRule;
 use App\Model\Rule\EmailChangeRule;
@@ -278,6 +279,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('TimeAgoFilter'), new ServiceDefinition()->setType(TimeAgoFilter::class));
 
         $builder->addDefinition($this->prefix('AutoLoginService'), new ServiceDefinition()->setType(AutoLoginService::class));
+        $builder->addDefinition($this->prefix('AutoLoginTokenRule'), new ServiceDefinition()->setType(AutoLoginTokenRule::class));
         $builder->addDefinition($this->prefix('AutoLoginTokenService'), new ServiceDefinition()->setType(AutoLoginTokenService::class));
         $builder->addDefinition($this->prefix('IdentityFactory'), new ServiceDefinition()->setType(IdentityFactory::class));
         $builder->addDefinition($this->prefix('RoleFormMapper'), new ServiceDefinition()->setType(RoleFormMapper::class));

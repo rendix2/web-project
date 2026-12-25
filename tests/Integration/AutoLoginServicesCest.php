@@ -27,12 +27,12 @@ class AutoLoginServicesCest
         $entity = $tokens->find($token);
 
         $I->assertNotNull($entity);
-        $I->assertSame(hash('sha256', $token), $entity->tokenHash);
+        $I->assertSame(hash('sha256', explode(':', $token)[1]), $entity->tokenHash);
         $I->assertNotSame($token, $entity->tokenHash);
 
-        $rotated = $tokens->rotate($entity);
+        $rotated = $tokens->rotate($entity, $token);
+        $I->assertNotNull($rotated);
         $I->assertNotSame($token, $rotated);
-        $I->assertNull($tokens->find($token), 'The old token still works.');
         $I->assertNotNull($tokens->find($rotated));
 
         $tokens->revoke($rotated);

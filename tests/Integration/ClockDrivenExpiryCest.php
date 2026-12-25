@@ -12,6 +12,7 @@ use App\Model\Enum\FormAttemptType;
 use App\Model\Enum\LinkState;
 use App\Model\Facade\PasswordResetFacade;
 use App\Model\Rule\AttemptLimitRule;
+use App\Model\Rule\AutoLoginTokenRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\RecordIdRule;
@@ -24,6 +25,7 @@ use App\Service\UserPasswordService;
 use DateTimeImmutable;
 use Tests\Support\Clock\FixedClock;
 use Tests\Support\IntegrationTester;
+use Tracy\ILogger;
 
 /**
  * Expiry decided by the injected PSR-20 clock (Tests\Support\Clock\FixedClock): the exact second a limit window, a token and a reset link
@@ -84,7 +86,14 @@ class ClockDrivenExpiryCest
     {
         $user = $I->createUser('clocktoken');
         $clock = new FixedClock(new DateTimeImmutable('2030-01-01 12:00:00'));
-        $tokens = new AutoLoginTokenService($I->grabService(EntityManagerDecorator::class), $clock, new ExpiryRule(), new LinkStateRule());
+        $tokens = new AutoLoginTokenService(
+            $I->grabService(EntityManagerDecorator::class),
+            $clock,
+            new ExpiryRule(),
+            new LinkStateRule(),
+            new AutoLoginTokenRule(),
+            $I->grabService(ILogger::class),
+        );
         $token = $tokens->issue($user, '127.0.0.1', null, null);
         // the entity sets its own validity from the real time: the test fixes it at the instant of the clock
         $record = $I->em()->getRepository(UserAutoLoginEntity::class)->findOneBy(['user' => $user->id]);
@@ -102,14 +111,14 @@ class ClockDrivenExpiryCest
         $again = $tokens->issue($user, '127.0.0.1', null, null);
         $row = $I->em()->getRepository(UserAutoLoginEntity::class)->findOneBy(['user' => $user->id]);
         $I->assertNotNull($row);
-        $clock->moveTo(new DateTimeImmutable('2031-06-15 08:30:00'));
+        $clock->moveTo(new DateTimeImmutable('2030-01-20 08:30:00'));
 
-        $tokens->rotate($row);
+        $tokens->rotate($row, $again);
 
-        $I->assertSame('2031-07-15 08:30:00', $row->validUntil->format('Y-m-d H:i:s'));
+        $I->assertEquals(new DateTimeImmutable('2030-02-19 08:30:00'), $row->validUntil);
         $I->assertNotNull($row->updatedAt);
-        $I->assertSame('2031-06-15 08:30:00', $row->updatedAt->format('Y-m-d H:i:s'));
-        $I->assertNotSame($again, $row->tokenHash);
+        $I->assertEquals(new DateTimeImmutable('2030-01-20 08:30:00'), $row->updatedAt);
+        $I->assertNotSame(hash('sha256', explode(':', $again)[1]), $row->tokenHash);
     }
 
     public function aResetLinkIsValidToTheSecond(IntegrationTester $I) : void

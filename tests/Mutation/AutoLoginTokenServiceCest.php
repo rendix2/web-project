@@ -25,10 +25,12 @@ class AutoLoginTokenServiceCest
 
         $token = $tokens->issue($user, '127.0.0.1', 'CZ', 'Agent/1.0');
 
-        $I->assertMatchesRegularExpression('~^[0-9a-f]{64}$~', $token);
+        $I->assertMatchesRegularExpression('~^[0-9a-f]{64}:[0-9a-f]{64}$~', $token);
         $rows = $I->em()->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $user->id]);
         $I->assertCount(1, $rows);
-        $I->assertSame(hash('sha256', $token), $rows[0]->tokenHash);
+        [$series, $secret] = explode(':', $token);
+        $I->assertSame(hash('sha256', $series), $rows[0]->seriesHash);
+        $I->assertSame(hash('sha256', $secret), $rows[0]->tokenHash);
         $I->assertSame('127.0.0.1', $rows[0]->ipAddress);
         $I->assertSame('CZ', $rows[0]->countryCode);
         $I->assertSame('Agent/1.0', $rows[0]->userAgent);
@@ -54,12 +56,17 @@ class AutoLoginTokenServiceCest
         $record = $tokens->find($old);
         $I->assertNotNull($record);
 
-        $new = $tokens->rotate($record);
+        $new = $tokens->rotate($record, $old);
 
-        $I->assertMatchesRegularExpression('~^[0-9a-f]{64}$~', $new);
+        $I->assertNotNull($new);
+        $I->assertMatchesRegularExpression('~^[0-9a-f]{64}:[0-9a-f]{64}$~', $new);
         $I->assertNotSame($old, $new);
-        $I->assertSame(hash('sha256', $new), $record->tokenHash);
-        $I->assertNull($tokens->find($old), 'The old token still works after the rotation.');
+        $I->assertSame(explode(':', $old)[0], explode(':', $new)[0], 'The series stays.');
+        $I->assertSame(hash('sha256', explode(':', $new)[1]), $record->tokenHash);
+        $I->assertSame(hash('sha256', explode(':', $old)[1]), $record->previousTokenHash);
+        // the request that comes a moment later with the old cookie replaces nothing
+        $I->assertNull($tokens->rotate($record, $old));
+        $I->assertSame(hash('sha256', explode(':', $new)[1]), $record->tokenHash);
         $I->assertNotNull($tokens->find($new));
     }
 

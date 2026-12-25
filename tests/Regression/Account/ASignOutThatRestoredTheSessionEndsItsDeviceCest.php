@@ -33,7 +33,7 @@ class ASignOutThatRestoredTheSessionEndsItsDeviceCest
         $I->assertNotNull($record);
         $id = $record->id;
         // what tryLogin() of the very request did: a new token, the identity bound to the record
-        $tokens->rotate($record);
+        $tokens->rotate($record, $cookie);
         $identity = $I->grabService(IdentityFactory::class)->create($user, $id);
 
         $storage = Stub::makeEmpty(UserStorage::class, ['getState' => [true, $identity, null]]);

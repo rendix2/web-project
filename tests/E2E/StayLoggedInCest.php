@@ -29,9 +29,11 @@ class StayLoggedInCest
         $first = $rows[0];
         $token = $I->grabCookie(AutoLoginAuthenticator::COOKIE_NAME);
         $I->assertIsString($token);
-        $I->assertMatchesRegularExpression('~^[0-9a-f]{64}$~', $token);
-        $I->assertSame(hash('sha256', $token), $first->tokenHash);
-        $I->assertNotSame($token, $first->tokenHash);
+        // the browser keeps the value as the header sent it, the colon encoded
+        $token = rawurldecode($token);
+        $I->assertMatchesRegularExpression('~^[0-9a-f]{64}:[0-9a-f]{64}$~', $token);
+        $I->assertSame(hash('sha256', explode(':', $token)[0]), $first->seriesHash);
+        $I->assertSame(hash('sha256', explode(':', $token)[1]), $first->tokenHash);
         $now = $I->grabService(ClockInterface::class)->now();
         $I->assertGreaterThan($now->modify('+29 days'), $first->validUntil);
         $I->assertLessThan($now->modify('+31 days'), $first->validUntil);
@@ -50,15 +52,22 @@ class StayLoggedInCest
         $I->assertNotSame($first->tokenHash, $after[0]->tokenHash);
         $newToken = $I->grabCookie(AutoLoginAuthenticator::COOKIE_NAME);
         $I->assertIsString($newToken);
+        // the browser keeps the value as the header sent it, the colon encoded
+        $newToken = rawurldecode($newToken);
         $I->assertNotSame($token, $newToken);
-        $I->assertSame(hash('sha256', $newToken), $after[0]->tokenHash);
+        $I->assertSame(hash('sha256', explode(':', $newToken)[1]), $after[0]->tokenHash);
+
+        // past the grace of the replaced token
+        $after[0]->rotatedAt = $now->modify('-1 minute');
+        $I->em()->flush();
 
         // the replaced token is dead: with the OLD cookie the user is a visitor
         $I->resetCookie(self::SESSION_COOKIE);
         $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $token);
         $I->amOnPage('/web.user.devices/');
         $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
-        $I->assertCount(1, $I->em()->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $user->id]));
+        // a copied cookie ends the record
+        $I->assertSame([], $I->em()->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $user->id]));
     }
 
     public function withoutTheCheckboxNothingIsRemembered(E2ETester $I) : void

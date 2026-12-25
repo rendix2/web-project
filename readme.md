@@ -39,6 +39,9 @@ The first time (the lock files are not in the repository):
 | Redis | localhost:6379 |
 | Selenium (noVNC) | http://localhost:7901 |
 
+The check of breached passwords asks `https://api.pwnedpasswords.com` (only five characters of the hash of a password leave the
+server); the tests ask the container `web-project-wiremock` instead. After a pull that adds it: `docker compose up -d`.
+
 Accounts of the development fixtures:
 
 | User name | Password | |
@@ -109,6 +112,7 @@ Then go through the list. This finds most of the places:
 | `docker-compose.yml` | service names, host ports (so that it runs next to the template), database name, user and password, `SERVERNAME`, `SERVERALIAS`; delete `NETTE_DEBUG_SECRET`, nothing reads it |
 | `config/env/dev.neon`, `testDatabase.neon`, `prod.neon.dist` | database host, name, user, password, DSN |
 | `config/ext/redis.neon` | Redis host |
+| `config/env/testDatabase.neon` | host name of the wiremock service |
 | `tests/Functional.suite.yml`, `tests/Acceptance.suite.yml` | URL of the web service |
 | `tests/Functional/SessionLifetimeCest.php`, `PasswordChangeSignsOutOtherDevicesCest.php` | host names of Redis and of the web service |
 | `.github/workflows/ci.yml`, `.github/docker-compose.codeception.yml` | service, image and cache names |

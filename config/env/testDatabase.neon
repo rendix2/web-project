@@ -7,6 +7,10 @@ parameters:
     env:
         url: 'http://web-project-web-test'
 
+    # never the real service: web-project-wiremock (.docker/wiremock/mappings)
+    pwnedPasswords:
+        url: 'http://web-project-wiremock:8080'
+
     database:
         default:
             database: "web-project_test"

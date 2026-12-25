@@ -14,6 +14,7 @@ services:
     depends_on:
       - web-project-postgres
       - web-project-redis
+      - web-project-wiremock
     tty: true
 
   # the web server of the Functional, Acceptance and E2E tests: the same application over the database web-project_test (APP_TEST_DB),
@@ -32,6 +33,7 @@ services:
     depends_on:
       - web-project-postgres
       - web-project-redis
+      - web-project-wiremock
     tty: true
 
   # scheduler:run every minute (bin/scheduler.sh): the jobs are in config/ext/scheduler.neon
@@ -81,6 +83,12 @@ services:
       ADMINER_DEFAULT_SERVER: web-project-postgres
     depends_on:
       - web-project-postgres
+
+  # stands in for the outside services in the tests (the breached passwords), mappings in .docker/wiremock; no port is published
+  web-project-wiremock:
+    image: wiremock/wiremock:latest
+    volumes:
+      - ./.docker/wiremock/mappings:/home/wiremock/mappings:ro
 
   web-project-redis:
     image: redis:latest

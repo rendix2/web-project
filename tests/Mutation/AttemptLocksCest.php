@@ -52,6 +52,17 @@ class AttemptLocksCest
         );
     }
 
+    public function aSignInIsLockedByTheAddressAndTheUserName(MutationTester $I) : void
+    {
+        $service = $I->grabService(UserLoginAttemptCheckService::class);
+
+        $this->assertLocks(
+            $I,
+            ['login:ip:127.0.0.8', 'login:name:lock-name'],
+            static fn () : bool => $service->claim('Lock-Name', '127.0.0.8') instanceof UserLoginAttemptEntity,
+        );
+    }
+
     public function attemptsKeepTheirCountryAndGoWhenReleased(MutationTester $I) : void
     {
         $service = $I->grabService(UserLoginAttemptCheckService::class);

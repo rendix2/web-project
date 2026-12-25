@@ -1,4 +1,7 @@
 parameters:
+    # the service that knows the breached passwords (only 5 characters of the hash leave the server); the tests have their own
+    pwnedPasswords:
+        url: 'https://api.pwnedpasswords.com'
     # without SMTP (smtp: false) mails go through mail() of PHP; production sets these in prod.neon, development writes files
     mail:
         smtp: false

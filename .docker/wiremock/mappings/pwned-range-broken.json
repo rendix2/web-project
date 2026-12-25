@@ -1,0 +1,10 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/range/8024E"
+  },
+  "response": {
+    "status": 503
+  }
+}

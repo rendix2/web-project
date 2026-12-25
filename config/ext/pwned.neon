@@ -1,4 +1,5 @@
 services:
     pwned.haveIBeenPwnedApiClient: Jgxvx\Cilician\Service\HaveIBeenPwnedApiClient(http: @GuzzleHttp\Client, apiKey: '')
-    pwned.pwnedPasswordsApiClient: Jgxvx\Cilician\Service\PwnedPasswordsApiClient
+    # its own client: the address of the request is relative, without base_uri every check failed (and the failure was swallowed)
+    pwned.pwnedPasswordsApiClient: Jgxvx\Cilician\Service\PwnedPasswordsApiClient(GuzzleHttp\Client([base_uri: %pwnedPasswords.url%, timeout: 5]))
     pwned.cilician: Jgxvx\Cilician\Service\Cilician

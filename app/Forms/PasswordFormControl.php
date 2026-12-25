@@ -10,6 +10,7 @@ use Nette\Application\UI\Presenter;
 use Nette\Forms\Control;
 use Nette\Security\Passwords;
 use Nette\Utils\Html;
+use Tracy\ILogger;
 
 /**
  * class PasswordFormControl
@@ -28,6 +29,7 @@ class PasswordFormControl extends TextInput
         string                      $label,
         private readonly Cilician   $cilician,
         private readonly Passwords  $passwords,
+        private readonly ILogger    $logger,
     )
     {
         parent::__construct($label);
@@ -52,7 +54,11 @@ class PasswordFormControl extends TextInput
                         $result = $this->cilician->checkPassword($password);
 
                         return !$result->isPwned();
-                    } catch (\Throwable) {
+                    } catch (\Throwable $exception) {
+                        // the password goes on: the service being down must not stop registrations. Only the class of the
+                        // failure, its message holds the address with a part of the hash
+                        $this->logger->log('Breached password check failed: ' . $exception::class, ILogger::WARNING);
+
                         return true;
                     }
                 },

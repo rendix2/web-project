@@ -1,0 +1,11 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/range/3F1BD"
+  },
+  "response": {
+    "status": 200,
+    "body": "45934B5AAF579223D074F653ED0DC4E9CAF:42\r\n"
+  }
+}

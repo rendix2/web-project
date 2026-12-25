@@ -5,6 +5,7 @@ namespace App\Model\Repository;
 use App\Model\Entity\UserEntity;
 use Doctrine\ORM\EntityRepository;
 use Nette\Utils\Strings;
+use Ramsey\Uuid\Uuid;
 
 /**
  * class UserRepository
@@ -24,8 +25,15 @@ class UserRepository extends EntityRepository
             );
     }
 
+    /**
+     * The uuid comes from an address: a text that is not one belongs to nobody (the column type would refuse to convert it, a 500).
+     */
     public function findOneByUuid(string $uuid) : ?UserEntity
     {
+        if (!Uuid::isValid($uuid)) {
+            return null;
+        }
+
         return $this
             ->findOneBy(
                 [

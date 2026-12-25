@@ -33,11 +33,7 @@ class EditPresenter extends Presenter
     {
         $userEntity = $this->em
             ->getRepository(UserEntity::class)
-            ->findOneBy(
-                [
-                    'uuid' => $uuid,
-                ]
-            );
+            ->findOneByUuid($uuid);
 
         if ($userEntity === null) {
             $this->error('User not found', IResponse::S404_NotFound);

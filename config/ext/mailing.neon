@@ -9,6 +9,12 @@ mailing:
         config:
             layout: '@default'
 
+services:
+    # the links of the mails are built over env.url, not over the address of the request (App\DI\ServicesExtension)
+    mailing.templateFactory:
+        arguments:
+            linkGenerator: @chatbot.MailLinkGenerator
+
 post:
     # Trace emails in Tracy
     trace: %debugMode%

@@ -49,6 +49,17 @@ Accounts of the development fixtures:
 E-mails are not sent in development, they are written to `temp/web/mails/`.
 
 
+Address of the application
+--------------------------
+
+The links in the e-mails are built from `env.url` of the configuration, never from the address of the request (its `Host`
+header is the sender's to choose). **The application does not start without it.**
+
+- development: `config/env/dev.neon` (`http://localhost:9180`),
+- production: `config/env/prod.neon`, e.g. `url: 'https://example.com'` (with the scheme; a path below the domain is allowed).
+  The image is built with the `PRODUCTION_NEON` secret, so the address has to be in the secret.
+
+
 Development
 -----------
 

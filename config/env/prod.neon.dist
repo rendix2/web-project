@@ -1,5 +1,6 @@
 parameters:
     env:
+        # REQUIRED: the public address of the application, e.g. https://example.com - the links of the e-mails are built from it
         url:
 
     database:

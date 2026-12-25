@@ -1,6 +1,7 @@
 parameters:
     env:
-        url: localhost
+        # the public address of the application: the links of the mails
+        url: 'http://localhost:9180'
 
     database:
         default:

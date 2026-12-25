@@ -3,6 +3,10 @@
 # web-project-web-test (reachable only inside the docker network) and by the console with APP_TEST_DB=1: by the variable of the
 # environment, never by the Host header. Never in production. The name must end with "_test".
 parameters:
+    # the mails of the test web server link to it
+    env:
+        url: 'http://web-project-web-test'
+
     database:
         default:
             database: "web-project_test"

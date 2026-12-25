@@ -9,6 +9,7 @@ use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
+use App\Model\Entity\UserLoginEntity;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Rule\RetentionRule;
@@ -125,7 +126,8 @@ class CleanupFacade
 
     /**
      * An inactive account whose activation expired long ago: nobody can activate it any more, and it keeps its username and e-mail.
-     * An account an administrator deactivated has no activation (UserEntity::forgetActivationDecidedByAdmin()) and stays.
+     * An account an administrator deactivated has no activation (UserEntity::forgetActivationDecidedByAdmin()) and stays, and so
+     * does any account with a sign of use, whatever rows it has left.
      */
     private function deleteNeverActivated(DateTimeImmutable $expiredBefore) : int
     {
@@ -139,6 +141,9 @@ class CleanupFacade
             ->setParameter('limit', $expiredBefore, Types::DATETIMETZ_IMMUTABLE)
             ->andWhere('_user.isActive = :active')
             ->setParameter('active', false)
+            // a sign of use: changed after the registration (an activation, a new password, an administrator) or signed in
+            ->andWhere('_user.updatedAt IS NULL')
+            ->andWhere('NOT EXISTS (SELECT _login.id FROM ' . UserLoginEntity::class . ' _login WHERE _login.user = _user)')
             ->getQuery()
             ->getResult();
 

@@ -50,15 +50,17 @@ class RegistrationPresenter extends Presenter
             ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-id-card');
 
-        $form->addComponent(
-            $this->usernameFormControlFactory->create('admin-user-edit.form.username.label'),
-            'username'
-        );
+        $usernameControl = $this->usernameFormControlFactory->create('admin-user-edit.form.username.label');
+        $emailControl = $this->emailFormControlFactory->create('admin-user-edit.form.email.label');
 
-        $form->addComponent(
-            $this->emailFormControlFactory->create('admin-user-edit.form.email.label'),
-            'email'
-        );
+        // "it exists" is an answer about an account: an address that asked too often is not given it (onSuccess says why)
+        if ($this->formAttempts->isIpBlocked(FormAttemptType::Registration, $this->clientIp())) {
+            $usernameControl->withoutExistenceCheck();
+            $emailControl->withoutExistenceCheck();
+        }
+
+        $form->addComponent($usernameControl, 'username');
+        $form->addComponent($emailControl, 'email');
 
         $passwordControl = $this->passwordFormControlFactory->create('web-user-login.form.password.label');
         $form->addComponent($passwordControl, 'password');
@@ -85,6 +87,15 @@ class RegistrationPresenter extends Presenter
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-user-plus');
 
         $form->onSuccess[] = $this->registrationFormSuccess(...);
+        // a submission refused for a taken value never gets to onSuccess, it counts here
+        $form->onError[] = function () use ($usernameControl, $emailControl) : void {
+            if (!$usernameControl->isTaken() && !$emailControl->isTaken()) {
+                return;
+            }
+
+            $email = $emailControl->getValue();
+            $this->formAttempts->log(FormAttemptType::Registration, is_string($email) ? $email : '', $this->clientIp());
+        };
 
         return $form;
     }
@@ -93,7 +104,7 @@ class RegistrationPresenter extends Presenter
     {
         $values = $form->getValues(RegistrationValues::class);
 
-        $ip = $this->getHttpRequest()->getRemoteAddress() ?? '0.0.0.0';
+        $ip = $this->clientIp();
 
         if ($this->formAttempts->isIpBlocked(FormAttemptType::Registration, $ip)) {
             $flash = new stdClass();
@@ -143,5 +154,10 @@ class RegistrationPresenter extends Presenter
 
         // known after the validation of a submitted form
         $this->getTemplate()->emailTaken = $email instanceof EmailFormControl && $email->isTaken();
+    }
+
+    private function clientIp() : string
+    {
+        return $this->getHttpRequest()->getRemoteAddress() ?? '0.0.0.0';
     }
 }

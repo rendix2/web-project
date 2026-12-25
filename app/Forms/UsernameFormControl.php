@@ -15,6 +15,10 @@ class UsernameFormControl extends TextInput
 {
     private string|int|null $excludeUserId;
 
+    private bool $taken;
+
+    private bool $checksExistence;
+
     public function __construct(
         string                                  $label,
         private readonly Translator             $translator,
@@ -24,6 +28,10 @@ class UsernameFormControl extends TextInput
         parent::__construct($label);
 
         $this->excludeUserId = null;
+
+        $this->taken = false;
+
+        $this->checksExistence = true;
 
         $this->setOption(IconBootstrapRenderer::ICON, 'fas fa-user');
 
@@ -35,11 +43,12 @@ class UsernameFormControl extends TextInput
                     $value = $control->getValue();
                     $username = is_string($value) ? $value : '';
 
-                    if ($username === '') {
+                    if (!$this->checksExistence || $username === '') {
                         return true;
                     }
 
                     if ($this->checkUsernameExists($username)) {
+                        $this->taken = true;
                         $message = $this->translator
                             ->translate('admin-user-edit.form.username.exists', ['username' => $username]);
 
@@ -58,6 +67,24 @@ class UsernameFormControl extends TextInput
         $this->excludeUserId = $userId;
 
         return $this;
+    }
+
+    /**
+     * The form does not answer whether the value has an account (a visitor who asked too often).
+     */
+    public function withoutExistenceCheck() : self
+    {
+        $this->checksExistence = false;
+
+        return $this;
+    }
+
+    /**
+     * Whether the validation refused the value because it belongs to an account.
+     */
+    public function isTaken() : bool
+    {
+        return $this->taken;
     }
 
     private function checkUsernameExists(string $username) : bool

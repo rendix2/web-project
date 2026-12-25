@@ -23,6 +23,8 @@ class EmailFormControl extends TextInput
 
     private bool $taken;
 
+    private bool $checksExistence;
+
     public function __construct(
         string                                  $label,
         private readonly Translator             $translator,
@@ -34,6 +36,8 @@ class EmailFormControl extends TextInput
         $this->excludeUserId = null;
 
         $this->taken = false;
+
+        $this->checksExistence = true;
 
         $this->setOption(IconBootstrapRenderer::ICON, 'fas fa-at');
 
@@ -50,7 +54,7 @@ class EmailFormControl extends TextInput
                     $value = $control->getValue();
                     $email = is_string($value) ? $value : '';
 
-                    if (!Validators::isEmail($email)) {
+                    if (!$this->checksExistence || !Validators::isEmail($email)) {
                         return true;
                     }
 
@@ -69,6 +73,16 @@ class EmailFormControl extends TextInput
     public function setExcludeUserId(string|int|null $userId) : self
     {
         $this->excludeUserId = $userId;
+
+        return $this;
+    }
+
+    /**
+     * The form does not answer whether the value has an account (a visitor who asked too often).
+     */
+    public function withoutExistenceCheck() : self
+    {
+        $this->checksExistence = false;
 
         return $this;
     }
